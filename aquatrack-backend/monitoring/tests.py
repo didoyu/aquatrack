@@ -54,6 +54,13 @@ class RolePermissionTests(TestCase):
         self.assertEqual(device_response.status_code, 201)
         self.assertTrue(device_response.data["api_key"])
 
+    def test_reading_filter_rejects_sql_injection_like_household_value(self):
+        self.client.force_authenticate(self.homeowner)
+
+        response = self.client.get("/api/readings/?household=1%20OR%201%3D1")
+
+        self.assertEqual(response.status_code, 400)
+
     def test_django_admin_rejects_staff_who_are_not_superusers(self):
         self.other_user.is_staff = True
         self.other_user.save(update_fields=["is_staff"])
@@ -90,7 +97,8 @@ class ESP32IngestTests(TestCase):
 
         ingest = self.client.post(
             "/api/ingest/readings/",
-            {"flow_rate": 4.5, "water_volume": 0.375, "sampling_interval": 5, "edge_flag": False},
+            {"flow_rate": 4.5, "water_volume": 0.375, "pressure_level": 42.5,
+             "sampling_interval": 5, "edge_flag": False},
             format="json",
             HTTP_X_DEVICE_KEY=self.device_key,
         )
@@ -107,3 +115,4 @@ class ESP32IngestTests(TestCase):
         readings = self.client.get(f"/api/readings/?household={self.household.id}")
         self.assertEqual(readings.status_code, 200)
         self.assertEqual(readings.data["results"][0]["flow_rate"], 4.5)
+        self.assertEqual(readings.data["results"][0]["pressure_level"], 42.5)

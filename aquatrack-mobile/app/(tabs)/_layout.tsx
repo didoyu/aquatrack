@@ -17,10 +17,10 @@ export default function TabLayout() {
     tabBarStyle: { height: 68, paddingTop: 7, paddingBottom: 8, borderTopColor: colors.line, backgroundColor: colors.surface },
     tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
   }}>
-    <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="water-outline" color={color} size={size} /> }} />
-    <Tabs.Screen name="usage" options={{ title: 'Usage', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="chart-bar" color={color} size={size} /> }} />
-    <Tabs.Screen name="leaks" options={{ title: 'Leaks', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="water-alert-outline" color={color} size={size} /> }} />
-    <Tabs.Screen name="alerts" options={{ title: 'Alerts', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="bell-outline" color={color} size={size} /> }} />
-    <Tabs.Screen name="billing" options={{ title: 'Bill', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="receipt-text-outline" color={color} size={size} /> }} />
+    <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="water-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
+    <Tabs.Screen name="usage" options={{ title: 'Usage', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="chart-bar" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
+    <Tabs.Screen name="leaks" options={{ title: 'Leaks', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="water-alert-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
+    <Tabs.Screen name="alerts" options={{ title: 'Alerts', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="bell-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
+    <Tabs.Screen name="billing" options={{ title: 'Bill', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="receipt-text-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
   </Tabs>;
 }

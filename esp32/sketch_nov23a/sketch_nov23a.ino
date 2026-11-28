@@ -1,20 +1,25 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include "aquatrack_config.h"
 
 // --- Wi-Fi & AquaTrack Backend Config ---
-const char* WIFI_SSID     = "Redmi 13C";
-const char* WIFI_PASSWORD = "12345678";
-// Point to the PC running AquaTrack backend (check with `ipconfig` -> IPv4 Address)
-const char* SERVER_URL    = "http://10.138.54.77:8000";
-// Paste the api_key printed when registering this ESP32 device
-const char* DEVICE_KEY    = "ydwqBbiuvYBzxTwyiEEnI5Ju6sGGayGGBxSsNfJssrc";
 const char* FIRMWARE_VER  = "1.0.0";
 
 #define FLOW_SENSOR_PIN 27
+#define PRESSURE_SENSOR_PIN 34
 #define WIFI_LED_PIN    2   // Onboard blue LED on most ESP32 Dev Boards
 
 const unsigned long SAMPLE_MS = 1000;
 const unsigned long SEND_MS   = 5000;
+
+const int PRESSURE_SAMPLES = 20;
+const float PRESSURE_SHUNT_RESISTOR_OHMS = 150.0f;
+const float PRESSURE_MIN_PSI = 0.0f;
+const float PRESSURE_MAX_PSI = 100.0f;
+const float PRESSURE_MIN_MA = 4.0f;
+const float PRESSURE_MAX_MA = 20.0f;
+const float ADC_MAX_COUNTS = 4095.0f;
+const float ADC_REFERENCE_V = 3.3f;
 
 volatile uint32_t pulseCount = 0;
 portMUX_TYPE pulseMux = portMUX_INITIALIZER_UNLOCKED;
@@ -56,7 +61,29 @@ void sendHeartbeat() {
   http.end();
 }
 
-bool postReading(float avgFlowRate, float cumulativeLitres, int intervalSec) {
+bool readPressure(float& pressurePsi, float& voltage, float& currentMa) {
+  uint32_t rawSum = 0;
+  for (int i = 0; i < PRESSURE_SAMPLES; i++) {
+    rawSum += analogRead(PRESSURE_SENSOR_PIN);
+    delay(10);
+  }
+
+  float averageRaw = static_cast<float>(rawSum) / PRESSURE_SAMPLES;
+  voltage = (averageRaw / ADC_MAX_COUNTS) * ADC_REFERENCE_V;
+  currentMa = (voltage / PRESSURE_SHUNT_RESISTOR_OHMS) * 1000.0f;
+
+  // Treat an open/shorted loop as unavailable instead of rejecting the whole flow reading.
+  if (currentMa < 3.5f || currentMa > 21.0f) return false;
+
+  float pressureFraction = (currentMa - PRESSURE_MIN_MA) / (PRESSURE_MAX_MA - PRESSURE_MIN_MA);
+  if (pressureFraction < 0.0f) pressureFraction = 0.0f;
+  if (pressureFraction > 1.0f) pressureFraction = 1.0f;
+  pressurePsi = PRESSURE_MIN_PSI + pressureFraction * (PRESSURE_MAX_PSI - PRESSURE_MIN_PSI);
+  return true;
+}
+
+bool postReading(float avgFlowRate, float cumulativeLitres, float pressurePsi,
+                 bool pressureValid, int intervalSec) {
   if (WiFi.status() != WL_CONNECTED) return false;
   WiFiClient client;
   HTTPClient http;
@@ -65,11 +92,16 @@ bool postReading(float avgFlowRate, float cumulativeLitres, int intervalSec) {
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Device-Key", DEVICE_KEY);
 
-  // ponytail: snprintf avoids an external ArduinoJson dependency for a 4-field payload
-  char payload[160];
-  snprintf(payload, sizeof(payload),
-           "{\"flow_rate\":%.3f,\"water_volume\":%.3f,\"sampling_interval\":%d,\"edge_flag\":false}",
-           avgFlowRate, cumulativeLitres, intervalSec);
+  char payload[192];
+  if (pressureValid) {
+    snprintf(payload, sizeof(payload),
+             "{\"flow_rate\":%.3f,\"water_volume\":%.3f,\"pressure_level\":%.2f,\"sampling_interval\":%d,\"edge_flag\":false}",
+             avgFlowRate, cumulativeLitres, pressurePsi, intervalSec);
+  } else {
+    snprintf(payload, sizeof(payload),
+             "{\"flow_rate\":%.3f,\"water_volume\":%.3f,\"pressure_level\":null,\"sampling_interval\":%d,\"edge_flag\":false}",
+             avgFlowRate, cumulativeLitres, intervalSec);
+  }
 
   int code = http.POST(payload);
   String resp = (code > 0) ? http.getString() : http.errorToString(code);
@@ -121,6 +153,10 @@ void setup() {
   pinMode(FLOW_SENSOR_PIN, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(FLOW_SENSOR_PIN), pulseCounter, FALLING);
 
+  pinMode(PRESSURE_SENSOR_PIN, INPUT);
+  analogReadResolution(12);
+  analogSetPinAttenuation(PRESSURE_SENSOR_PIN, ADC_11db);
+
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);         // Keep radio awake so phone hotspots don't drop the ESP32
   WiFi.setAutoReconnect(true);  // Let ESP-IDF handle background reconnects
@@ -167,8 +203,19 @@ void loop() {
     // Backend caps sampling_interval at 3600s; ponytail: accumulates volume over brief Wi-Fi drops instead of flash ring-buffering
     int intervalSec = (int)max(1UL, min(3600UL, (elapsedMs + 500UL) / 1000UL));
     float avgFlowRate = (windowLitres * 60.0f) / intervalSec;
+    float pressurePsi = 0.0f;
+    float pressureVoltage = 0.0f;
+    float pressureCurrentMa = 0.0f;
+    bool pressureValid = readPressure(pressurePsi, pressureVoltage, pressureCurrentMa);
+    if (pressureValid) {
+      Serial.printf("[Pressure] %.3f V | %.2f mA | %.2f PSI\n",
+                    pressureVoltage, pressureCurrentMa, pressurePsi);
+    } else {
+      Serial.printf("[Pressure] %.3f V | %.2f mA | outside expected 4-20 mA range; sending null\n",
+                    pressureVoltage, pressureCurrentMa);
+    }
 
-    if (postReading(avgFlowRate, totalLitres, intervalSec)) {
+    if (postReading(avgFlowRate, totalLitres, pressurePsi, pressureValid, intervalSec)) {
       windowLitres = 0.0f;
       lastSendTime = currentTime;
     } else if (WiFi.status() != WL_CONNECTED) {

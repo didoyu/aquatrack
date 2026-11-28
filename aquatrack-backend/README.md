@@ -75,6 +75,22 @@ python manage.py run_periodic_tasks
 ```
 Schedule every 5 minutes: cron on the Raspberry Pi, Task Scheduler on Windows.
 
+## Local communication and SQL injection protection
+
+AquaTrack currently uses HTTP/JSON REST endpoints for communication. The ESP32 sends readings to
+`/api/ingest/readings/`, and the web dashboard refreshes by polling the API (dashboard every 10
+seconds; alerts and unread-alert count every 15 seconds). MQTT and WebSockets are not currently
+implemented. For the local deployment, run the API on the project computer or Raspberry Pi and
+connect the frontend and ESP32 over the local network. This provides periodic updates, not
+instantaneous push updates.
+
+Database reads and writes use Django's ORM, which sends user-provided values as query parameters
+rather than building SQL by concatenating input. There are no handwritten raw SQL queries in the
+backend. Keep using ORM filters and validated serializer/filter fields when adding endpoints; do
+not interpolate user input into raw SQL. A regression test checks that SQL-like input in a
+household filter is rejected. This reduces SQL injection risk, but is not a guarantee against
+every security issue.
+
 ## API overview
 
 | Area | Endpoint |

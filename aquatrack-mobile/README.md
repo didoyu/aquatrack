@@ -1,10 +1,10 @@
 # AquaTrack Mobile
 
-React Native app for AquaTrack, built with Expo SDK 57 and Expo Router. It uses the existing Django REST API; it does not create a second backend.
+React Native app for AquaTrack, built with Expo SDK 58 and Expo Router. It uses the existing Django REST API; it does not create a second backend.
 
 ## Stack
 
-- Expo SDK 57 / React Native 0.86
+- Expo SDK 58 / React Native 0.88
 - Expo Router for navigation
 - Axios for API requests and JWT refresh
 - Zustand for the local authentication session and household selection
@@ -39,10 +39,10 @@ If your `.env` sets `DJANGO_ALLOWED_HOSTS`, include the computer's LAN IP there 
 
 ```powershell
 cd aquatrack-mobile
-npm start -- --lan
+npm start -- --lan --clear
 ```
 
-3. Open Expo Go and scan the QR code. The phone and development computer must be on the same network. Press `a` in the Expo terminal to open an Android emulator if one is installed.
+3. Update Expo Go on your phone to the latest version, then scan the QR code. The phone and development computer must be on the same network. Press `a` in the Expo terminal to open an Android emulator if one is installed.
 
 Create a homeowner account in the app or sign in with an existing account. Public registration always creates a homeowner account. The superuser admin console remains in the web app.
 

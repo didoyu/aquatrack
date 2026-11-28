@@ -60,20 +60,14 @@ This starts:
 ## Things to Manually Change Before Running
 
 ### 1. ESP32 Firmware (`esp32/sketch_nov23a/sketch_nov23a.ino`)
-Update the Wi-Fi credentials, your PC's local IPv4 address, and the device API key before uploading to the ESP32:
-
-```cpp
-const char* WIFI_SSID     = "Redmi 13C";
-const char* WIFI_PASSWORD = "12345678";
-// Point to the PC running AquaTrack backend (check with `ipconfig` -> IPv4 Address)
-const char* SERVER_URL    = "http://10.138.54.77:8000";
-// Paste the api_key printed when registering this ESP32 device
-const char* DEVICE_KEY    = "ydwqBbiuvYBzxTwyiEEnI5Ju6sGGayGGBxSsNfJssrc";
-```
+Set the Wi-Fi credentials and backend URL in the sketch. Copy
+`esp32/sketch_nov23a/aquatrack_config.example.h` to
+`esp32/sketch_nov23a/aquatrack_config.h` and put this device's API key in that local file.
 
 - **`WIFI_SSID` / `WIFI_PASSWORD`**: Must match the Wi-Fi network/hotspot your PC and ESP32 are both connected to.
-- **`SERVER_URL`**: Run `ipconfig` on your PC (or check the `ESP32 SERVER_URL candidates:` line printed by `node start.mjs`) and set this to your PC's current IPv4 address on port `8000`. If you switch hotspots/networks, this IP will change and must be updated and re-uploaded.
-- **`DEVICE_KEY`**: Must match the registered device key in the backend.
+- **`SERVER_URL`**: Set all ESP32s to `http://aquatrack.local:8000`. Configure your router's local DNS (or mDNS) so `aquatrack.local` resolves to whichever laptop is running AquaTrack. The backend already listens on `0.0.0.0:8000`; allow inbound port 8000 through the laptop firewall.
+- **`DEVICE_KEY`**: Register each ESP32 separately and use its unique key in that board's ignored `aquatrack_config.h`. Do not reuse one device's key for another.
+- The pressure transmitter is sampled on ESP32 GPIO 34 as a 4–20 mA signal through the 150 Ω shunt. The sketch sends `pressure_level` in PSI with each reading. Set `PRESSURE_MAX_PSI` to the transducer's rated full-scale pressure; it currently uses 100 PSI from the example.
 
 ### 2. USB Serial Bridge Key (`start.mjs`)
 If you register a new device key, also update `$key` in `start.mjs`:
@@ -86,7 +80,7 @@ $key = 'ydwqBbiuvYBzxTwyiEEnI5Ju6sGGayGGBxSsNfJssrc'
 Check `aquatrack-backend/.env` (copy from `aquatrack-backend/.env.example` if missing):
 - `DB_ENGINE=sqlite` is configured for local development with zero DB setup; switch to `postgres` and set `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` for PostgreSQL.
 - `CORS_ALLOWED_ORIGINS` includes `http://localhost:5173,http://127.0.0.1:5173`.
-- `DJANGO_ALLOWED_HOSTS=*` allows connections from the ESP32 over LAN.
+- `DJANGO_ALLOWED_HOSTS` must include the backend's LAN IP and `aquatrack.local` for ESP32 requests.
 
 ### 4. Windows Firewall (if ESP32 gets connection refused / timeout)
 - Ensure inbound TCP port `8000` is allowed on your active Windows network profile (e.g., `Public` when connected to a phone hotspot), and that no firewall rule blocks your `.venv` Python executable.
