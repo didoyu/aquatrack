@@ -1,24 +1,197 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import BarChart from "../components/BarChart.jsx";
 import useHousehold from "../hooks/useHousehold.js";
 import useLoad from "../hooks/useLoad.js";
-import { fmt, when } from "../utils/format.js";
+import { fmt, monthYear, when } from "../utils/format.js";
+
+const currentMonthKey = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+};
+
+const monthKey = (timestamp) => {
+  const date = new Date(timestamp);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+};
+
+const dateLabel = (key) => new Date(`${key}T12:00:00`).toLocaleDateString("en", {
+  month: "short", day: "numeric", year: "numeric",
+});
+
+const metricDetails = {
+  consumption: {
+    dailyTitle: "Cumulative water consumption (L)",
+    dailyDescription: "Total water consumed from the start of the month through each date.",
+    hourlyTitle: "Hourly water consumption (L)",
+    hourlyDescription: "Water consumed during each hour.",
+    digits: 0,
+  },
+  flow: {
+    dailyTitle: "Average daily flow rate (L/min)",
+    dailyDescription: "Average sensor flow rate for each day.",
+    hourlyTitle: "Average hourly flow rate (L/min)",
+    hourlyDescription: "Average sensor flow rate during each hour.",
+    digits: 2,
+  },
+  pressure: {
+    dailyTitle: "Average daily pipe pressure (PSI)",
+    dailyDescription: "Average sensor pressure for each day.",
+    hourlyTitle: "Average hourly pipe pressure (PSI)",
+    hourlyDescription: "Average sensor pressure during each hour.",
+    digits: 1,
+  },
+  billing: {
+    dailyTitle: "Estimated bill to date (₱)",
+    dailyDescription: "Estimated bill accumulated through each date using current rates.",
+    hourlyTitle: "Estimated bill to date by hour (₱)",
+    hourlyDescription: "Estimated bill accumulated through each hour using current rates.",
+    digits: 2,
+  },
+};
 
 export default function Usage() {
+  const [searchParams] = useSearchParams();
+  const initialMonth = searchParams.get("month");
+  const initialMetric = searchParams.get("metric");
   const household = useHousehold();
-  const [period, setPeriod] = useState("daily");
-  const usage = useLoad(() => (household ? api(`/households/${household.id}/usage/?period=${period}`) : Promise.resolve([])), [household?.id, period], 5000);
-  const logs = useLoad(() => (household ? api(`/readings/?household=${household.id}&page_size=15`) : Promise.resolve(null)), [household?.id], 3000);
-  const label = (reading) => {
-    const date = new Date(reading.period_start);
-    return period === "monthly" ? date.toLocaleString("en", { month: "short" }) : `${date.getMonth() + 1}/${date.getDate()}`;
+  const [selectedMonth, setSelectedMonth] = useState(() => (
+    /^\d{4}-(0[1-9]|1[0-2])$/.test(initialMonth || "") ? initialMonth : currentMonthKey()
+  ));
+  const [metric, setMetric] = useState(() => (
+    Object.prototype.hasOwnProperty.call(metricDetails, initialMetric) ? initialMetric : "consumption"
+  ));
+  const [selectedDay, setSelectedDay] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [dateRange, setDateRange] = useState({ start: "", end: "" });
+  const [dateError, setDateError] = useState("");
+
+  const monthlyUsage = useLoad(() => {
+    if (!household) return Promise.resolve([]);
+    const params = new URLSearchParams({
+      period: "monthly",
+      limit: dateRange.start || dateRange.end ? "366" : "12",
+    });
+    if (dateRange.start) params.set("start_date", dateRange.start);
+    if (dateRange.end) params.set("end_date", dateRange.end);
+    return api(`/households/${household.id}/usage/?${params}`);
+  }, [household?.id, dateRange.start, dateRange.end], 30000);
+
+  const dailyUsage = useLoad(() => {
+    if (!household) return Promise.resolve([]);
+    const params = new URLSearchParams({ month: selectedMonth, metric });
+    return api(`/households/${household.id}/metric-usage/?${params}`);
+  }, [household?.id, selectedMonth, metric], 15000);
+
+  const hourlyUsage = useLoad(() => {
+    if (!household || !selectedDay) return Promise.resolve([]);
+    const params = new URLSearchParams({ month: selectedMonth, metric, date: selectedDay });
+    return api(`/households/${household.id}/metric-usage/?${params}`);
+  }, [household?.id, selectedMonth, selectedDay, metric], 15000);
+
+  const logs = useLoad(() => {
+    if (!household) return Promise.resolve(null);
+    const params = new URLSearchParams({ household: household.id, page_size: "100" });
+    const logStart = selectedDay || dateRange.start;
+    const logEnd = selectedDay || dateRange.end;
+    if (logStart) params.set("start", `${logStart}T00:00:00`);
+    if (logEnd) params.set("end", `${logEnd}T23:59:59`);
+    return api(`/readings/?${params}`);
+  }, [household?.id, selectedDay, dateRange.start, dateRange.end], 15000);
+
+  const monthlyItems = (monthlyUsage.data || []).map((reading) => ({
+    key: monthKey(reading.period_start),
+    label: monthYear(reading.period_start),
+    value: reading.total_consumption,
+    selected: monthKey(reading.period_start) === selectedMonth,
+  }));
+  const dailyItems = (dailyUsage.data || []).map((reading) => ({
+    key: reading.label,
+    label: dateLabel(reading.label),
+    value: reading.value,
+    selected: reading.label === selectedDay,
+  }));
+  const monthComparisonMax = Math.max(
+    ...(dailyItems.map((reading) => reading.value || 0)),
+    ...(monthlyUsage.data || []).map((reading) => reading.total_consumption),
+    1,
+  );
+  const hourlyItems = (hourlyUsage.data || []).map((reading) => ({
+    label: reading.label,
+    value: reading.value,
+  }));
+  const detail = metricDetails[metric];
+
+  const applyDates = (event) => {
+    event.preventDefault();
+    if (startDate && endDate && startDate > endDate) {
+      setDateError("Start date must be on or before the end date.");
+      return;
+    }
+    setDateError("");
+    setDateRange({ start: startDate, end: endDate });
   };
 
-  return <><h1>Usage history</h1><p className="sub">Liters used per period.</p>
-    <div className="tabs">{["daily", "weekly", "monthly"].map((value) => <button key={value} className={value === period ? "on" : ""} onClick={() => setPeriod(value)}>{value[0].toUpperCase() + value.slice(1)}</button>)}</div>
-    <div className="card"><BarChart items={(usage.data || []).map((reading) => ({ label: label(reading), value: reading.total_consumption }))} /></div>
-    <div className="card" style={{ marginTop: 16 }}><h2>Recent readings</h2><table><thead><tr><th>Time</th><th>Flow (L/min)</th><th>Pressure (PSI)</th><th>Status</th></tr></thead>
-      <tbody>{logs.data?.results?.map((reading) => <tr key={reading.id}><td>{when(reading.timestamp)}</td><td>{fmt(reading.flow_rate, 2)}</td><td>{fmt(reading.pressure_level)}</td><td className={reading.is_anomalous ? "flag" : ""}>{reading.is_anomalous ? "Abnormal" : "Normal"}</td></tr>)}</tbody></table></div>
+  const clearDates = () => {
+    setStartDate("");
+    setEndDate("");
+    setDateError("");
+    setDateRange({ start: "", end: "" });
+  };
+
+  const selectMonth = (month, nextMetric = metric) => {
+    if (!month) return;
+    setSelectedMonth(month);
+    setMetric(nextMetric);
+    setSelectedDay("");
+  };
+
+  return <><h1>Usage history</h1><p className="sub">Compare monthly water totals, then inspect the selected metric by day and hour.</p>
+    <div className="card chart-section">
+      <div className="card-title-row"><h2>Monthly water totals (L)</h2><label className="month-picker">View month <input type="month" value={selectedMonth} onChange={(event) => selectMonth(event.target.value)} /></label></div>
+      <p className="sub">Select a bar to view that month. Use the date range to compare older months.</p>
+      <form className="date-filter" onSubmit={applyDates}>
+        <label>Compare from <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} /></label>
+        <label>To <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} /></label>
+        <button type="submit">Compare dates</button>
+        <button type="button" className="ghost" onClick={clearDates}>Clear range</button>
+      </form>
+      {dateError && <p className="err">{dateError}</p>}
+      {monthlyUsage.error ? <p className="err">{monthlyUsage.error}</p> : monthlyUsage.loading
+        ? <p className="muted">Loading monthly totals…</p>
+        : <BarChart items={monthlyItems} digits={0} onItemClick={(item) => selectMonth(item.key)} />}
+    </div>
+
+    <div className="card chart-section">
+      <h2>{detail.dailyTitle} — {monthYear(`${selectedMonth}-01`)}</h2>
+      <p className="sub">{detail.dailyDescription} Select a day to view the hourly graph.</p>
+      {dailyUsage.error ? <p className="err">{dailyUsage.error}</p> : dailyUsage.loading
+        ? <p className="muted">Loading daily details…</p>
+        : <BarChart
+          items={dailyItems}
+          digits={detail.digits}
+          maxValue={metric === "consumption" ? monthComparisonMax : undefined}
+          emptyMessage="No readings were recorded for this month."
+          onItemClick={(item) => setSelectedDay(item.key)}
+        />}
+    </div>
+
+    {selectedDay && <div className="card chart-section">
+      <h2>{detail.hourlyTitle} — {dateLabel(selectedDay)}</h2>
+      <p className="sub">{detail.hourlyDescription}</p>
+      {hourlyUsage.error ? <p className="err">{hourlyUsage.error}</p> : hourlyUsage.loading
+        ? <p className="muted">Loading hourly totals…</p>
+        : <BarChart items={hourlyItems} digits={detail.digits} emptyMessage="No readings were recorded on this date." />}
+    </div>}
+
+    <div className="card chart-section">
+      <h2>{selectedDay ? `Sensor readings — ${dateLabel(selectedDay)}` : dateRange.start || dateRange.end ? "Readings for selected date range" : "Recent readings"}</h2>
+      {logs.error && <p className="err">{logs.error}</p>}
+      <table><thead><tr><th>Time</th><th>Flow (L/min)</th><th>Pressure (PSI)</th><th>Status</th></tr></thead>
+        <tbody>{logs.data?.results?.length ? logs.data.results.map((reading) => <tr key={reading.id}><td>{when(reading.timestamp)}</td><td>{fmt(reading.flow_rate, 2)}</td><td>{fmt(reading.pressure_level)}</td><td className={reading.is_anomalous ? "flag" : ""}>{reading.is_anomalous ? "Abnormal" : "Normal"}</td></tr>)
+          : <tr><td colSpan="4" className="muted">No readings to show.</td></tr>}</tbody></table>
+    </div>
   </>;
 }

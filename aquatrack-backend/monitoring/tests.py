@@ -1,8 +1,11 @@
+from datetime import datetime, timedelta
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
-from .models import Household
+from .models import ConsumptionSummary, Device, Household, Sensor, WaterReading
 
 
 class RolePermissionTests(TestCase):
@@ -70,6 +73,112 @@ class RolePermissionTests(TestCase):
 
         self.client.force_login(self.superuser)
         self.assertEqual(self.client.get("/admin/").status_code, 200)
+
+
+class MonthlyMetricsTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.homeowner = User.objects.create_user(email="metrics@example.com", password="test-password")
+        self.household = Household.objects.create(owner=self.homeowner, name="Metrics home")
+        self.device = Device(household=self.household, device_name="Metrics sensor")
+        self.device.generate_key()
+        self.device.save()
+        self.sensor = Sensor.objects.create(device=self.device, sensor_type=Sensor.SensorType.FLOW)
+        self.client = APIClient()
+        self.client.force_authenticate(self.homeowner)
+
+    def test_monthly_metrics_include_total_flow_pressure_and_estimated_bill(self):
+        timestamp = timezone.now()
+        WaterReading.objects.create(
+            sensor=self.sensor, household=self.household, timestamp=timestamp,
+            flow_rate=6, sampling_interval=30, pressure_level=30)
+        WaterReading.objects.create(
+            sensor=self.sensor, household=self.household, timestamp=timestamp - timedelta(minutes=1),
+            flow_rate=3, sampling_interval=60, pressure_level=42)
+
+        response = self.client.get(f"/api/households/{self.household.id}/monthly-metrics/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+        metric = response.data[0]
+        self.assertEqual(metric["total_consumption_liters"], 6)
+        self.assertEqual(metric["average_flow_rate_lpm"], 4.5)
+        self.assertEqual(metric["average_pressure_psi"], 36)
+        self.assertEqual(metric["estimated_bill_php"], 218.4)
+        self.assertEqual(metric["reading_count"], 2)
+
+    def test_usage_can_filter_historical_summaries_by_inclusive_dates(self):
+        timezone_info = timezone.get_current_timezone()
+        for day, liters in ((6, 100), (7, 200), (8, 300)):
+            start = timezone.make_aware(datetime(2026, 1, day), timezone_info)
+            ConsumptionSummary.objects.create(
+                household=self.household, period_type="daily", period_start=start,
+                period_end=start + timedelta(days=1), total_consumption=liters)
+
+        response = self.client.get(
+            f"/api/households/{self.household.id}/usage/",
+            {"period": "daily", "start_date": "2026-01-06", "end_date": "2026-01-07"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([row["total_consumption"] for row in response.data], [100, 200])
+
+    def test_usage_rejects_reversed_date_range(self):
+        response = self.client.get(
+            f"/api/households/{self.household.id}/usage/",
+            {"start_date": "2026-01-07", "end_date": "2026-01-06"})
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_hourly_usage_returns_day_buckets_and_excludes_other_dates(self):
+        timezone_info = timezone.get_current_timezone()
+        for timestamp, flow_rate, interval in (
+            (datetime(2026, 1, 6, 9, 15), 6, 30),
+            (datetime(2026, 1, 6, 9, 45), 3, 60),
+            (datetime(2026, 1, 7, 9, 15), 60, 60),
+        ):
+            WaterReading.objects.create(
+                sensor=self.sensor, household=self.household,
+                timestamp=timezone.make_aware(timestamp, timezone_info),
+                flow_rate=flow_rate, sampling_interval=interval)
+
+        response = self.client.get(
+            f"/api/households/{self.household.id}/hourly-usage/",
+            {"date": "2026-01-06"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 24)
+        self.assertEqual(response.data[9], {
+            "hour": "09:00", "total_consumption_liters": 6})
+        self.assertEqual(response.data[10]["total_consumption_liters"], 0)
+
+    def test_metric_usage_returns_selected_daily_and_hourly_metric(self):
+        timezone_info = timezone.get_current_timezone()
+        for timestamp, flow_rate, interval, pressure in (
+            (datetime(2026, 1, 6, 9, 15), 6, 30, 30),
+            (datetime(2026, 1, 6, 10, 15), 3, 60, 42),
+        ):
+            WaterReading.objects.create(
+                sensor=self.sensor, household=self.household,
+                timestamp=timezone.make_aware(timestamp, timezone_info),
+                flow_rate=flow_rate, sampling_interval=interval, pressure_level=pressure)
+
+        daily = self.client.get(
+            f"/api/households/{self.household.id}/metric-usage/",
+            {"month": "2026-01", "metric": "flow"})
+        hourly = self.client.get(
+            f"/api/households/{self.household.id}/metric-usage/",
+            {"month": "2026-01", "metric": "pressure", "date": "2026-01-06"})
+        billing = self.client.get(
+            f"/api/households/{self.household.id}/metric-usage/",
+            {"month": "2026-01", "metric": "billing"})
+
+        self.assertEqual(daily.status_code, 200)
+        self.assertEqual(daily.data[5], {"label": "2026-01-06", "value": 4.5})
+        self.assertEqual(hourly.status_code, 200)
+        self.assertEqual(hourly.data[9], {"label": "09:00", "value": 30})
+        self.assertEqual(hourly.data[10], {"label": "10:00", "value": 42})
+        self.assertEqual(billing.status_code, 200)
+        self.assertEqual(billing.data[5]["value"], 218.4)
 
 
 class ESP32IngestTests(TestCase):

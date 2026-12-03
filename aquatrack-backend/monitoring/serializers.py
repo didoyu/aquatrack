@@ -53,6 +53,25 @@ class ConsumptionSummarySerializer(serializers.ModelSerializer):
         return round(obj.total_consumption / 1000.0, 4)
 
 
+class MonthlyMetricsSerializer(serializers.Serializer):
+    month = serializers.DateField()
+    total_consumption_liters = serializers.FloatField()
+    average_flow_rate_lpm = serializers.FloatField()
+    average_pressure_psi = serializers.FloatField(allow_null=True)
+    estimated_bill_php = serializers.FloatField()
+    reading_count = serializers.IntegerField()
+
+
+class HourlyUsageSerializer(serializers.Serializer):
+    hour = serializers.CharField()
+    total_consumption_liters = serializers.FloatField()
+
+
+class MetricUsageSerializer(serializers.Serializer):
+    label = serializers.CharField()
+    value = serializers.FloatField(allow_null=True)
+
+
 class SystemLogSerializer(serializers.ModelSerializer):
     class Meta:
         model = SystemLog

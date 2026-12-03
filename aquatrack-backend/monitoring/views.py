@@ -1,5 +1,11 @@
+import calendar
+from datetime import datetime, time, timedelta
+
 import django_filters
+from django.db.models import Avg, Count, ExpressionWrapper, F, FloatField, Sum
+from django.db.models.functions import TruncDate, TruncHour, TruncMonth
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -11,7 +17,8 @@ from .models import (ConsumptionSummary, Device, Household, PushToken, Sensor,
                      SystemLog, WaterReading)
 from .permissions import IsDevice, IsSuperuser, IsSuperuserOrReadOnly
 from .serializers import (ConsumptionSummarySerializer, DeviceSerializer, HeartbeatSerializer,
-                          HouseholdSerializer, PushTokenSerializer, ReadingIngestSerializer,
+                          HourlyUsageSerializer, HouseholdSerializer, MetricUsageSerializer,
+                          MonthlyMetricsSerializer, PushTokenSerializer, ReadingIngestSerializer,
                           SensorSerializer, SystemLogSerializer, WaterReadingSerializer)
 from .services.dashboard import build_dashboard
 from .services.ingest import ingest_readings, touch_device
@@ -35,8 +42,181 @@ class HouseholdViewSet(viewsets.ModelViewSet):
     def dashboard(self, request, pk=None):
         return Response(build_dashboard(self.get_object()))
 
+    @extend_schema(responses=MonthlyMetricsSerializer(many=True))
+    @action(detail=True, methods=["get"], url_path="monthly-metrics")
+    def monthly_metrics(self, request, pk=None):
+        from billing.services import calculate_bill, get_active_schedule
+
+        household = self.get_object()
+        today = timezone.localdate()
+        first_month_index = today.year * 12 + today.month - 1 - 11
+        first_year, first_month_index = divmod(first_month_index, 12)
+        start = timezone.make_aware(datetime(first_year, first_month_index + 1, 1))
+        end_year = today.year + (today.month // 12)
+        end_month = today.month % 12 + 1
+        end = timezone.make_aware(datetime(end_year, end_month, 1))
+
+        liters = ExpressionWrapper(F("flow_rate") * F("sampling_interval") / 60.0,
+                                   output_field=FloatField())
+        rows = (WaterReading.objects.filter(household=household, timestamp__gte=start, timestamp__lt=end)
+                .annotate(month=TruncMonth("timestamp", tzinfo=timezone.get_current_timezone()))
+                .values("month")
+                .annotate(total_liters=Sum(liters), average_flow=Avg("flow_rate"),
+                          average_pressure=Avg("pressure_level"), reading_count=Count("id"))
+                .order_by("month"))
+        schedule = get_active_schedule()
+        metrics = [{
+            "month": row["month"].date(),
+            "total_consumption_liters": round(row["total_liters"] or 0.0, 2),
+            "average_flow_rate_lpm": round(row["average_flow"] or 0.0, 3),
+            "average_pressure_psi": (None if row["average_pressure"] is None
+                                     else round(row["average_pressure"], 2)),
+            "estimated_bill_php": float(calculate_bill((row["total_liters"] or 0.0) / 1000, schedule)["total"]),
+            "reading_count": row["reading_count"],
+        } for row in rows]
+        return Response(MonthlyMetricsSerializer(metrics, many=True).data)
+
+    @extend_schema(parameters=[OpenApiParameter("date", str, required=True,
+                                                description="Local date in YYYY-MM-DD format.")],
+                   responses=HourlyUsageSerializer(many=True))
+    @action(detail=True, methods=["get"], url_path="hourly-usage")
+    def hourly_usage(self, request, pk=None):
+        household = self.get_object()
+        date_value = request.query_params.get("date")
+        day = parse_date(date_value) if date_value else None
+        if day is None:
+            return Response({"detail": "date must be a valid YYYY-MM-DD date."}, status=400)
+
+        start = timezone.make_aware(datetime.combine(day, time.min))
+        end = timezone.make_aware(datetime.combine(day + timedelta(days=1), time.min))
+        liters = ExpressionWrapper(F("flow_rate") * F("sampling_interval") / 60.0,
+                                   output_field=FloatField())
+        rows = (WaterReading.objects.filter(household=household, timestamp__gte=start, timestamp__lt=end)
+                .annotate(hour=TruncHour("timestamp", tzinfo=timezone.get_current_timezone()))
+                .values("hour")
+                .annotate(total_liters=Sum(liters))
+                .order_by("hour"))
+        totals = {
+            timezone.localtime(row["hour"]).hour: row["total_liters"] or 0.0
+            for row in rows
+        }
+        if not totals:
+            return Response([])
+        hourly = [{
+            "hour": f"{hour:02d}:00",
+            "total_consumption_liters": round(totals.get(hour, 0.0), 2),
+        } for hour in range(24)]
+        return Response(HourlyUsageSerializer(hourly, many=True).data)
+
+    @extend_schema(parameters=[
+        OpenApiParameter("month", str, required=True, description="Month in YYYY-MM format."),
+        OpenApiParameter("metric", str, required=True,
+                         enum=["consumption", "flow", "pressure", "billing"]),
+        OpenApiParameter("date", str, description="Optional date in YYYY-MM-DD format for hourly details."),
+    ], responses=MetricUsageSerializer(many=True))
+    @action(detail=True, methods=["get"], url_path="metric-usage")
+    def metric_usage(self, request, pk=None):
+        from billing.services import calculate_bill, get_active_schedule
+        from billing.models import RateSchedule
+
+        household = self.get_object()
+        month_value = request.query_params.get("month", "")
+        month_start_date = parse_date(f"{month_value}-01") if month_value else None
+        if month_start_date is None or month_start_date.day != 1:
+            return Response({"detail": "month must be a valid YYYY-MM month."}, status=400)
+
+        metric = request.query_params.get("metric")
+        metric_fields = {
+            "consumption": "total_liters",
+            "flow": "average_flow",
+            "pressure": "average_pressure",
+            "billing": "billing",
+        }
+        if metric not in metric_fields:
+            return Response({"detail": "metric must be consumption, flow, pressure or billing."}, status=400)
+
+        next_month = (month_start_date.replace(year=month_start_date.year + 1, month=1)
+                      if month_start_date.month == 12
+                      else month_start_date.replace(month=month_start_date.month + 1))
+        month_start = timezone.make_aware(datetime.combine(month_start_date, time.min))
+        month_end = timezone.make_aware(datetime.combine(next_month, time.min))
+        liters = ExpressionWrapper(F("flow_rate") * F("sampling_interval") / 60.0,
+                                   output_field=FloatField())
+        readings = WaterReading.objects.filter(
+            household=household, timestamp__gte=month_start, timestamp__lt=month_end)
+        tz = timezone.get_current_timezone()
+        daily_rows = list(readings.annotate(day=TruncDate("timestamp", tzinfo=tz))
+                          .values("day")
+                          .annotate(total_liters=Sum(liters), average_flow=Avg("flow_rate"),
+                                    average_pressure=Avg("pressure_level"))
+                          .order_by("day"))
+        if not daily_rows:
+            return Response([])
+
+        schedule = None
+        if metric == "billing":
+            active_schedule = get_active_schedule()
+            schedule = RateSchedule.objects.prefetch_related("tiers").get(pk=active_schedule.pk)
+        selected_date_value = request.query_params.get("date")
+        if selected_date_value:
+            selected_date = parse_date(selected_date_value)
+            if selected_date is None:
+                return Response({"detail": "date must be a valid YYYY-MM-DD date."}, status=400)
+            if selected_date < month_start_date or selected_date >= next_month:
+                return Response({"detail": "date must be within the requested month."}, status=400)
+            day_start = timezone.make_aware(datetime.combine(selected_date, time.min))
+            day_end = day_start + timedelta(days=1)
+            previous_liters = readings.filter(timestamp__lt=day_start).aggregate(total=Sum(liters))["total"] or 0
+            hour_rows = (readings.filter(timestamp__gte=day_start, timestamp__lt=day_end)
+                         .annotate(hour=TruncHour("timestamp", tzinfo=tz))
+                         .values("hour")
+                         .annotate(total_liters=Sum(liters), average_flow=Avg("flow_rate"),
+                                   average_pressure=Avg("pressure_level"))
+                         .order_by("hour"))
+            hourly_by_index = {timezone.localtime(row["hour"]).hour: row for row in hour_rows}
+            result = []
+            running_liters = previous_liters
+            for hour in range(24):
+                row = hourly_by_index.get(hour)
+                hour_liters = (row["total_liters"] or 0) if row else 0
+                running_liters += hour_liters
+                if metric == "flow":
+                    value = row["average_flow"] if row else None
+                elif metric == "pressure":
+                    value = row["average_pressure"] if row else None
+                elif metric == "billing":
+                    value = float(calculate_bill(running_liters / 1000, schedule)["total"])
+                else:
+                    value = hour_liters
+                result.append({"label": f"{hour:02d}:00", "value": value})
+            return Response(MetricUsageSerializer(result, many=True).data)
+
+        daily_by_date = {row["day"]: row for row in daily_rows}
+        last_day = calendar.monthrange(month_start_date.year, month_start_date.month)[1]
+        if month_start_date.year == timezone.localdate().year and month_start_date.month == timezone.localdate().month:
+            last_day = timezone.localdate().day
+        result = []
+        running_liters = 0.0
+        for day_number in range(1, last_day + 1):
+            day = month_start_date.replace(day=day_number)
+            row = daily_by_date.get(day)
+            day_liters = (row["total_liters"] or 0) if row else 0
+            running_liters += day_liters
+            if metric == "flow":
+                value = row["average_flow"] if row else None
+            elif metric == "pressure":
+                value = row["average_pressure"] if row else None
+            elif metric == "billing":
+                value = float(calculate_bill(running_liters / 1000, schedule)["total"])
+            else:
+                value = running_liters
+            result.append({"label": day.isoformat(), "value": value})
+        return Response(MetricUsageSerializer(result, many=True).data)
+
     @extend_schema(parameters=[OpenApiParameter("period", str, enum=["daily", "weekly", "monthly"]),
-                               OpenApiParameter("limit", int)],
+                               OpenApiParameter("limit", int),
+                               OpenApiParameter("start_date", str, description="Inclusive YYYY-MM-DD filter."),
+                               OpenApiParameter("end_date", str, description="Inclusive YYYY-MM-DD filter.")],
                    responses=ConsumptionSummarySerializer(many=True))
     @action(detail=True, methods=["get"])
     def usage(self, request, pk=None):
@@ -50,8 +230,28 @@ class HouseholdViewSet(viewsets.ModelViewSet):
             limit = min(int(request.query_params.get("limit", default_limit)), 366)
         except ValueError:
             limit = default_limit
-        rows = (ConsumptionSummary.objects.filter(household=household, period_type=period)
-                .order_by("-period_start")[:limit])
+        rows = ConsumptionSummary.objects.filter(household=household, period_type=period)
+        start_value = request.query_params.get("start_date")
+        end_value = request.query_params.get("end_date")
+        start_date = parse_date(start_value) if start_value else None
+        end_date = parse_date(end_value) if end_value else None
+        if start_value and start_date is None:
+            return Response({"detail": "start_date must be a valid YYYY-MM-DD date."}, status=400)
+        if end_value and end_date is None:
+            return Response({"detail": "end_date must be a valid YYYY-MM-DD date."}, status=400)
+        if start_date and end_date and start_date > end_date:
+            return Response({"detail": "start_date must be on or before end_date."}, status=400)
+        if start_date:
+            start = timezone.make_aware(datetime.combine(start_date, time.min))
+            rows = rows.filter(period_end__gt=start)
+        if end_date:
+            end = timezone.make_aware(datetime.combine(end_date + timedelta(days=1), time.min))
+            rows = rows.filter(period_start__lt=end)
+        rows = rows.order_by("-period_start")
+        if not (start_date or end_date):
+            rows = rows[:limit]
+        else:
+            rows = rows[:366]
         return Response(ConsumptionSummarySerializer(list(reversed(list(rows))), many=True).data)
 
 
