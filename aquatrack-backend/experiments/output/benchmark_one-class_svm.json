@@ -1,0 +1,45 @@
+{
+  "measurement_scope": "desktop separate process",
+  "model": "One-Class SVM",
+  "single_window": {
+    "batch_size": 1,
+    "repetitions": 30,
+    "timing": {
+      "mean_ms": 1.0951433333333334,
+      "median_ms": 1.0366,
+      "std_ms": 0.17110253199633127,
+      "min_ms": 0.9428,
+      "max_ms": 1.8217,
+      "p95_ms": 1.299755
+    }
+  },
+  "batch_window": {
+    "actual_batch_size": 256,
+    "repetitions": 30,
+    "timing": {
+      "mean_ms": 0.016501992187499998,
+      "median_ms": 0.01642734375,
+      "std_ms": 0.0005231958431401516,
+      "min_ms": 0.015814453125,
+      "max_ms": 0.017697265625,
+      "p95_ms": 0.0173598046875
+    }
+  },
+  "threshold": 0.2809902543929987,
+  "classification_counts": {
+    "single_normal": 1,
+    "single_anomaly": 0,
+    "batch_normal": 67,
+    "batch_anomaly": 189
+  },
+  "memory_mb": {
+    "baseline_rss": 149.81640625,
+    "peak_rss": 150.0859375,
+    "incremental_rss": 0.26953125,
+    "tracemalloc_baseline": 0.0,
+    "tracemalloc_current": 0.034557342529296875,
+    "tracemalloc_peak": 0.2736215591430664,
+    "tracemalloc_incremental": 0.2736215591430664
+  },
+  "artifact_size_bytes": 127903
+}

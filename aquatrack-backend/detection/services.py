@@ -134,9 +134,16 @@ def process_readings(household_id, readings):
             run_start = r.timestamp
         rule_flag = run_start is not None and (r.timestamp - run_start) >= timedelta(minutes=c["CONTINUOUS_FLOW_MINUTES"])
 
-        ml = predict_anomaly(r)
+        ml_inference_due = (
+            r.timestamp.minute % c["ML_STRIDE_MINUTES"] == 0
+            if c["EXPERIMENTAL_ML_ENABLED"] else False
+        )
+        ml = predict_anomaly(r) if ml_inference_due else None
         ml_flag = bool(ml and ml[0])
-        source = "edge" if r.edge_flag else "ml" if ml_flag else "rule" if rule_flag else None
+        hybrid_rule_fallback = c.get("HYBRID_RULE_FALLBACK_ENABLED", False)
+        source = ("edge" if r.edge_flag else
+                  "ml" if ml_flag else
+                  "rule" if hybrid_rule_fallback and rule_flag else None)
         flagged = source is not None
 
         if flagged != r.is_anomalous:

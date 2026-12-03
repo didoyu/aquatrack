@@ -47,13 +47,16 @@ def ingest_readings(device, items):
     sensor = get_flow_sensor(device)
     household = device.household
 
-    cleaned, rejected = {}, 0
+    cleaned, rejected, in_batch_duplicates = {}, 0, 0
     for item in items:
         ts = item.get("timestamp") or now
         if ts > latest_allowed:
             rejected += 1
             continue
-        cleaned[ts] = item  # de-duplicates inside the batch
+        if ts in cleaned:
+            in_batch_duplicates += 1
+            continue
+        cleaned[ts] = item
 
     existing = set(WaterReading.objects.filter(sensor=sensor, timestamp__in=list(cleaned)).values_list(
         "timestamp", flat=True))
@@ -70,4 +73,4 @@ def ingest_readings(device, items):
     rebuild_for_timestamps(household, [o.timestamp for o in new_objs])
     touch_device(device)
     return {"received": len(items), "stored": len(new_objs),
-            "duplicates": len(existing), "rejected": rejected}
+            "duplicates": len(existing) + in_batch_duplicates, "rejected": rejected}

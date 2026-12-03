@@ -1,0 +1,429 @@
+{
+  "fold_count": 4,
+  "folds": [
+    {
+      "fold": 1,
+      "train_rows": 17280,
+      "calibration_rows": 4320,
+      "evaluation_rows": 4320,
+      "train_windows": {
+        "normal": 1099,
+        "anomaly": 50
+      },
+      "calibration_windows": {
+        "normal": 285,
+        "anomaly": 0
+      },
+      "evaluation_windows": {
+        "normal": 285,
+        "anomaly": 0
+      },
+      "models": {
+        "Isolation Forest": {
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "specificity": 1.0,
+          "tp": 0,
+          "tn": 285,
+          "fp": 0,
+          "fn": 0,
+          "support": 285
+        },
+        "One-Class SVM": {
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "specificity": 1.0,
+          "tp": 0,
+          "tn": 285,
+          "fp": 0,
+          "fn": 0,
+          "support": 285
+        },
+        "Dense Autoencoder": {
+          "accuracy": 0.9964912280701754,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0035087719298245615,
+          "specificity": 0.9964912280701754,
+          "tp": 0,
+          "tn": 284,
+          "fp": 1,
+          "fn": 0,
+          "support": 285
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "train_rows": 21600,
+      "calibration_rows": 4320,
+      "evaluation_rows": 4320,
+      "train_windows": {
+        "normal": 1387,
+        "anomaly": 50
+      },
+      "calibration_windows": {
+        "normal": 285,
+        "anomaly": 0
+      },
+      "evaluation_windows": {
+        "normal": 211,
+        "anomaly": 74
+      },
+      "models": {
+        "Isolation Forest": {
+          "accuracy": 0.9859649122807017,
+          "precision": 0.9605263157894737,
+          "recall": 0.9864864864864865,
+          "f1": 0.9733333333333334,
+          "false_positive_rate": 0.014218009478672985,
+          "specificity": 0.985781990521327,
+          "tp": 73,
+          "tn": 208,
+          "fp": 3,
+          "fn": 1,
+          "support": 285
+        },
+        "One-Class SVM": {
+          "accuracy": 0.9929824561403509,
+          "precision": 0.9736842105263158,
+          "recall": 1.0,
+          "f1": 0.9866666666666667,
+          "false_positive_rate": 0.009478672985781991,
+          "specificity": 0.990521327014218,
+          "tp": 74,
+          "tn": 209,
+          "fp": 2,
+          "fn": 0,
+          "support": 285
+        },
+        "Dense Autoencoder": {
+          "accuracy": 0.9894736842105263,
+          "precision": 0.961038961038961,
+          "recall": 1.0,
+          "f1": 0.9801324503311258,
+          "false_positive_rate": 0.014218009478672985,
+          "specificity": 0.985781990521327,
+          "tp": 74,
+          "tn": 208,
+          "fp": 3,
+          "fn": 0,
+          "support": 285
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "train_rows": 25920,
+      "calibration_rows": 4320,
+      "evaluation_rows": 4320,
+      "train_windows": {
+        "normal": 1675,
+        "anomaly": 50
+      },
+      "calibration_windows": {
+        "normal": 211,
+        "anomaly": 74
+      },
+      "evaluation_windows": {
+        "normal": 285,
+        "anomaly": 0
+      },
+      "models": {
+        "Isolation Forest": {
+          "accuracy": 0.9298245614035088,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.07017543859649122,
+          "specificity": 0.9298245614035088,
+          "tp": 0,
+          "tn": 265,
+          "fp": 20,
+          "fn": 0,
+          "support": 285
+        },
+        "One-Class SVM": {
+          "accuracy": 0.9543859649122807,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0456140350877193,
+          "specificity": 0.9543859649122807,
+          "tp": 0,
+          "tn": 272,
+          "fp": 13,
+          "fn": 0,
+          "support": 285
+        },
+        "Dense Autoencoder": {
+          "accuracy": 0.9929824561403509,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.007017543859649123,
+          "specificity": 0.9929824561403509,
+          "tp": 0,
+          "tn": 283,
+          "fp": 2,
+          "fn": 0,
+          "support": 285
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "train_rows": 30239,
+      "calibration_rows": 4320,
+      "evaluation_rows": 4320,
+      "train_windows": {
+        "normal": 1888,
+        "anomaly": 124
+      },
+      "calibration_windows": {
+        "normal": 285,
+        "anomaly": 0
+      },
+      "evaluation_windows": {
+        "normal": 285,
+        "anomaly": 0
+      },
+      "models": {
+        "Isolation Forest": {
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "specificity": 1.0,
+          "tp": 0,
+          "tn": 285,
+          "fp": 0,
+          "fn": 0,
+          "support": 285
+        },
+        "One-Class SVM": {
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "specificity": 1.0,
+          "tp": 0,
+          "tn": 285,
+          "fp": 0,
+          "fn": 0,
+          "support": 285
+        },
+        "Dense Autoencoder": {
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "specificity": 1.0,
+          "tp": 0,
+          "tn": 285,
+          "fp": 0,
+          "fn": 0,
+          "support": 285
+        }
+      }
+    }
+  ],
+  "summary": {
+    "Dense Autoencoder": {
+      "accuracy": {
+        "mean": 0.9947368421052631,
+        "std": 0.0039229262763154325,
+        "fold_values": [
+          0.9964912280701754,
+          0.9894736842105263,
+          0.9929824561403509,
+          1.0
+        ]
+      },
+      "precision": {
+        "mean": 0.24025974025974026,
+        "std": 0.4161420771431718,
+        "fold_values": [
+          0.0,
+          0.961038961038961,
+          0.0,
+          0.0
+        ]
+      },
+      "recall": {
+        "mean": 0.25,
+        "std": 0.4330127018922193,
+        "fold_values": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "f1": {
+        "mean": 0.24503311258278146,
+        "std": 0.4244098005301222,
+        "fold_values": [
+          0.0,
+          0.9801324503311258,
+          0.0,
+          0.0
+        ]
+      },
+      "false_positive_rate": {
+        "mean": 0.006186081317036667,
+        "std": 0.005259248700368198,
+        "fold_values": [
+          0.0035087719298245615,
+          0.014218009478672985,
+          0.007017543859649123,
+          0.0
+        ]
+      },
+      "specificity": {
+        "mean": 0.9938139186829633,
+        "std": 0.0052592487003682116,
+        "fold_values": [
+          0.9964912280701754,
+          0.985781990521327,
+          0.9929824561403509,
+          1.0
+        ]
+      }
+    },
+    "Isolation Forest": {
+      "accuracy": {
+        "mean": 0.9789473684210526,
+        "std": 0.028934074565737964,
+        "fold_values": [
+          1.0,
+          0.9859649122807017,
+          0.9298245614035088,
+          1.0
+        ]
+      },
+      "precision": {
+        "mean": 0.24013157894736842,
+        "std": 0.4159200952385791,
+        "fold_values": [
+          0.0,
+          0.9605263157894737,
+          0.0,
+          0.0
+        ]
+      },
+      "recall": {
+        "mean": 0.24662162162162163,
+        "std": 0.4271611788936759,
+        "fold_values": [
+          0.0,
+          0.9864864864864865,
+          0.0,
+          0.0
+        ]
+      },
+      "f1": {
+        "mean": 0.24333333333333335,
+        "std": 0.4214656965084268,
+        "fold_values": [
+          0.0,
+          0.9733333333333334,
+          0.0,
+          0.0
+        ]
+      },
+      "false_positive_rate": {
+        "mean": 0.02109836201879105,
+        "std": 0.028923089635452526,
+        "fold_values": [
+          0.0,
+          0.014218009478672985,
+          0.07017543859649122,
+          0.0
+        ]
+      },
+      "specificity": {
+        "mean": 0.978901637981209,
+        "std": 0.028923089635452526,
+        "fold_values": [
+          1.0,
+          0.985781990521327,
+          0.9298245614035088,
+          1.0
+        ]
+      }
+    },
+    "One-Class SVM": {
+      "accuracy": {
+        "mean": 0.9868421052631579,
+        "std": 0.018956300688573968,
+        "fold_values": [
+          1.0,
+          0.9929824561403509,
+          0.9543859649122807,
+          1.0
+        ]
+      },
+      "precision": {
+        "mean": 0.24342105263157895,
+        "std": 0.4216176307897925,
+        "fold_values": [
+          0.0,
+          0.9736842105263158,
+          0.0,
+          0.0
+        ]
+      },
+      "recall": {
+        "mean": 0.25,
+        "std": 0.4330127018922193,
+        "fold_values": [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "f1": {
+        "mean": 0.24666666666666667,
+        "std": 0.4272391992003231,
+        "fold_values": [
+          0.0,
+          0.9866666666666667,
+          0.0,
+          0.0
+        ]
+      },
+      "false_positive_rate": {
+        "mean": 0.013773177018375323,
+        "std": 0.018786190525470245,
+        "fold_values": [
+          0.0,
+          0.009478672985781991,
+          0.0456140350877193,
+          0.0
+        ]
+      },
+      "specificity": {
+        "mean": 0.9862268229816247,
+        "std": 0.01878619052547026,
+        "fold_values": [
+          1.0,
+          0.990521327014218,
+          0.9543859649122807,
+          1.0
+        ]
+      }
+    }
+  }
+}

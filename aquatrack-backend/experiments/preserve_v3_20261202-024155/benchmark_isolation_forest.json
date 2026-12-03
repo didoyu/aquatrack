@@ -1,0 +1,45 @@
+{
+  "measurement_scope": "desktop separate process",
+  "model": "Isolation Forest",
+  "single_window": {
+    "batch_size": 1,
+    "repetitions": 30,
+    "timing": {
+      "mean_ms": 101.62239,
+      "median_ms": 97.6422,
+      "std_ms": 14.143783512774554,
+      "min_ms": 93.5332,
+      "max_ms": 166.9548,
+      "p95_ms": 124.23625999999996
+    }
+  },
+  "batch_window": {
+    "actual_batch_size": 256,
+    "repetitions": 30,
+    "timing": {
+      "mean_ms": 0.39750903645833335,
+      "median_ms": 0.3946353515625,
+      "std_ms": 0.020879731424860846,
+      "min_ms": 0.37050390625,
+      "max_ms": 0.47417890625,
+      "p95_ms": 0.43990552734375
+    }
+  },
+  "threshold": 0.4144231193749316,
+  "classification_counts": {
+    "single_normal": 1,
+    "single_anomaly": 0,
+    "batch_normal": 46,
+    "batch_anomaly": 210
+  },
+  "memory_mb": {
+    "baseline_rss": 162.7421875,
+    "peak_rss": 163.08203125,
+    "incremental_rss": 0.33984375,
+    "tracemalloc_baseline": 0.0,
+    "tracemalloc_current": 0.20176315307617188,
+    "tracemalloc_peak": 0.25881481170654297,
+    "tracemalloc_incremental": 0.25881481170654297
+  },
+  "artifact_size_bytes": 3664013
+}

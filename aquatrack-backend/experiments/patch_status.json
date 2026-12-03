@@ -1,0 +1,12 @@
+{
+  "episode_count": 15,
+  "episode_count_source": "synthetic_episode_catalog.json",
+  "retraining_performed": false,
+  "main_v3_results_regenerated": false,
+  "ml_model": "One-Class SVM",
+  "edge_flags": "disabled in isolated replay",
+  "rule_fallback": "disabled in isolated replay",
+  "cadence_enforcement": "15-minute deployment gate with 60-minute window",
+  "public_dataset": "preserved as V3 evidence",
+  "physical_human_evaluations": "pending"
+}

@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "seed": 42,
+  "rows": {
+    "train": 25920,
+    "validation": 8640,
+    "held_out_test": 8640
+  },
+  "class_distributions": {
+    "synthetic_household": {
+      "train_normal": 25200,
+      "train_anomaly": 720,
+      "validation_normal": 7560,
+      "validation_anomaly": 1080,
+      "held_out_normal": 5400,
+      "held_out_anomaly": 3240
+    }
+  },
+  "synthetic_sha256": "c1748cdcaa5dc8f0bf4ecf4fb34c644de5293b370ca813067b8c6f182abd62dc"
+}

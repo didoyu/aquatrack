@@ -1,0 +1,163 @@
+{
+  "source": "actual billing.services.calculate_bill",
+  "rate_schedule": "COWD 2025 1/2-inch residential",
+  "row_count": 17,
+  "passed": 17,
+  "failed": 0,
+  "largest_absolute_error_php": 0.0,
+  "rows": [
+    {
+      "volume_cubic_m": 0,
+      "expected_bill_php": 218.4,
+      "actual_bill_php": 218.4,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 9.99,
+      "expected_bill_php": 218.4,
+      "actual_bill_php": 218.4,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 10,
+      "expected_bill_php": 218.4,
+      "actual_bill_php": 218.4,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 10.01,
+      "expected_bill_php": 218.71,
+      "actual_bill_php": 218.71,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 11,
+      "expected_bill_php": 248.95,
+      "actual_bill_php": 248.95,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 19.99,
+      "expected_bill_php": 523.59,
+      "actual_bill_php": 523.59,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 20,
+      "expected_bill_php": 523.9,
+      "actual_bill_php": 523.9,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 20.01,
+      "expected_bill_php": 524.22,
+      "actual_bill_php": 524.22,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 27,
+      "expected_bill_php": 746.85,
+      "actual_bill_php": 746.85,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 29.99,
+      "expected_bill_php": 842.08,
+      "actual_bill_php": 842.08,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 30,
+      "expected_bill_php": 842.4,
+      "actual_bill_php": 842.4,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 30.01,
+      "expected_bill_php": 842.74,
+      "actual_bill_php": 842.74,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 39.99,
+      "expected_bill_php": 1178.56,
+      "actual_bill_php": 1178.56,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 40,
+      "expected_bill_php": 1178.9,
+      "actual_bill_php": 1178.9,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 40.01,
+      "expected_bill_php": 1179.26,
+      "actual_bill_php": 1179.26,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 45,
+      "expected_bill_php": 1358.9,
+      "actual_bill_php": 1358.9,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    },
+    {
+      "volume_cubic_m": 45.75,
+      "expected_bill_php": 1385.9,
+      "actual_bill_php": 1385.9,
+      "absolute_error_php": 0.0,
+      "percentage_error": 0.0,
+      "accuracy_percent": 100.0,
+      "pass": true
+    }
+  ]
+}

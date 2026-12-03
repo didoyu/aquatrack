@@ -1,0 +1,26 @@
+{
+  "completed": [
+    "Synthetic dataset with 12 independent severity episodes",
+    "Chronological train, validation, held-out test partitions",
+    "Normal-only training window exclusion with no anomalous readings",
+    "Dense Autoencoder, Isolation Forest, and One-Class SVM training",
+    "Validation-only threshold tuning",
+    "Held-out metrics and scenario metrics",
+    "Corrected walk-forward folds",
+    "Separate-process single-window and batch model benchmarks",
+    "Backend ML configuration and model selector",
+    "Actual Django endpoint and sensor-ingestion timing",
+    "Django billing and alert test suite",
+    "Public Location-Aware GIS record-level evaluation",
+    "Persistence threshold variation"
+  ],
+  "failed": [],
+  "pending": [
+    "Physical flow and pressure sensor accuracy",
+    "Raspberry Pi deployment memory and latency",
+    "Actual household deployment",
+    "Naturally occurring leak events",
+    "Human usability evaluation",
+    "Physical ESP32 network transmission"
+  ]
+}

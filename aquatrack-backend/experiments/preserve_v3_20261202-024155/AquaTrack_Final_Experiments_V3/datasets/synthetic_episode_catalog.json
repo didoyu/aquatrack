@@ -1,0 +1,137 @@
+[
+  {
+    "name": "small-leak",
+    "partition": "train",
+    "start_index": 17785,
+    "end_index": 18265,
+    "duration_hours": 8,
+    "flow_add_lpm": 0.35,
+    "pressure_drop_fraction": 0.015
+  },
+  {
+    "name": "small-leak",
+    "partition": "train",
+    "start_index": 23941,
+    "end_index": 24721,
+    "duration_hours": 13,
+    "flow_add_lpm": 0.5,
+    "pressure_drop_fraction": 0.022
+  },
+  {
+    "name": "moderate-leak",
+    "partition": "train",
+    "start_index": 19562,
+    "end_index": 20522,
+    "duration_hours": 16,
+    "flow_add_lpm": 2.2,
+    "pressure_drop_fraction": 0.06
+  },
+  {
+    "name": "severe-leak",
+    "partition": "train",
+    "start_index": 3598,
+    "end_index": 4798,
+    "duration_hours": 20,
+    "flow_add_lpm": 7.5,
+    "pressure_drop_fraction": 0.18
+  },
+  {
+    "name": "small-leak",
+    "partition": "validation",
+    "start_index": 30002,
+    "end_index": 30542,
+    "duration_hours": 9,
+    "flow_add_lpm": 0.38,
+    "pressure_drop_fraction": 0.018
+  },
+  {
+    "name": "small-leak",
+    "partition": "validation",
+    "start_index": 26287,
+    "end_index": 27127,
+    "duration_hours": 14,
+    "flow_add_lpm": 0.55,
+    "pressure_drop_fraction": 0.025
+  },
+  {
+    "name": "moderate-leak",
+    "partition": "validation",
+    "start_index": 32663,
+    "end_index": 33683,
+    "duration_hours": 17,
+    "flow_add_lpm": 2.4,
+    "pressure_drop_fraction": 0.065
+  },
+  {
+    "name": "severe-leak",
+    "partition": "validation",
+    "start_index": 28270,
+    "end_index": 29590,
+    "duration_hours": 22,
+    "flow_add_lpm": 8.2,
+    "pressure_drop_fraction": 0.19
+  },
+  {
+    "name": "small-leak",
+    "partition": "validation",
+    "start_index": 31274,
+    "end_index": 31934,
+    "duration_hours": 11,
+    "flow_add_lpm": 0.42,
+    "pressure_drop_fraction": 0.02
+  },
+  {
+    "name": "small-leak",
+    "partition": "test",
+    "start_index": 36607,
+    "end_index": 37207,
+    "duration_hours": 10,
+    "flow_add_lpm": 0.4,
+    "pressure_drop_fraction": 0.02
+  },
+  {
+    "name": "small-leak",
+    "partition": "test",
+    "start_index": 38071,
+    "end_index": 38911,
+    "duration_hours": 14,
+    "flow_add_lpm": 0.48,
+    "pressure_drop_fraction": 0.023
+  },
+  {
+    "name": "moderate-leak",
+    "partition": "test",
+    "start_index": 35147,
+    "end_index": 36227,
+    "duration_hours": 18,
+    "flow_add_lpm": 2.2,
+    "pressure_drop_fraction": 0.07
+  },
+  {
+    "name": "moderate-leak",
+    "partition": "test",
+    "start_index": 39436,
+    "end_index": 40636,
+    "duration_hours": 20,
+    "flow_add_lpm": 3.1,
+    "pressure_drop_fraction": 0.09
+  },
+  {
+    "name": "severe-leak",
+    "partition": "test",
+    "start_index": 40643,
+    "end_index": 42083,
+    "duration_hours": 24,
+    "flow_add_lpm": 7.8,
+    "pressure_drop_fraction": 0.185
+  },
+  {
+    "name": "small-leak",
+    "partition": "test",
+    "start_index": 37326,
+    "end_index": 38046,
+    "duration_hours": 12,
+    "flow_add_lpm": 0.52,
+    "pressure_drop_fraction": 0.028
+  }
+]

@@ -1,0 +1,164 @@
+{
+  "Dense Autoencoder": {
+    "normal": {
+      "accuracy": 0.9693251533742331,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "false_positive_rate": 0.03067484662576687,
+      "specificity": 0.9693251533742331,
+      "tp": 0,
+      "tn": 158,
+      "fp": 5,
+      "fn": 0,
+      "support": 163
+    },
+    "small-leak": {
+      "accuracy": 0.9155844155844156,
+      "precision": 1.0,
+      "recall": 0.9155844155844156,
+      "f1": 0.9559322033898305,
+      "false_positive_rate": null,
+      "specificity": null,
+      "tp": 141,
+      "tn": 0,
+      "fp": 0,
+      "fn": 13,
+      "support": 154
+    },
+    "moderate-leak": {
+      "accuracy": 0.9935897435897436,
+      "precision": 1.0,
+      "recall": 0.9935897435897436,
+      "f1": 0.9967845659163987,
+      "false_positive_rate": null,
+      "specificity": null,
+      "tp": 155,
+      "tn": 0,
+      "fp": 0,
+      "fn": 1,
+      "support": 156
+    },
+    "severe-leak": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": null,
+      "specificity": null,
+      "tp": 100,
+      "tn": 0,
+      "fp": 0,
+      "fn": 0,
+      "support": 100
+    }
+  },
+  "Isolation Forest": {
+    "normal": {
+      "accuracy": 0.6625766871165644,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "false_positive_rate": 0.3374233128834356,
+      "specificity": 0.6625766871165644,
+      "tp": 0,
+      "tn": 108,
+      "fp": 55,
+      "fn": 0,
+      "support": 163
+    },
+    "small-leak": {
+      "accuracy": 0.9675324675324676,
+      "precision": 1.0,
+      "recall": 0.9675324675324676,
+      "f1": 0.9834983498349835,
+      "false_positive_rate": null,
+      "specificity": null,
+      "tp": 149,
+      "tn": 0,
+      "fp": 0,
+      "fn": 5,
+      "support": 154
+    },
+    "moderate-leak": {
+      "accuracy": 0.9935897435897436,
+      "precision": 1.0,
+      "recall": 0.9935897435897436,
+      "f1": 0.9967845659163987,
+      "false_positive_rate": null,
+      "specificity": null,
+      "tp": 155,
+      "tn": 0,
+      "fp": 0,
+      "fn": 1,
+      "support": 156
+    },
+    "severe-leak": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": null,
+      "specificity": null,
+      "tp": 100,
+      "tn": 0,
+      "fp": 0,
+      "fn": 0,
+      "support": 100
+    }
+  },
+  "One-Class SVM": {
+    "normal": {
+      "accuracy": 0.9693251533742331,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "false_positive_rate": 0.03067484662576687,
+      "specificity": 0.9693251533742331,
+      "tp": 0,
+      "tn": 158,
+      "fp": 5,
+      "fn": 0,
+      "support": 163
+    },
+    "small-leak": {
+      "accuracy": 0.948051948051948,
+      "precision": 1.0,
+      "recall": 0.948051948051948,
+      "f1": 0.9733333333333334,
+      "false_positive_rate": null,
+      "specificity": null,
+      "tp": 146,
+      "tn": 0,
+      "fp": 0,
+      "fn": 8,
+      "support": 154
+    },
+    "moderate-leak": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": null,
+      "specificity": null,
+      "tp": 156,
+      "tn": 0,
+      "fp": 0,
+      "fn": 0,
+      "support": 156
+    },
+    "severe-leak": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": null,
+      "specificity": null,
+      "tp": 100,
+      "tn": 0,
+      "fp": 0,
+      "fn": 0,
+      "support": 100
+    }
+  }
+}

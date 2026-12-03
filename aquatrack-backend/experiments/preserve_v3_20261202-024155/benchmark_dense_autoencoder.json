@@ -1,0 +1,45 @@
+{
+  "measurement_scope": "desktop separate process",
+  "model": "Dense Autoencoder",
+  "single_window": {
+    "batch_size": 1,
+    "repetitions": 30,
+    "timing": {
+      "mean_ms": 102.32482000000002,
+      "median_ms": 100.24825,
+      "std_ms": 8.118325941325587,
+      "min_ms": 96.594,
+      "max_ms": 140.6543,
+      "p95_ms": 111.13296499999998
+    }
+  },
+  "batch_window": {
+    "actual_batch_size": 256,
+    "repetitions": 30,
+    "timing": {
+      "mean_ms": 0.4249756510416668,
+      "median_ms": 0.4187623046875,
+      "std_ms": 0.02102987462039693,
+      "min_ms": 0.399108203125,
+      "max_ms": 0.495598828125,
+      "p95_ms": 0.46416287109375
+    }
+  },
+  "threshold": 0.6639738202095032,
+  "classification_counts": {
+    "single_normal": 1,
+    "single_anomaly": 0,
+    "batch_normal": 68,
+    "batch_anomaly": 188
+  },
+  "memory_mb": {
+    "baseline_rss": 390.47265625,
+    "peak_rss": 413.49609375,
+    "incremental_rss": 23.0234375,
+    "tracemalloc_baseline": 0.0,
+    "tracemalloc_current": 1.6802606582641602,
+    "tracemalloc_peak": 2.0576953887939453,
+    "tracemalloc_incremental": 2.0576953887939453
+  },
+  "artifact_size_bytes": 242616
+}

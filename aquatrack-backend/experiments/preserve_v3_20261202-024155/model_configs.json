@@ -1,0 +1,38 @@
+{
+  "Isolation Forest": {
+    "n_estimators": 200,
+    "contamination": "auto",
+    "threshold": 0.5113443194427126,
+    "window_minutes": 60,
+    "stride": 15,
+    "features": [
+      "flow_rate",
+      "pressure_level"
+    ]
+  },
+  "One-Class SVM": {
+    "kernel": "rbf",
+    "nu": 0.05,
+    "gamma": "scale",
+    "threshold": -2.683184897338625,
+    "window_minutes": 60,
+    "stride": 15,
+    "features": [
+      "flow_rate",
+      "pressure_level"
+    ]
+  },
+  "GRU Autoencoder": {
+    "layers": "GRU(32)-Dropout(0.25)-RepeatVector-GRU(32)-Dense(2)",
+    "window_minutes": 60,
+    "stride": 15,
+    "threshold": 0.2307489043020383,
+    "features": [
+      "flow_rate",
+      "pressure_level"
+    ],
+    "early_stopping_patience": 10,
+    "batch_size": 128,
+    "epochs": 60
+  }
+}

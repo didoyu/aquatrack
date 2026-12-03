@@ -1,0 +1,294 @@
+{
+  "fold_count": 4,
+  "folds": [
+    {
+      "fold": 1,
+      "fold_status": "completed",
+      "class_distributions": {
+        "train": {
+          "normal": 16080,
+          "anomaly": 1200
+        },
+        "calibration": {
+          "normal": 1680,
+          "anomaly": 480
+        },
+        "evaluation": {
+          "normal": 1200,
+          "anomaly": 960
+        }
+      },
+      "models": {
+        "Isolation Forest": {
+          "accuracy": 0.6879432624113475,
+          "precision": 0.6071428571428571,
+          "recall": 1.0,
+          "f1": 0.7555555555555555,
+          "false_positive_rate": 0.6027397260273972,
+          "specificity": 0.3972602739726027,
+          "tp": 68,
+          "tn": 29,
+          "fp": 44,
+          "fn": 0,
+          "support": 141
+        },
+        "One-Class SVM": {
+          "accuracy": 0.9148936170212766,
+          "precision": 0.85,
+          "recall": 1.0,
+          "f1": 0.918918918918919,
+          "false_positive_rate": 0.1643835616438356,
+          "specificity": 0.8356164383561644,
+          "tp": 68,
+          "tn": 61,
+          "fp": 12,
+          "fn": 0,
+          "support": 141
+        },
+        "Dense Autoencoder": {
+          "accuracy": 0.6879432624113475,
+          "precision": 0.6071428571428571,
+          "recall": 1.0,
+          "f1": 0.7555555555555555,
+          "false_positive_rate": 0.6027397260273972,
+          "specificity": 0.3972602739726027,
+          "tp": 68,
+          "tn": 29,
+          "fp": 44,
+          "fn": 0,
+          "support": 141
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "fold_status": "insufficient calibration/anomaly coverage",
+      "class_distributions": {
+        "train": {},
+        "calibration": {},
+        "evaluation": {}
+      },
+      "models": {
+        "Dense Autoencoder": null,
+        "Isolation Forest": null,
+        "One-Class SVM": null
+      }
+    },
+    {
+      "fold": 3,
+      "fold_status": "completed",
+      "class_distributions": {
+        "train": {
+          "normal": 22500,
+          "anomaly": 3420
+        },
+        "calibration": {
+          "normal": 1320,
+          "anomaly": 840
+        },
+        "evaluation": {
+          "normal": 602,
+          "anomaly": 1558
+        }
+      },
+      "models": {
+        "Isolation Forest": {
+          "accuracy": 0.900709219858156,
+          "precision": 0.9122807017543859,
+          "recall": 0.9629629629629629,
+          "f1": 0.9369369369369369,
+          "false_positive_rate": 0.30303030303030304,
+          "specificity": 0.696969696969697,
+          "tp": 104,
+          "tn": 23,
+          "fp": 10,
+          "fn": 4,
+          "support": 141
+        },
+        "One-Class SVM": {
+          "accuracy": 0.9929078014184397,
+          "precision": 0.9908256880733946,
+          "recall": 1.0,
+          "f1": 0.9953917050691244,
+          "false_positive_rate": 0.030303030303030304,
+          "specificity": 0.9696969696969697,
+          "tp": 108,
+          "tn": 32,
+          "fp": 1,
+          "fn": 0,
+          "support": 141
+        },
+        "Dense Autoencoder": {
+          "accuracy": 0.9361702127659575,
+          "precision": 0.9380530973451328,
+          "recall": 0.9814814814814815,
+          "f1": 0.9592760180995475,
+          "false_positive_rate": 0.21212121212121213,
+          "specificity": 0.7878787878787878,
+          "tp": 106,
+          "tn": 26,
+          "fp": 7,
+          "fn": 2,
+          "support": 141
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "fold_status": "completed",
+      "class_distributions": {
+        "train": {
+          "normal": 24422,
+          "anomaly": 5817
+        },
+        "calibration": {
+          "normal": 1197,
+          "anomaly": 963
+        },
+        "evaluation": {
+          "normal": 1140,
+          "anomaly": 1020
+        }
+      },
+      "models": {
+        "Isolation Forest": {
+          "accuracy": 0.7801418439716312,
+          "precision": 0.6990291262135923,
+          "recall": 1.0,
+          "f1": 0.8228571428571428,
+          "false_positive_rate": 0.4492753623188406,
+          "specificity": 0.5507246376811594,
+          "tp": 72,
+          "tn": 38,
+          "fp": 31,
+          "fn": 0,
+          "support": 141
+        },
+        "One-Class SVM": {
+          "accuracy": 0.9432624113475178,
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526315,
+          "false_positive_rate": 0.11594202898550725,
+          "specificity": 0.8840579710144928,
+          "tp": 72,
+          "tn": 61,
+          "fp": 8,
+          "fn": 0,
+          "support": 141
+        },
+        "Dense Autoencoder": {
+          "accuracy": 0.8936170212765957,
+          "precision": 0.8275862068965517,
+          "recall": 1.0,
+          "f1": 0.9056603773584906,
+          "false_positive_rate": 0.21739130434782608,
+          "specificity": 0.782608695652174,
+          "tp": 72,
+          "tn": 54,
+          "fp": 15,
+          "fn": 0,
+          "support": 141
+        }
+      }
+    }
+  ],
+  "summary": {
+    "Dense Autoencoder": {
+      "accuracy": {
+        "mean": 0.8392434988179668,
+        "std": 0.10838669868886668,
+        "N/A_reason": null
+      },
+      "precision": {
+        "mean": 0.7909273871281806,
+        "std": 0.13755798430186786,
+        "N/A_reason": null
+      },
+      "recall": {
+        "mean": 0.9938271604938271,
+        "std": 0.008729713347982055,
+        "N/A_reason": null
+      },
+      "f1": {
+        "mean": 0.8734973170045311,
+        "std": 0.08622201402303953,
+        "N/A_reason": null
+      },
+      "false_positive_rate": {
+        "mean": 0.3440840808321452,
+        "std": 0.1829098148661399,
+        "N/A_reason": null
+      },
+      "specificity": {
+        "mean": 0.6559159191678549,
+        "std": 0.1829098148661399,
+        "N/A_reason": null
+      }
+    },
+    "Isolation Forest": {
+      "accuracy": {
+        "mean": 0.789598108747045,
+        "std": 0.08711832516637483,
+        "N/A_reason": null
+      },
+      "precision": {
+        "mean": 0.7394842283702784,
+        "std": 0.12781428590321534,
+        "N/A_reason": null
+      },
+      "recall": {
+        "mean": 0.9876543209876543,
+        "std": 0.01745942669596416,
+        "N/A_reason": null
+      },
+      "f1": {
+        "mean": 0.8384498784498784,
+        "std": 0.07486499596118894,
+        "N/A_reason": null
+      },
+      "false_positive_rate": {
+        "mean": 0.4516817971255136,
+        "std": 0.12236769114618411,
+        "N/A_reason": null
+      },
+      "specificity": {
+        "mean": 0.5483182028744864,
+        "std": 0.12236769114618415,
+        "N/A_reason": null
+      }
+    },
+    "One-Class SVM": {
+      "accuracy": {
+        "mean": 0.9503546099290779,
+        "std": 0.03224156429547483,
+        "N/A_reason": null
+      },
+      "precision": {
+        "mean": 0.9136085626911314,
+        "std": 0.058291585094391904,
+        "N/A_reason": null
+      },
+      "recall": {
+        "mean": 1.0,
+        "std": 0.0,
+        "N/A_reason": null
+      },
+      "f1": {
+        "mean": 0.9538930150135583,
+        "std": 0.03155893428872387,
+        "N/A_reason": null
+      },
+      "false_positive_rate": {
+        "mean": 0.10354287364412439,
+        "std": 0.055435857896268884,
+        "N/A_reason": null
+      },
+      "specificity": {
+        "mean": 0.8964571263558757,
+        "std": 0.0554358578962689,
+        "N/A_reason": null
+      }
+    }
+  }
+}

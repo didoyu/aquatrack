@@ -1,0 +1,214 @@
+[
+  {
+    "persistence_threshold_hours": 6,
+    "detected_episodes": 5,
+    "missed_episodes": 1,
+    "false_alerts": 1,
+    "mean_detection_delay_minutes": 279.4,
+    "episode_precision": 0.8333333333333334,
+    "episode_recall": 0.8333333333333334,
+    "normal_alert_minutes": [
+      1678
+    ],
+    "episode_results": [
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 12
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 371
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 372
+      },
+      {
+        "episode": "severe-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 245
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 397
+      }
+    ]
+  },
+  {
+    "persistence_threshold_hours": 12,
+    "detected_episodes": 4,
+    "missed_episodes": 2,
+    "false_alerts": 0,
+    "mean_detection_delay_minutes": 430.0,
+    "episode_precision": 1.0,
+    "episode_recall": 0.6666666666666666,
+    "normal_alert_minutes": [],
+    "episode_results": [
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 12
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 731
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 732
+      },
+      {
+        "episode": "severe-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 245
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      }
+    ]
+  },
+  {
+    "persistence_threshold_hours": 24,
+    "detected_episodes": 2,
+    "missed_episodes": 4,
+    "false_alerts": 0,
+    "mean_detection_delay_minutes": 488.5,
+    "episode_precision": 1.0,
+    "episode_recall": 0.3333333333333333,
+    "normal_alert_minutes": [],
+    "episode_results": [
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 732
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "severe-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 245
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      }
+    ]
+  },
+  {
+    "persistence_threshold_hours": 36,
+    "detected_episodes": 1,
+    "missed_episodes": 5,
+    "false_alerts": 0,
+    "mean_detection_delay_minutes": 965.0,
+    "episode_precision": 1.0,
+    "episode_recall": 0.16666666666666666,
+    "normal_alert_minutes": [],
+    "episode_results": [
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "severe-leak",
+        "outcome": "detected",
+        "detection_delay_minutes": 965
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      }
+    ]
+  },
+  {
+    "persistence_threshold_hours": 48,
+    "detected_episodes": 0,
+    "missed_episodes": 6,
+    "false_alerts": 0,
+    "mean_detection_delay_minutes": null,
+    "episode_precision": null,
+    "episode_recall": 0.0,
+    "normal_alert_minutes": [],
+    "episode_results": [
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "moderate-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "severe-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      },
+      {
+        "episode": "small-leak",
+        "outcome": "missed",
+        "detection_delay_minutes": null
+      }
+    ]
+  }
+]

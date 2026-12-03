@@ -1,0 +1,92 @@
+{
+  "scope": "actual local desktop Django software; physical network/hardware excluded",
+  "endpoint_measurements": {
+    "monitoring_dashboard": {
+      "sample_count": 20,
+      "mean_ms": 16.22523,
+      "median_ms": 1.88985,
+      "min_ms": 1.4281,
+      "max_ms": 287.66,
+      "p95_ms": 17.705150000000202,
+      "p99_ms": 233.66902999999962,
+      "statuses": [
+        200
+      ]
+    },
+    "billing_rates": {
+      "sample_count": 20,
+      "mean_ms": 2.671885,
+      "median_ms": 2.3612,
+      "min_ms": 1.766,
+      "max_ms": 9.455,
+      "p95_ms": 3.433995000000005,
+      "p99_ms": 8.250798999999992,
+      "statuses": [
+        200
+      ]
+    },
+    "billing_calculate": {
+      "sample_count": 20,
+      "mean_ms": 3.6146149999999997,
+      "median_ms": 1.8979499999999998,
+      "min_ms": 1.4117,
+      "max_ms": 34.4451,
+      "p95_ms": 5.188235000000022,
+      "p99_ms": 28.59372699999996,
+      "statuses": [
+        200
+      ]
+    },
+    "alerts": {
+      "sample_count": 20,
+      "mean_ms": 3.23666,
+      "median_ms": 2.6923500000000002,
+      "min_ms": 2.2396,
+      "max_ms": 11.4221,
+      "p95_ms": 4.1836700000000056,
+      "p99_ms": 9.97441399999999,
+      "statuses": [
+        200
+      ]
+    },
+    "readings": {
+      "sample_count": 20,
+      "mean_ms": 2.89031,
+      "median_ms": 2.5251,
+      "min_ms": 1.9684,
+      "max_ms": 8.1511,
+      "p95_ms": 4.324880000000003,
+      "p99_ms": 7.385855999999995,
+      "statuses": [
+        200
+      ]
+    },
+    "health": {
+      "sample_count": 20,
+      "mean_ms": 0.291275,
+      "median_ms": 0.2583,
+      "min_ms": 0.2474,
+      "max_ms": 0.4243,
+      "p95_ms": 0.4224,
+      "p99_ms": 0.42392,
+      "statuses": [
+        200
+      ]
+    }
+  },
+  "sensor_submission": {
+    "attempted": 20,
+    "successful": 20,
+    "failed": 0,
+    "database_storage_success": 20,
+    "end_to_end_processing": {
+      "sample_count": 20,
+      "mean_ms": 328.06987,
+      "median_ms": 15.2172,
+      "min_ms": 14.2521,
+      "max_ms": 6255.7433,
+      "p95_ms": 335.52845500000444,
+      "p99_ms": 5071.700330999992
+    }
+  }
+}

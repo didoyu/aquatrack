@@ -1,0 +1,11 @@
+{
+  "days": 30,
+  "seed": 42,
+  "window_minutes": 60,
+  "stride": 15,
+  "train_rows": 25920,
+  "validation_rows": 8640,
+  "test_rows": 8640,
+  "synthetic": true,
+  "public_dataset_available": false
+}
