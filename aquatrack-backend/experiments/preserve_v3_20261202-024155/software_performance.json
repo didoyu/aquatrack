@@ -1,0 +1,19 @@
+{
+  "scope": "actual local desktop software, not physical hardware",
+  "api_response": {
+    "sample_count": 30,
+    "mean_ms": 34.39272333333333,
+    "median_ms": 16.041600000000003,
+    "min_ms": 14.6528,
+    "max_ms": 512.8335,
+    "p95_ms": 41.85700999999989,
+    "p99_ms": 381.07179700000034
+  },
+  "api_endpoint": "/api/auth/me/",
+  "physical_hardware_pending": [
+    "Raspberry Pi processing",
+    "ESP32 sensor ingestion",
+    "network transmission",
+    "physical sensor transmission success"
+  ]
+}

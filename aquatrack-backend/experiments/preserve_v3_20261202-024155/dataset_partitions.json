@@ -1,0 +1,26 @@
+{
+  "seed": 42,
+  "rows": {
+    "train": 25920,
+    "validation": 8640,
+    "held_out_test": 8640
+  },
+  "class_distributions": {
+    "train": {
+      "normal": 22500,
+      "anomaly": 3420
+    },
+    "validation": {
+      "normal": 4260,
+      "anomaly": 4380
+    },
+    "held_out_test": {
+      "normal": 2760,
+      "anomaly": 5880
+    }
+  },
+  "synthetic_sha256": "119db90058d9e646d24da3df6343704f482130392a29d2e88f61fd95aec67d55",
+  "window_minutes": 60,
+  "stride_minutes": 15,
+  "normal_training_rule": "Exclude every window containing any anomalous reading"
+}

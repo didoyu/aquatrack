@@ -40,7 +40,7 @@ function launch(label, cmd, args, cwd) {
 
 // ponytail: built-in Windows .NET SerialPort fallback so USB-connected ESP32 streams live readings even when Wi-Fi hotspot fails
 const usbBridgeScript = `
-$key = 'ydwqBbiuvYBzxTwyiEEnI5Ju6sGGayGGBxSsNfJssrc'
+$key = 'cht9-_GIXD0kY-KuhH2r4ux_-mLQoWSerWTxjoiNl-8'
 $base = 'http://127.0.0.1:8000/api/ingest'
 $headers = @{ 'X-Device-Key' = $key; 'Content-Type' = 'application/json' }
 $warnedBusy = $false

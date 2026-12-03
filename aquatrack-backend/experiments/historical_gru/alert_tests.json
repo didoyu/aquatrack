@@ -1,0 +1,89 @@
+{
+  "tests": [
+    {
+      "test": "sustained 48-hour stream",
+      "stage1_pass": true,
+      "stage2_pass": true
+    },
+    {
+      "test": "6-hour persistence",
+      "observed": {
+        "requested_hours": 6,
+        "stage1": null,
+        "stage2": null,
+        "abnormal_readings": 361
+      },
+      "stage1_pass": true,
+      "stage2_pass": true
+    },
+    {
+      "test": "12-hour persistence",
+      "observed": {
+        "requested_hours": 12,
+        "stage1": null,
+        "stage2": null,
+        "abnormal_readings": 721
+      },
+      "stage1_pass": true,
+      "stage2_pass": true
+    },
+    {
+      "test": "24-hour persistence",
+      "observed": {
+        "requested_hours": 24,
+        "stage1": 24.0,
+        "stage2": null,
+        "abnormal_readings": 1441
+      },
+      "stage1_pass": true,
+      "stage2_pass": true
+    },
+    {
+      "test": "36-hour persistence",
+      "observed": {
+        "requested_hours": 36,
+        "stage1": 24.0,
+        "stage2": null,
+        "abnormal_readings": 2161
+      },
+      "stage1_pass": true,
+      "stage2_pass": true
+    },
+    {
+      "test": "48-hour persistence",
+      "observed": {
+        "requested_hours": 48,
+        "stage1": 24.0,
+        "stage2": 48.0,
+        "abnormal_readings": 2881
+      },
+      "stage1_pass": true,
+      "stage2_pass": true
+    },
+    {
+      "test": "legitimate high usage 2h",
+      "stage1": null,
+      "stage2": null,
+      "passed": true
+    },
+    {
+      "test": "legitimate high usage 6h",
+      "stage1": null,
+      "stage2": null,
+      "passed": true
+    },
+    {
+      "test": "missing-reading 31-minute reset",
+      "reset_gap_minutes": 31,
+      "before_reset_stage1": 24.0,
+      "after_reset_stage1": null,
+      "passed": true
+    },
+    {
+      "test": "duplicate alert suppression",
+      "stage1_alerts": 1,
+      "stage2_alerts": 1,
+      "passed": true
+    }
+  ]
+}

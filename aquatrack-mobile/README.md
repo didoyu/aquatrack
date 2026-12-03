@@ -13,12 +13,12 @@ React Native app for AquaTrack, built with Expo SDK 58 and Expo Router. It uses 
 
 ## Connect to the backend
 
-The checked-in example URL is for this development machine. For a physical phone, set `EXPO_PUBLIC_API_URL` in `.env.local` to the computer's LAN IP and keep the phone and computer on the same Wi-Fi. Do not use `localhost` from Expo Go on a physical phone.
+For a physical phone, set `EXPO_PUBLIC_API_URL` in `.env.local` to the computer's LAN IP and keep the phone and computer on the same Wi-Fi. Do not use `localhost` from Expo Go on a physical phone. This workspace currently uses `http://192.168.1.162:8000/api`; the LAN IP can change, so use the address printed by `start.mjs` if it differs.
 
 For this workspace, the current LAN URL is:
 
 ```text
-http://192.168.18.38:8000/api
+http://192.168.1.162:8000/api
 ```
 
 For the Android Studio emulator, use `http://10.0.2.2:8000/api` instead. `.env.local` is ignored by Git.
@@ -29,13 +29,13 @@ For the Android Studio emulator, use `http://10.0.2.2:8000/api` instead. `.env.l
 
 ```powershell
 cd aquatrack-backend
-$env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,192.168.18.38"
+$env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,192.168.1.162"
 .\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
 ```
 
 If your `.env` sets `DJANGO_ALLOWED_HOSTS`, include the computer's LAN IP there too. Allow Python through Windows Firewall on the private network if the phone cannot connect.
 
-2. In another terminal, start Expo:
+2. In another terminal, start Expo (restart it with `--clear` after changing `.env.local` so the new API URL is bundled):
 
 ```powershell
 cd aquatrack-mobile
@@ -50,7 +50,7 @@ Create a homeowner account in the app or sign in with an existing account. Publi
 
 - Login and homeowner registration
 - Securely persisted JWT session and access-token refresh
-- Household dashboard with periodic refresh and pull-to-refresh
+- Household dashboard with 3-second refresh, current flow, cumulative meter volume, and pull-to-refresh
 - Daily, weekly, and monthly usage summaries plus recent readings
 - Leak warnings, recommended checklists, and inspect/resolve/false-alarm actions
 - Household alerts with mark-as-read

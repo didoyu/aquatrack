@@ -136,6 +136,16 @@ CORS_ALLOWED_ORIGINS = env_list(
 
 # ---------------------------------------------------------------- AquaTrack rules
 AQUATRACK = {
+    # Experimental ML deployment switch. When disabled, use edge/rule fallback only.
+    "EXPERIMENTAL_ML_ENABLED": os.getenv("AQUATRACK_ML_ENABLED", "True").lower() == "true",
+    "ML_DEPLOYED_MODEL": os.getenv("AQUATRACK_ML_MODEL", "One-Class SVM"),
+    "ML_WINDOW_MINUTES": int(os.getenv("AQUATRACK_ML_WINDOW_MINUTES", "60")),
+    "ML_STRIDE_MINUTES": int(os.getenv("AQUATRACK_ML_STRIDE_MINUTES", "15")),
+    "ML_EXPECTED_SAMPLING_INTERVAL_SECONDS": int(os.getenv(
+        "AQUATRACK_ML_SAMPLING_SECONDS", "60")),
+    # Explicitly disabled: normal ML classifications do not become rule anomalies.
+    "HYBRID_RULE_FALLBACK_ENABLED": os.getenv(
+        "AQUATRACK_HYBRID_RULE_FALLBACK", "False").lower() == "true",
     # Business rule 4: two-stage leak alert thresholds (hours of continuous abnormal usage)
     "STAGE1_HOURS": 24,
     "STAGE2_HOURS": 48,

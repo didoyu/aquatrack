@@ -1,0 +1,49 @@
+{
+  "Isolation Forest": {
+    "n_estimators": 200,
+    "contamination": "auto",
+    "threshold": 0.5892147343317565,
+    "features": [
+      "flow_rate",
+      "pressure_level"
+    ],
+    "window_minutes": 60,
+    "stride": 15,
+    "training_normal_samples": 1675,
+    "seed": 42
+  },
+  "One-Class SVM": {
+    "kernel": "rbf",
+    "nu": 0.05,
+    "gamma": "scale",
+    "threshold": 2.4519544102378195,
+    "features": [
+      "flow_rate",
+      "pressure_level"
+    ],
+    "window_minutes": 60,
+    "stride": 15,
+    "training_normal_samples": 1675,
+    "seed": 42
+  },
+  "Dense Autoencoder": {
+    "architecture": "Input-64-16-64-Output",
+    "latent_units": 16,
+    "activation": "relu",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "loss": "mean_squared_error",
+    "batch_size": 128,
+    "epochs": 60,
+    "early_stopping_patience": 10,
+    "threshold": 0.5968174672126765,
+    "features": [
+      "flow_rate",
+      "pressure_level"
+    ],
+    "window_minutes": 60,
+    "stride": 15,
+    "training_normal_samples": 1675,
+    "seed": 42
+  }
+}

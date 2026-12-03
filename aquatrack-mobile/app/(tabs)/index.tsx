@@ -14,6 +14,7 @@ type DashboardData = {
   household: Household;
   current_flow_rate: number | null;
   current_pressure: number | null;
+  current_water_volume_liters: number | null;
   last_reading_at: string | null;
   today_consumption_liters: number;
   max_daily_consumption_liters: number;
@@ -33,7 +34,7 @@ export default function HomeScreen() {
   const dashboard = useQuery({
     queryKey: ['dashboard', household?.id],
     enabled: !!household,
-    refetchInterval: 30_000,
+    refetchInterval: 3_000,
     queryFn: async () => (await api.get(`/households/${household?.id}/dashboard/`)).data as DashboardData,
   });
 
@@ -60,6 +61,7 @@ export default function HomeScreen() {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
       <StatCard label="Flow rate" value={`${formatNumber(data.current_flow_rate, 2)} L/min`} icon="water" highlight />
       <StatCard label="Pipe pressure" value={`${formatNumber(data.current_pressure, 1)} PSI`} icon="gauge" />
+      <StatCard label="Meter total" value={`${formatNumber(data.current_water_volume_liters, 2)} L`} icon="counter" />
       <StatCard label="Used today" value={`${formatNumber(data.today_consumption_liters, 0)} L`} icon="cup-water" />
       <StatCard label="Estimated bill" value={formatMoney(data.projected_bill)} icon="receipt-text-outline" />
     </View>

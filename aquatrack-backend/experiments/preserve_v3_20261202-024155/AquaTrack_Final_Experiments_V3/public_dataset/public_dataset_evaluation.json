@@ -1,0 +1,116 @@
+{
+  "status": "completed",
+  "record_count": 5000,
+  "partition_rows": {
+    "train": 3000,
+    "validation": 1000,
+    "held_out_test": 1000
+  },
+  "class_distributions": {
+    "train": {
+      "normal": 2809,
+      "anomaly": 191
+    },
+    "validation": {
+      "normal": 930,
+      "anomaly": 70
+    },
+    "held_out_test": {
+      "normal": 938,
+      "anomaly": 62
+    }
+  },
+  "feature_columns": {
+    "flow": "Flow_Rate",
+    "pressure": "Pressure",
+    "label": "Leakage_Flag"
+  },
+  "timestamp_usage": "Not used; records were treated as unordered.",
+  "window_architecture": "Record-level, no household 60-minute windows.",
+  "models": {
+    "Isolation Forest": {
+      "validation": {
+        "accuracy": 0.834,
+        "precision": 0.26,
+        "recall": 0.7428571428571429,
+        "f1": 0.3851851851851852,
+        "false_positive_rate": 0.15913978494623657,
+        "specificity": 0.8408602150537634,
+        "tp": 52,
+        "tn": 782,
+        "fp": 148,
+        "fn": 18,
+        "support": 1000
+      },
+      "held_out_test": {
+        "accuracy": 0.849,
+        "precision": 0.25139664804469275,
+        "recall": 0.7258064516129032,
+        "f1": 0.37344398340248963,
+        "false_positive_rate": 0.14285714285714285,
+        "specificity": 0.8571428571428571,
+        "tp": 45,
+        "tn": 804,
+        "fp": 134,
+        "fn": 17,
+        "support": 1000
+      }
+    },
+    "One-Class SVM": {
+      "validation": {
+        "accuracy": 0.959,
+        "precision": 0.638095238095238,
+        "recall": 0.9571428571428572,
+        "f1": 0.7657142857142857,
+        "false_positive_rate": 0.04086021505376344,
+        "specificity": 0.9591397849462365,
+        "tp": 67,
+        "tn": 892,
+        "fp": 38,
+        "fn": 3,
+        "support": 1000
+      },
+      "held_out_test": {
+        "accuracy": 0.96,
+        "precision": 0.6078431372549019,
+        "recall": 1.0,
+        "f1": 0.7560975609756098,
+        "false_positive_rate": 0.042643923240938165,
+        "specificity": 0.9573560767590619,
+        "tp": 62,
+        "tn": 898,
+        "fp": 40,
+        "fn": 0,
+        "support": 1000
+      }
+    },
+    "Dense Autoencoder": {
+      "validation": {
+        "accuracy": 0.852,
+        "precision": 0.29473684210526313,
+        "recall": 0.8,
+        "f1": 0.4307692307692308,
+        "false_positive_rate": 0.14408602150537633,
+        "specificity": 0.8559139784946237,
+        "tp": 56,
+        "tn": 796,
+        "fp": 134,
+        "fn": 14,
+        "support": 1000
+      },
+      "held_out_test": {
+        "accuracy": 0.867,
+        "precision": 0.2709677419354839,
+        "recall": 0.6774193548387096,
+        "f1": 0.3870967741935484,
+        "false_positive_rate": 0.12046908315565032,
+        "specificity": 0.8795309168443497,
+        "tp": 42,
+        "tn": 825,
+        "fp": 113,
+        "fn": 20,
+        "support": 1000
+      }
+    }
+  }
+}

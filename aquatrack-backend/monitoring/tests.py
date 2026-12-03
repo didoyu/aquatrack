@@ -218,6 +218,7 @@ class ESP32IngestTests(TestCase):
         dash = self.client.get(f"/api/households/{self.household.id}/dashboard/")
         self.assertEqual(dash.status_code, 200)
         self.assertEqual(dash.data["current_flow_rate"], 4.5)
+        self.assertEqual(dash.data["current_water_volume_liters"], 0.375)
         self.assertEqual(dash.data["today_consumption_liters"], 0.38)
         self.assertEqual(dash.data["devices"][0]["status"], "online")
 

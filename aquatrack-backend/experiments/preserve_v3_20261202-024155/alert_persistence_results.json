@@ -1,0 +1,113 @@
+[
+  {
+    "episode_hours": 6,
+    "stage1_observed_hours": null,
+    "stage2_observed_hours": null,
+    "stage1_alert_count": 0,
+    "stage2_alert_count": 0,
+    "normal_interrupt": false,
+    "missing_readings": false,
+    "expected_stage1": null,
+    "expected_stage2": null,
+    "stage1_pass": true,
+    "stage2_pass": true,
+    "timing_deviation_stage1_hours": null,
+    "timing_deviation_stage2_hours": null
+  },
+  {
+    "episode_hours": 12,
+    "stage1_observed_hours": null,
+    "stage2_observed_hours": null,
+    "stage1_alert_count": 0,
+    "stage2_alert_count": 0,
+    "normal_interrupt": false,
+    "missing_readings": false,
+    "expected_stage1": null,
+    "expected_stage2": null,
+    "stage1_pass": true,
+    "stage2_pass": true,
+    "timing_deviation_stage1_hours": null,
+    "timing_deviation_stage2_hours": null
+  },
+  {
+    "episode_hours": 24,
+    "stage1_observed_hours": 24.0,
+    "stage2_observed_hours": null,
+    "stage1_alert_count": 1,
+    "stage2_alert_count": 0,
+    "normal_interrupt": false,
+    "missing_readings": false,
+    "expected_stage1": 24,
+    "expected_stage2": null,
+    "stage1_pass": true,
+    "stage2_pass": true,
+    "timing_deviation_stage1_hours": 0.0,
+    "timing_deviation_stage2_hours": null
+  },
+  {
+    "episode_hours": 36,
+    "stage1_observed_hours": 24.0,
+    "stage2_observed_hours": null,
+    "stage1_alert_count": 1,
+    "stage2_alert_count": 0,
+    "normal_interrupt": false,
+    "missing_readings": false,
+    "expected_stage1": 24,
+    "expected_stage2": null,
+    "stage1_pass": true,
+    "stage2_pass": true,
+    "timing_deviation_stage1_hours": 0.0,
+    "timing_deviation_stage2_hours": null
+  },
+  {
+    "episode_hours": 48,
+    "stage1_observed_hours": 24.0,
+    "stage2_observed_hours": 48.0,
+    "stage1_alert_count": 1,
+    "stage2_alert_count": 1,
+    "normal_interrupt": false,
+    "missing_readings": false,
+    "expected_stage1": 24,
+    "expected_stage2": 48,
+    "stage1_pass": true,
+    "stage2_pass": true,
+    "timing_deviation_stage1_hours": 0.0,
+    "timing_deviation_stage2_hours": 0.0
+  },
+  {
+    "episode_hours": 2,
+    "stage1_observed_hours": null,
+    "stage2_observed_hours": null,
+    "stage1_alert_count": 0,
+    "stage2_alert_count": 0,
+    "normal_interrupt": false,
+    "missing_readings": false,
+    "test": "legitimate_high_usage_2h",
+    "expected_stage1": null,
+    "expected_stage2": null,
+    "stage1_pass": true,
+    "stage2_pass": true
+  },
+  {
+    "episode_hours": 6,
+    "stage1_observed_hours": null,
+    "stage2_observed_hours": null,
+    "stage1_alert_count": 0,
+    "stage2_alert_count": 0,
+    "normal_interrupt": false,
+    "missing_readings": false,
+    "test": "legitimate_high_usage_6h",
+    "expected_stage1": null,
+    "expected_stage2": null,
+    "stage1_pass": true,
+    "stage2_pass": true
+  },
+  {
+    "test": "normal_reading_interrupt",
+    "observed": "implementation covered by Django test suite"
+  },
+  {
+    "test": "out_of_order_and_duplicate_readings",
+    "observed": "implementation covered by Django test suite"
+  }
+]

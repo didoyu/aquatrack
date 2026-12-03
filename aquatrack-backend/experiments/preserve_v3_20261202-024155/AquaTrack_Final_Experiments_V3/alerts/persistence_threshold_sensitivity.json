@@ -1,0 +1,47 @@
+[
+  {
+    "persistence_threshold_hours": 6,
+    "detected_episodes": 6,
+    "missed_episodes": 0,
+    "false_alerts": 0,
+    "mean_detection_delay_hours": 6.0,
+    "detected_episode_precision": 1.0,
+    "detected_episode_recall": 1.0
+  },
+  {
+    "persistence_threshold_hours": 12,
+    "detected_episodes": 5,
+    "missed_episodes": 1,
+    "false_alerts": 0,
+    "mean_detection_delay_hours": 12.0,
+    "detected_episode_precision": 1.0,
+    "detected_episode_recall": 0.8333333333333334
+  },
+  {
+    "persistence_threshold_hours": 24,
+    "detected_episodes": 1,
+    "missed_episodes": 5,
+    "false_alerts": 0,
+    "mean_detection_delay_hours": 24.0,
+    "detected_episode_precision": 1.0,
+    "detected_episode_recall": 0.16666666666666666
+  },
+  {
+    "persistence_threshold_hours": 36,
+    "detected_episodes": 0,
+    "missed_episodes": 6,
+    "false_alerts": 0,
+    "mean_detection_delay_hours": null,
+    "detected_episode_precision": null,
+    "detected_episode_recall": 0.0
+  },
+  {
+    "persistence_threshold_hours": 48,
+    "detected_episodes": 0,
+    "missed_episodes": 6,
+    "false_alerts": 0,
+    "mean_detection_delay_hours": null,
+    "detected_episode_precision": null,
+    "detected_episode_recall": 0.0
+  }
+]

@@ -36,6 +36,7 @@ def build_dashboard(household):
         "household": {"id": household.id, "name": household.name},
         "current_flow_rate": latest.flow_rate if latest else None,
         "current_pressure": latest.pressure_level if latest else None,
+        "current_water_volume_liters": latest.water_volume if latest else None,
         "last_reading_at": latest.timestamp if latest else None,
         "today_consumption_liters": round(today_liters, 2),
         "max_daily_consumption_liters": round(max_daily, 2),
