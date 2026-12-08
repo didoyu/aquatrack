@@ -7,27 +7,48 @@ from .models import (ConsumptionSummary, Device, Household, PushToken, Sensor,
 class HouseholdSerializer(serializers.ModelSerializer):
     class Meta:
         model = Household
-        fields = ("id", "owner", "name", "address", "created_at")
+        fields = ("id", "owner", "name", "address", "zone", "barangay", "municipality", "province", "created_at")
         read_only_fields = ("id", "owner", "created_at")
 
 
 class SensorSerializer(serializers.ModelSerializer):
+    connection_status = serializers.CharField(read_only=True)
+
     class Meta:
         model = Sensor
-        fields = ("id", "device", "sensor_type", "model_name", "status")
+        fields = ("id", "device", "sensor_type", "model_name", "status", "connection_status")
 
 
 class DeviceSerializer(serializers.ModelSerializer):
     sensors = SensorSerializer(many=True, read_only=True)
+    latest_telemetry = serializers.SerializerMethodField()
 
     class Meta:
         model = Device
         fields = ("id", "household", "device_name", "status", "last_seen",
-                  "firmware_version", "created_at", "sensors")
+                  "firmware_version", "created_at", "sensors", "latest_telemetry")
         read_only_fields = ("id", "last_seen", "firmware_version", "created_at")
+
+    def get_latest_telemetry(self, instance):
+        reading = (WaterReading.objects.filter(sensor__device=instance)
+                   .order_by("-timestamp").first())
+        if reading is None:
+            return None
+        return {
+            "timestamp": reading.timestamp,
+            "flow_rate": reading.flow_rate,
+            "flow_pulse_count": reading.flow_pulse_count,
+            "pressure_level": reading.pressure_level,
+            "pressure_pin_voltage_v": reading.pressure_pin_voltage_v,
+            "pressure_sensor_voltage_v": reading.pressure_sensor_voltage_v,
+            "sampling_interval": reading.sampling_interval,
+            "wifi_rssi_dbm": reading.wifi_rssi_dbm,
+            "uptime_seconds": reading.uptime_seconds,
+        }
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
+        data["status"] = instance.effective_status
         raw = getattr(instance, "_raw_key", None)
         if raw:  # shown only once, at creation / key regeneration
             data["api_key"] = raw
@@ -38,7 +59,9 @@ class WaterReadingSerializer(serializers.ModelSerializer):
     class Meta:
         model = WaterReading
         fields = ("id", "household", "sensor", "timestamp", "flow_rate", "water_volume",
-                  "pressure_level", "sampling_interval", "edge_flag", "is_anomalous", "leak_label")
+                  "pressure_level", "pressure_pin_voltage_v", "pressure_sensor_voltage_v",
+                  "flow_pulse_count", "wifi_rssi_dbm", "uptime_seconds", "sampling_interval",
+                  "edge_flag", "is_anomalous", "leak_label")
 
 
 class ConsumptionSummarySerializer(serializers.ModelSerializer):
@@ -85,6 +108,11 @@ class ReadingIngestSerializer(serializers.Serializer):
     flow_rate = serializers.FloatField(min_value=0)
     water_volume = serializers.FloatField(min_value=0, required=False, default=0.0)
     pressure_level = serializers.FloatField(min_value=0, required=False, allow_null=True)
+    pressure_pin_voltage_v = serializers.FloatField(min_value=0, required=False, allow_null=True)
+    pressure_sensor_voltage_v = serializers.FloatField(min_value=0, required=False, allow_null=True)
+    flow_pulse_count = serializers.IntegerField(min_value=0, required=False, allow_null=True)
+    wifi_rssi_dbm = serializers.IntegerField(min_value=-127, max_value=0, required=False, allow_null=True)
+    uptime_seconds = serializers.IntegerField(min_value=0, required=False, allow_null=True)
     sampling_interval = serializers.IntegerField(min_value=1, max_value=3600, required=False, default=60)
     edge_flag = serializers.BooleanField(required=False, default=False)
     leak_label = serializers.IntegerField(min_value=0, max_value=1, required=False, allow_null=True)

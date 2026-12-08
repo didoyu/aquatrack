@@ -1,11 +1,16 @@
+from django.contrib.auth import get_user_model
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from monitoring.permissions import IsSuperuser
+from .admin_serializers import AdminUserSerializer
 from .serializers import (ChangePasswordSerializer, EmailTokenObtainPairSerializer,
                           RegisterSerializer, UserSerializer)
+
+User = get_user_model()
 
 
 class RegisterView(generics.CreateAPIView):
@@ -36,6 +41,12 @@ class MeView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class AdminUsersView(generics.ListAPIView):
+    permission_classes = [IsSuperuser]
+    serializer_class = AdminUserSerializer
+    queryset = User.objects.order_by("email").prefetch_related("households")
 
 
 class ChangePasswordView(generics.GenericAPIView):

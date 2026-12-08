@@ -7,6 +7,7 @@ import { api } from '@/api/client';
 import { Card, ErrorState, LoadingState, Page, PageHeading, Pill, StatCard } from '@/components/ui';
 import { colors } from '@/constants/theme';
 import { useSessionStore } from '@/store/session';
+import AdminDashboardScreen from '@/components/AdminDashboardScreen';
 import { formatDate, formatMoney, formatNumber } from '@/utils/format';
 
 type Household = { id: number; name: string; address: string };
@@ -25,6 +26,12 @@ type DashboardData = {
 };
 
 export default function HomeScreen() {
+  const isAdmin = useSessionStore((state) => state.user?.is_superuser === true);
+  if (isAdmin) return <AdminDashboardScreen />;
+  return <HouseholdHomeScreen />;
+}
+
+function HouseholdHomeScreen() {
   const selectedId = useSessionStore((state) => state.householdId);
   const clearSession = useSessionStore((state) => state.clearSession);
   const queryClient = useQueryClient();

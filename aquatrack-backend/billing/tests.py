@@ -1,7 +1,13 @@
+from datetime import datetime
 from django.test import TestCase
 from decimal import Decimal
+from unittest.mock import patch
 
-from billing.services import calculate_bill
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+from billing.services import calculate_bill, forecast_month
+from monitoring.models import Device, Household, Sensor, WaterReading
 
 
 class CowdBillTests(TestCase):
@@ -19,6 +25,76 @@ class CowdBillTests(TestCase):
     def test_top_tier(self):
         # 218.40 + 30.55*10 + 31.85*10 + 33.65*10 + 36.00*5
         self.assertEqual(float(calculate_bill(45)["total"]), 1358.90)
+
+    def test_forecast_includes_bill_to_date_using_actual_consumption(self):
+        owner = get_user_model().objects.create_user(
+            email="billing-owner@example.com", password="test-password")
+        household = Household.objects.create(owner=owner, name="Test Home")
+        now = timezone.make_aware(datetime(2026, 12, 5, 12))
+
+        with patch("billing.services.liters_between", side_effect=(15000.0, 0.0)):
+            result = forecast_month(household, persist=False, now=now)
+
+        self.assertEqual(result["current_bill"], Decimal("371.15"))
+        self.assertEqual(
+            [row["amount"] for row in result["current_bill_breakdown"]],
+            [row["amount"] for row in calculate_bill(15)["breakdown"]],
+        )
+
+    def test_forecast_uses_meter_counter_deltas_and_handles_counter_reset(self):
+        owner = get_user_model().objects.create_user(
+            email="meter-billing-owner@example.com", password="test-password")
+        household = Household.objects.create(owner=owner, name="Meter Home")
+        device = Device.objects.create(household=household, device_name="Meter")
+        sensor = Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.FLOW)
+        readings = [
+            (datetime(2026, 11, 30, 23, 59), 20000.0, 0.01, 60),
+            (datetime(2026, 12, 5, 11, 57), 35000.0, 0.01, 60),
+            (datetime(2026, 12, 5, 11, 58), 0.0, 1.0, 60),
+            (datetime(2026, 12, 5, 11, 59), 5.0, 0.0, 60),
+        ]
+        for timestamp, total_liters, flow_rate, interval in readings:
+            WaterReading.objects.create(
+                sensor=sensor, household=household,
+                timestamp=timezone.make_aware(timestamp), water_volume=total_liters,
+                flow_rate=flow_rate, sampling_interval=interval)
+
+        result = forecast_month(
+            household, persist=False,
+            now=timezone.make_aware(datetime(2026, 12, 5, 12)))
+
+        self.assertEqual(result["consumed_to_date"], 15.006)
+        self.assertEqual(result["current_bill"], Decimal("371.33"))
+        self.assertGreater(result["predicted_bill"], result["current_bill"])
+
+    def test_forecast_flags_pressure_drop_without_changing_volume_based_bill(self):
+        owner = get_user_model().objects.create_user(
+            email="pressure-billing-owner@example.com", password="test-password")
+        household = Household.objects.create(owner=owner, name="Pressure Home")
+        device = Device.objects.create(household=household, device_name="Meter")
+        sensor = Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.FLOW)
+        now = timezone.make_aware(datetime(2026, 12, 5, 12))
+        readings = [
+            (datetime(2026, 12, 5, 9, 0), 100.0),
+            (datetime(2026, 12, 5, 9, 30), 100.0),
+            (datetime(2026, 12, 5, 10, 50), 100.0),
+            (datetime(2026, 12, 5, 11, 15), 80.0),
+            (datetime(2026, 12, 5, 11, 35), 80.0),
+            (datetime(2026, 12, 5, 11, 55), 80.0),
+        ]
+        for index, (timestamp, pressure) in enumerate(readings):
+            WaterReading.objects.create(
+                sensor=sensor, household=household,
+                timestamp=timezone.make_aware(timestamp), flow_rate=1.0,
+                sampling_interval=60, water_volume=float(index),
+                pressure_level=pressure)
+
+        result = forecast_month(household, persist=False, now=now)
+
+        self.assertEqual(result["pressure_signal"], {
+            "possible_leak": True, "drop_percent": 20.0})
+        self.assertEqual(result["current_bill"], Decimal("218.40"))
+        self.assertEqual(result["predicted_bill"], Decimal("218.40"))
 
     def test_zero_decimal_and_every_tier_boundary(self):
         cases = {

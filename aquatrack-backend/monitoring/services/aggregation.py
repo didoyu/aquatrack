@@ -1,10 +1,37 @@
 """Business rule 2: daily / weekly / monthly consumption summaries."""
 from datetime import datetime, timedelta
 
-from django.db.models import Avg, ExpressionWrapper, F, FloatField, Max, Sum
+from django.db.models import (
+    Avg, Case, ExpressionWrapper, F, FloatField, Max, OuterRef, Subquery, Sum, When,
+)
 from django.utils import timezone
 
 from monitoring.models import ConsumptionSummary, WaterReading
+
+
+def liters_between(household, start, end):
+    previous_reading = WaterReading.objects.filter(
+        household=OuterRef("household"), sensor_id=OuterRef("sensor_id"),
+        timestamp__lt=OuterRef("timestamp"),
+    ).order_by("-timestamp")
+    readings = (WaterReading.objects.filter(
+        household=household, timestamp__gte=start, timestamp__lt=end
+    ).annotate(
+        previous_volume=Subquery(previous_reading.values("water_volume")[:1])
+    ).annotate(
+        estimated_liters=ExpressionWrapper(
+            F("flow_rate") * F("sampling_interval") / 60.0, output_field=FloatField()),
+        volume_delta=ExpressionWrapper(
+            F("water_volume") - F("previous_volume"), output_field=FloatField()),
+    ).annotate(
+        consumption_liters=Case(
+            When(previous_volume__isnull=True, then=F("estimated_liters")),
+            When(volume_delta__gt=0, then=F("volume_delta")),
+            default=F("estimated_liters"),
+            output_field=FloatField(),
+        )
+    ))
+    return readings.aggregate(total=Sum("consumption_liters"))["total"] or 0.0
 
 
 def period_bounds(period_type, day):
@@ -24,13 +51,12 @@ def period_bounds(period_type, day):
 
 def rebuild_summary(household, period_type, day):
     start, end = period_bounds(period_type, day)
-    liters = ExpressionWrapper(F("flow_rate") * F("sampling_interval") / 60.0, output_field=FloatField())
-    agg = WaterReading.objects.filter(household=household, timestamp__gte=start, timestamp__lt=end).aggregate(
-        total=Sum(liters), avg=Avg("flow_rate"), peak=Max("flow_rate"))
-    count = WaterReading.objects.filter(household=household, timestamp__gte=start, timestamp__lt=end).count()
+    readings = WaterReading.objects.filter(household=household, timestamp__gte=start, timestamp__lt=end)
+    agg = readings.aggregate(avg=Avg("flow_rate"), peak=Max("flow_rate"))
+    count = readings.count()
     obj, _ = ConsumptionSummary.objects.update_or_create(
         household=household, period_type=period_type, period_start=start,
-        defaults={"period_end": end, "total_consumption": agg["total"] or 0.0,
+        defaults={"period_end": end, "total_consumption": liters_between(household, start, end),
                   "average_flow_rate": agg["avg"] or 0.0, "peak_flow_rate": agg["peak"] or 0.0,
                   "reading_count": count})
     return obj

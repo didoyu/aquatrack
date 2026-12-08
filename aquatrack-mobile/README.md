@@ -51,6 +51,7 @@ Create a homeowner account in the app or sign in with an existing account. Publi
 - Login and homeowner registration
 - Securely persisted JWT session and access-token refresh
 - Household dashboard with 3-second refresh, current flow, cumulative meter volume, and pull-to-refresh
+- Superuser admin dashboard with selectable household users, dashboard metrics, monthly comparisons, sensor readings, and a separate Devices & logs screen with live diagnostics
 - Daily, weekly, and monthly usage summaries plus recent readings
 - Leak warnings, recommended checklists, and inspect/resolve/false-alarm actions
 - Household alerts with mark-as-read

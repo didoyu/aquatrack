@@ -1,11 +1,13 @@
 from datetime import datetime, timedelta
 
 from django.contrib.auth import get_user_model
+from django.conf import settings
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from .models import ConsumptionSummary, Device, Household, Sensor, WaterReading
+from .models import ConsumptionSummary, Device, Household, Sensor, SystemLog, WaterReading
+from .services.ingest import touch_device
 
 
 class RolePermissionTests(TestCase):
@@ -75,6 +77,124 @@ class RolePermissionTests(TestCase):
         self.assertEqual(self.client.get("/admin/").status_code, 200)
 
 
+class DeviceStatusTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user(email="device-owner@example.com", password="test-password")
+        self.household = Household.objects.create(owner=self.user, name="Device home")
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+
+    def make_stale_online_device(self):
+        device = Device(
+            household=self.household,
+            device_name="ESP32",
+            status=Device.Status.ONLINE,
+            last_seen=timezone.now() - timedelta(
+                minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"] + 1),
+        )
+        device.generate_key()
+        device.save()
+        return device
+
+    def test_stale_device_is_reported_offline_in_api_and_dashboard(self):
+        device = self.make_stale_online_device()
+
+        device_response = self.client.get(f"/api/devices/?household={self.household.id}")
+        dashboard_response = self.client.get(f"/api/households/{self.household.id}/dashboard/")
+
+        self.assertEqual(device_response.data["results"][0]["status"], Device.Status.OFFLINE)
+        self.assertEqual(dashboard_response.data["devices"][0]["status"], Device.Status.OFFLINE)
+        device.refresh_from_db()
+        self.assertEqual(device.status, Device.Status.ONLINE)
+
+    def test_stale_device_is_marked_online_when_sensor_reports_again(self):
+        device = self.make_stale_online_device()
+
+        touch_device(device)
+
+        device.refresh_from_db()
+        self.assertEqual(device.status, Device.Status.ONLINE)
+        self.assertLess(
+            timezone.now() - device.last_seen,
+            timedelta(minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"]),
+        )
+
+    def test_sensor_connection_status_uses_recent_data_and_pressure_faults(self):
+        device = Device.objects.create(
+            household=self.household,
+            device_name="ESP32 with sensors",
+            status=Device.Status.ONLINE,
+            last_seen=timezone.now(),
+        )
+        flow_sensor = Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.FLOW)
+        pressure_sensor = Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.PRESSURE)
+        now = timezone.now()
+        for seconds_ago in range(3):
+            WaterReading.objects.create(
+                sensor=flow_sensor,
+                household=self.household,
+                timestamp=now - timedelta(seconds=seconds_ago * 5),
+                flow_rate=0,
+                sampling_interval=5,
+                pressure_level=None,
+            )
+
+        self.assertEqual(flow_sensor.connection_status, "unverified")
+        self.assertEqual(pressure_sensor.connection_status, Sensor.Status.FAULTY)
+
+        device_response = self.client.get(f"/api/devices/?household={self.household.id}")
+        dashboard_response = self.client.get(f"/api/households/{self.household.id}/dashboard/")
+        device_sensor_statuses = {
+            sensor["sensor_type"]: sensor["connection_status"]
+            for sensor in device_response.data["results"][0]["sensors"]
+        }
+        dashboard_sensor_statuses = {
+            sensor["sensor_type"]: sensor["connection_status"]
+            for sensor in dashboard_response.data["devices"][0]["sensors"]
+        }
+        self.assertEqual(device_sensor_statuses[Sensor.SensorType.PRESSURE], Sensor.Status.FAULTY)
+        self.assertEqual(dashboard_sensor_statuses[Sensor.SensorType.PRESSURE], Sensor.Status.FAULTY)
+
+        device.last_seen = now - timedelta(
+            minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"] + 1)
+        device.save(update_fields=["last_seen"])
+        self.assertEqual(flow_sensor.connection_status, Device.Status.OFFLINE)
+        self.assertEqual(pressure_sensor.connection_status, Device.Status.OFFLINE)
+
+    def test_recent_esp32_samples_do_not_claim_unverified_sensors_are_online(self):
+        device = Device.objects.create(
+            household=self.household,
+            device_name="ESP32 only",
+            status=Device.Status.ONLINE,
+            last_seen=timezone.now(),
+        )
+        flow_sensor = Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.FLOW)
+        pressure_sensor = Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.PRESSURE)
+        WaterReading.objects.create(
+            sensor=flow_sensor,
+            household=self.household,
+            timestamp=timezone.now(),
+            flow_rate=0,
+            pressure_level=6.5,
+            pressure_pin_voltage_v=2.1,
+            pressure_sensor_voltage_v=3.15,
+            flow_pulse_count=0,
+            sampling_interval=5,
+        )
+
+        self.assertEqual(flow_sensor.connection_status, "unverified")
+        self.assertEqual(pressure_sensor.connection_status, "unverified")
+
+        response = self.client.get(f"/api/households/{self.household.id}/dashboard/")
+        statuses = {
+            sensor["sensor_type"]: sensor["connection_status"]
+            for sensor in response.data["devices"][0]["sensors"]
+        }
+        self.assertEqual(statuses[Sensor.SensorType.FLOW], "unverified")
+        self.assertEqual(statuses[Sensor.SensorType.PRESSURE], "unverified")
+
+
 class MonthlyMetricsTests(TestCase):
     def setUp(self):
         User = get_user_model()
@@ -106,6 +226,46 @@ class MonthlyMetricsTests(TestCase):
         self.assertEqual(metric["average_pressure_psi"], 36)
         self.assertEqual(metric["estimated_bill_php"], 218.4)
         self.assertEqual(metric["reading_count"], 2)
+
+    def test_monthly_bill_uses_cumulative_meter_volume(self):
+        timestamp = timezone.now()
+        WaterReading.objects.create(
+            sensor=self.sensor, household=self.household, timestamp=timestamp - timedelta(minutes=1),
+            flow_rate=0.01, sampling_interval=60, water_volume=0)
+        WaterReading.objects.create(
+            sensor=self.sensor, household=self.household, timestamp=timestamp,
+            flow_rate=0.01, sampling_interval=60, water_volume=15000)
+
+        response = self.client.get(f"/api/households/{self.household.id}/monthly-metrics/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data[0]["total_consumption_liters"], 15000.01)
+        self.assertEqual(response.data[0]["estimated_bill_php"], 371.15)
+
+    def test_monthly_metrics_can_include_historical_months_in_date_range(self):
+        timezone_info = timezone.get_current_timezone()
+        WaterReading.objects.create(
+            sensor=self.sensor, household=self.household,
+            timestamp=timezone.make_aware(datetime(2024, 3, 12, 9), timezone_info),
+            flow_rate=4, sampling_interval=60, pressure_level=35)
+
+        response = self.client.get(
+            f"/api/households/{self.household.id}/monthly-metrics/",
+            {"start_date": "2024-03-01", "end_date": "2024-03-31"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["month"], "2024-03-01")
+        self.assertEqual(response.data[0]["total_consumption_liters"], 4)
+        self.assertEqual(response.data[0]["average_flow_rate_lpm"], 4)
+        self.assertEqual(response.data[0]["average_pressure_psi"], 35)
+
+    def test_monthly_metrics_reject_reversed_date_range(self):
+        response = self.client.get(
+            f"/api/households/{self.household.id}/monthly-metrics/",
+            {"start_date": "2024-04-01", "end_date": "2024-03-31"})
+
+        self.assertEqual(response.status_code, 400)
 
     def test_usage_can_filter_historical_summaries_by_inclusive_dates(self):
         timezone_info = timezone.get_current_timezone()
@@ -192,6 +352,7 @@ class ESP32IngestTests(TestCase):
         self.client.force_authenticate(self.superuser)
         res = self.client.post("/api/devices/", {"household": self.household.id, "device_name": "ESP32-01"})
         self.assertEqual(res.status_code, 201)
+        self.device_id = res.data["id"]
         self.device_key = res.data["api_key"]
         self.client.force_authenticate(None)
 
@@ -207,6 +368,8 @@ class ESP32IngestTests(TestCase):
         ingest = self.client.post(
             "/api/ingest/readings/",
             {"flow_rate": 4.5, "water_volume": 0.375, "pressure_level": 42.5,
+             "pressure_pin_voltage_v": 2.2, "pressure_sensor_voltage_v": 3.3,
+             "flow_pulse_count": 15, "wifi_rssi_dbm": -55, "uptime_seconds": 12345,
              "sampling_interval": 5, "edge_flag": False},
             format="json",
             HTTP_X_DEVICE_KEY=self.device_key,
@@ -220,9 +383,46 @@ class ESP32IngestTests(TestCase):
         self.assertEqual(dash.data["current_flow_rate"], 4.5)
         self.assertEqual(dash.data["current_water_volume_liters"], 0.375)
         self.assertEqual(dash.data["today_consumption_liters"], 0.38)
+        self.assertEqual(float(dash.data["current_bill"]), 218.4)
+        self.assertEqual(float(dash.data["projected_bill"]), 218.4)
+        self.assertEqual(dash.data["minimum_charge_volume_cubic_meters"], 10.0)
         self.assertEqual(dash.data["devices"][0]["status"], "online")
+        devices = self.client.get("/api/devices/")
+        telemetry = devices.data["results"][0]["latest_telemetry"]
+        self.assertEqual(telemetry["pressure_pin_voltage_v"], 2.2)
+        self.assertEqual(telemetry["pressure_sensor_voltage_v"], 3.3)
+        self.assertEqual(telemetry["flow_pulse_count"], 15)
+        self.assertEqual(telemetry["wifi_rssi_dbm"], -55)
+        self.assertEqual(telemetry["uptime_seconds"], 12345)
+        self.assertTrue(SystemLog.objects.filter(
+            device_id=self.device_id,
+            source="device",
+            message="ESP32-01 is back online.",
+        ).exists())
+        sensor_logs = SystemLog.objects.filter(
+            device_id=self.device_id, source="sensor", level=SystemLog.Level.INFO)
+        self.assertEqual(sensor_logs.count(), 2)
+        self.assertEqual(
+            set(sensor_logs.values_list("message", flat=True)),
+            {
+                "Flow (YF-S201) on ESP32-01 has pulse activity; verify it with a known-flow test.",
+                "Pressure (DFRobot Gravity) on ESP32-01 is reporting; physical sensor health is unverified.",
+            },
+        )
 
+        self.client.force_authenticate(None)
+        followup = self.client.post(
+            "/api/ingest/readings/",
+            {"flow_rate": 4.5, "water_volume": 0.4, "pressure_level": 42.6,
+             "sampling_interval": 5, "edge_flag": False},
+            format="json",
+            HTTP_X_DEVICE_KEY=self.device_key,
+        )
+        self.assertEqual(followup.status_code, 201)
+        self.assertEqual(sensor_logs.count(), 2)
+
+        self.client.force_authenticate(self.homeowner)
         readings = self.client.get(f"/api/readings/?household={self.household.id}")
         self.assertEqual(readings.status_code, 200)
         self.assertEqual(readings.data["results"][0]["flow_rate"], 4.5)
-        self.assertEqual(readings.data["results"][0]["pressure_level"], 42.5)
+        self.assertEqual(readings.data["results"][0]["pressure_level"], 42.6)

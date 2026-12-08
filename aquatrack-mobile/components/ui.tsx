@@ -14,8 +14,8 @@ export function PageHeading({ title, subtitle, eyebrow, action }: { title: strin
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) { return <View style={[styles.card, style]}>{children}</View>; }
 
-export function StatCard({ label, value, icon, highlight = false }: { label: string; value: string; icon: keyof typeof MaterialCommunityIcons.glyphMap; highlight?: boolean }) {
-  return <View style={[styles.stat, highlight && styles.statHighlight]}><MaterialCommunityIcons name={icon} size={20} color={highlight ? '#d6faff' : colors.ocean} /><Text style={[styles.statLabel, highlight && { color: '#d6faff' }]}>{label}</Text><Text adjustsFontSizeToFit numberOfLines={1} style={[styles.statValue, highlight && { color: '#ffffff' }]}>{value}</Text></View>;
+export function StatCard({ label, value, icon, highlight = false, caption }: { label: string; value: string; icon: keyof typeof MaterialCommunityIcons.glyphMap; highlight?: boolean; caption?: string }) {
+  return <View style={[styles.stat, highlight && styles.statHighlight]}><MaterialCommunityIcons name={icon} size={20} color={highlight ? '#d6faff' : colors.ocean} /><Text style={[styles.statLabel, highlight && { color: '#d6faff' }]}>{label}</Text><Text adjustsFontSizeToFit numberOfLines={1} style={[styles.statValue, highlight && { color: '#ffffff' }]}>{value}</Text>{caption && <Text style={styles.statCaption}>{caption}</Text>}</View>;
 }
 
 export function Pill({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'positive' | 'warning' | 'critical' }) {
@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
   statHighlight: { borderColor: colors.ocean, backgroundColor: colors.ocean },
   statLabel: { color: colors.muted, fontSize: 12, fontWeight: '600', marginTop: 8 },
   statValue: { color: colors.ink, fontSize: 19, fontWeight: '800', marginTop: 3 },
+  statCaption: { color: colors.muted, fontSize: 9, lineHeight: 13, marginTop: 4 },
   pill: { alignSelf: 'flex-start', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 5 },
   neutralPill: { backgroundColor: '#edf2f4' }, positivePill: { backgroundColor: colors.positiveLight }, warningPill: { backgroundColor: colors.warningLight }, criticalPill: { backgroundColor: colors.criticalLight },
   pillText: { fontSize: 11, fontWeight: '700', textTransform: 'capitalize' },

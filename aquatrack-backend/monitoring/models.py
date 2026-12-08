@@ -1,8 +1,10 @@
 import hashlib
 import secrets
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class Household(models.Model):
@@ -10,6 +12,10 @@ class Household(models.Model):
                               related_name="households")
     name = models.CharField(max_length=120)
     address = models.CharField(max_length=255, blank=True)
+    zone = models.CharField(max_length=120, blank=True, default="")
+    barangay = models.CharField(max_length=120, blank=True, default="")
+    municipality = models.CharField(max_length=120, blank=True, default="")
+    province = models.CharField(max_length=120, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     # Detector state: start of the current uninterrupted non-zero flow run
     flow_run_started_at = models.DateTimeField(null=True, blank=True, editable=False)
@@ -36,6 +42,16 @@ class Device(models.Model):
     last_seen = models.DateTimeField(null=True, blank=True)
     firmware_version = models.CharField(max_length=40, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def effective_status(self):
+        if self.status != self.Status.ONLINE:
+            return self.status
+        offline_after = timezone.now() - timedelta(
+            minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"])
+        if self.last_seen is None or self.last_seen < offline_after:
+            return self.Status.OFFLINE
+        return self.Status.ONLINE
 
     class Meta:
         ordering = ["id"]
@@ -75,6 +91,42 @@ class Sensor(models.Model):
     def __str__(self):
         return f"{self.device} / {self.sensor_type}"
 
+    @property
+    def connection_status(self):
+        if self.status == self.Status.INACTIVE:
+            return self.Status.INACTIVE
+        if self.status == self.Status.FAULTY:
+            return self.Status.FAULTY
+
+        device_status = self.device.effective_status
+        if device_status != Device.Status.ONLINE:
+            return device_status
+
+        cutoff = timezone.now() - timedelta(
+            minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"])
+        recent_readings = WaterReading.objects.filter(
+            sensor__device_id=self.device_id, timestamp__gte=cutoff)
+
+        if self.sensor_type == self.SensorType.FLOW:
+            sample = (recent_readings.filter(sensor_id=self.id).order_by("-timestamp")
+                      .values("flow_rate", "flow_pulse_count").first())
+            if sample is None:
+                return Device.Status.OFFLINE
+            if (sample["flow_pulse_count"] or 0) > 0 or sample["flow_rate"] > 0:
+                return "activity_detected"
+            return "unverified"
+
+        # Pressure samples are currently included in the ESP32 flow-reading rows.
+        pressure_values = list(
+            recent_readings.order_by("-timestamp").values_list("pressure_level", flat=True)[:3])
+        if not pressure_values:
+            return Device.Status.OFFLINE
+        if all(value is None for value in pressure_values):
+            return self.Status.FAULTY if len(pressure_values) == 3 else "degraded"
+        if pressure_values[0] is None:
+            return "degraded"
+        return "unverified"
+
 
 class WaterReading(models.Model):
     """One timestamped flow + pressure sample (paper: 1-minute sampling)."""
@@ -86,6 +138,16 @@ class WaterReading(models.Model):
     flow_rate = models.FloatField(help_text="Liters per minute")
     water_volume = models.FloatField(default=0, help_text="Cumulative liters reported by device")
     pressure_level = models.FloatField(null=True, blank=True, help_text="PSI")
+    pressure_pin_voltage_v = models.FloatField(
+        null=True, blank=True, help_text="Voltage measured at the ESP32 pressure ADC pin")
+    pressure_sensor_voltage_v = models.FloatField(
+        null=True, blank=True, help_text="Pressure sensor output voltage reconstructed from the divider")
+    flow_pulse_count = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Flow sensor pulses counted during this sample interval")
+    wifi_rssi_dbm = models.SmallIntegerField(
+        null=True, blank=True, help_text="ESP32 Wi-Fi signal strength at sample time")
+    uptime_seconds = models.PositiveIntegerField(
+        null=True, blank=True, help_text="ESP32 uptime at sample time")
     sampling_interval = models.PositiveIntegerField(default=60, help_text="Seconds covered by this sample")
     edge_flag = models.BooleanField(default=False, help_text="ESP32 preliminary anomaly flag")
     is_anomalous = models.BooleanField(default=False, help_text="Set by the server-side detector")
@@ -146,7 +208,7 @@ class SystemLog(models.Model):
 
 
 class PushToken(models.Model):
-    """For the future mobile app (Expo push tokens). The web app uses in-app alerts."""
+    """Registered Expo push tokens for mobile alert delivery."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_tokens")
     token = models.CharField(max_length=255, unique=True)

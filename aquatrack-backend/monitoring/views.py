@@ -21,6 +21,7 @@ from .serializers import (ConsumptionSummarySerializer, DeviceSerializer, Heartb
                           MonthlyMetricsSerializer, PushTokenSerializer, ReadingIngestSerializer,
                           SensorSerializer, SystemLogSerializer, WaterReadingSerializer)
 from .services.dashboard import build_dashboard
+from .services.aggregation import liters_between
 from .services.ingest import ingest_readings, touch_device
 from .utils import households_for
 from django.conf import settings
@@ -49,31 +50,54 @@ class HouseholdViewSet(viewsets.ModelViewSet):
 
         household = self.get_object()
         today = timezone.localdate()
-        first_month_index = today.year * 12 + today.month - 1 - 11
-        first_year, first_month_index = divmod(first_month_index, 12)
-        start = timezone.make_aware(datetime(first_year, first_month_index + 1, 1))
-        end_year = today.year + (today.month // 12)
-        end_month = today.month % 12 + 1
-        end = timezone.make_aware(datetime(end_year, end_month, 1))
+        start_value = request.query_params.get("start_date")
+        end_value = request.query_params.get("end_date")
+        start_date = parse_date(start_value) if start_value else None
+        end_date = parse_date(end_value) if end_value else None
+        if start_value and start_date is None:
+            return Response({"detail": "start_date must be a valid YYYY-MM-DD date."}, status=400)
+        if end_value and end_date is None:
+            return Response({"detail": "end_date must be a valid YYYY-MM-DD date."}, status=400)
+        if start_date and end_date and start_date > end_date:
+            return Response({"detail": "start_date must be on or before end_date."}, status=400)
 
-        liters = ExpressionWrapper(F("flow_rate") * F("sampling_interval") / 60.0,
-                                   output_field=FloatField())
+        if start_date:
+            first_month = start_date.replace(day=1)
+        else:
+            anchor = end_date or today
+            first_month_index = anchor.year * 12 + anchor.month - 1 - 11
+            first_year, first_month_index = divmod(first_month_index, 12)
+            first_month = datetime(first_year, first_month_index + 1, 1).date()
+        last_month = (end_date or today).replace(day=1)
+        next_month = (last_month.replace(year=last_month.year + 1, month=1)
+                      if last_month.month == 12 else last_month.replace(month=last_month.month + 1))
+        start = timezone.make_aware(datetime.combine(first_month, time.min))
+        end = timezone.make_aware(datetime.combine(next_month, time.min))
+
         rows = (WaterReading.objects.filter(household=household, timestamp__gte=start, timestamp__lt=end)
                 .annotate(month=TruncMonth("timestamp", tzinfo=timezone.get_current_timezone()))
                 .values("month")
-                .annotate(total_liters=Sum(liters), average_flow=Avg("flow_rate"),
+                .annotate(average_flow=Avg("flow_rate"),
                           average_pressure=Avg("pressure_level"), reading_count=Count("id"))
                 .order_by("month"))
         schedule = get_active_schedule()
-        metrics = [{
-            "month": row["month"].date(),
-            "total_consumption_liters": round(row["total_liters"] or 0.0, 2),
-            "average_flow_rate_lpm": round(row["average_flow"] or 0.0, 3),
-            "average_pressure_psi": (None if row["average_pressure"] is None
-                                     else round(row["average_pressure"], 2)),
-            "estimated_bill_php": float(calculate_bill((row["total_liters"] or 0.0) / 1000, schedule)["total"]),
-            "reading_count": row["reading_count"],
-        } for row in rows]
+        metrics = []
+        for row in rows:
+            month = row["month"].date()
+            next_month = (month.replace(year=month.year + 1, month=1)
+                          if month.month == 12 else month.replace(month=month.month + 1))
+            month_start = timezone.make_aware(datetime.combine(month.replace(day=1), time.min))
+            month_end = timezone.make_aware(datetime.combine(next_month, time.min))
+            total_liters = liters_between(household, month_start, month_end)
+            metrics.append({
+                "month": month,
+                "total_consumption_liters": round(total_liters, 2),
+                "average_flow_rate_lpm": round(row["average_flow"] or 0.0, 3),
+                "average_pressure_psi": (None if row["average_pressure"] is None
+                                         else round(row["average_pressure"], 2)),
+                "estimated_bill_php": float(calculate_bill(total_liters / 1000, schedule)["total"]),
+                "reading_count": row["reading_count"],
+            })
         return Response(MonthlyMetricsSerializer(metrics, many=True).data)
 
     @extend_schema(parameters=[OpenApiParameter("date", str, required=True,

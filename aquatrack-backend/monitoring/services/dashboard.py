@@ -1,12 +1,13 @@
 """Data for the Dashboard screen (Fig. 14): flow rate, daily consumption, max daily, avg hourly."""
-from datetime import datetime, timedelta
+from datetime import datetime
 
-from django.db.models import ExpressionWrapper, F, FloatField, Max, Sum
+from django.db.models import Max
 from django.utils import timezone
 
 from detection.models import AlertNotification, LeakDetection
 from detection.services import open_event
 from monitoring.models import ConsumptionSummary, WaterReading
+from monitoring.services.aggregation import liters_between
 
 
 def build_dashboard(household):
@@ -18,9 +19,7 @@ def build_dashboard(household):
     month_start = day_start.replace(day=1)
 
     latest = WaterReading.objects.filter(household=household).order_by("-timestamp").first()
-    liters = ExpressionWrapper(F("flow_rate") * F("sampling_interval") / 60.0, output_field=FloatField())
-    today_liters = (WaterReading.objects.filter(household=household, timestamp__gte=day_start)
-                    .aggregate(t=Sum(liters))["t"] or 0.0)
+    today_liters = liters_between(household, day_start, now)
     max_daily = (ConsumptionSummary.objects.filter(household=household, period_type="daily",
                                                    period_start__gte=month_start)
                  .aggregate(m=Max("total_consumption"))["m"] or 0.0)
@@ -28,8 +27,17 @@ def build_dashboard(household):
     hours_elapsed = max((now - day_start).total_seconds() / 3600.0, 1 / 60)
 
     event = open_event(household)
-    devices = [{"id": d.id, "name": d.device_name, "status": d.status, "last_seen": d.last_seen}
-               for d in household.devices.all()]
+    devices = [{
+        "id": device.id,
+        "name": device.device_name,
+        "status": device.effective_status,
+        "last_seen": device.last_seen,
+        "sensors": [{
+            "id": sensor.id,
+            "sensor_type": sensor.sensor_type,
+            "connection_status": sensor.connection_status,
+        } for sensor in device.sensors.all()],
+    } for device in household.devices.prefetch_related("sensors")]
     projection = forecast_month(household, persist=False)
 
     return {
@@ -47,6 +55,9 @@ def build_dashboard(household):
             "detected_at": event.detected_at, "duration_hours": event.duration_hours,
             "category": event.category},
         "unread_alerts": AlertNotification.objects.filter(household=household, is_read=False).count(),
+        "month_to_date_consumption_cubic_meters": projection["consumed_to_date"],
+        "minimum_charge_volume_cubic_meters": projection["minimum_charge_volume"],
+        "current_bill": projection["current_bill"],
         "projected_bill": projection["predicted_bill"],
         "projected_consumption_cubic_meters": projection["predicted_consumption"],
     }

@@ -158,8 +158,8 @@ AQUATRACK = {
     # Business rule 5: leak category heuristics (passive leak vs active breach)
     "ACTIVE_BREACH_FLOW": 6.0,         # L/min
     "ACTIVE_BREACH_PRESSURE_DROP": 0.15,  # 15% below baseline
-    # Business rule 11: ESP32 offline detection
-    "DEVICE_OFFLINE_MINUTES": 5,
+    # Sensor reports every 5 seconds; tolerate up to a minute without contact.
+    "DEVICE_OFFLINE_MINUTES": 1,
     # Ingest safety
     "MAX_BATCH_SIZE": 1000,
     "MAX_FUTURE_MINUTES": 10,
