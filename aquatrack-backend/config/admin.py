@@ -3,6 +3,10 @@ from django.contrib.admin.apps import AdminConfig
 
 
 class SuperuserAdminSite(AdminSite):
+    site_header = "AquaTrack Administration"
+    site_title = "AquaTrack Admin"
+    index_title = "System Administration"
+
     def has_permission(self, request):
         return bool(request.user.is_active and request.user.is_superuser)
 

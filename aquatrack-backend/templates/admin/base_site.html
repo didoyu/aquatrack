@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="icon" type="image/png" href="{% static 'accounts/aquatrack-logo.png' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}" class="aquatrack-admin-brand">
+      <img src="{% static 'accounts/aquatrack-logo.png' %}" alt="" width="34" height="34">
+      <span>{{ site_header }}</span>
+    </a>
+  </div>
+{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .aquatrack-admin-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .aquatrack-admin-brand img {
+      border-radius: 6px;
+      object-fit: cover;
+    }
+  </style>
+{% endblock %}

@@ -90,3 +90,17 @@ class RegistrationAddressTests(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data["user"]["first_name"], "Dave")
         self.assertEqual(response.data["user"]["last_name"], "Cailing")
+
+
+class AdminBrandingTests(TestCase):
+    def test_admin_header_and_favicon_use_aquatrack_logo(self):
+        admin = get_user_model().objects.create_superuser(
+            email="admin-branding@example.com", password="test-password")
+        self.client.force_login(admin)
+
+        response = self.client.get("/admin/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "AquaTrack Administration")
+        self.assertContains(response, 'src="/static/accounts/aquatrack-logo.png"')
+        self.assertContains(response, 'rel="icon" type="image/png"')
