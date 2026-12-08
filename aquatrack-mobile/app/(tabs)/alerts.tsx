@@ -1,15 +1,32 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert as NativeAlert, Pressable, RefreshControl, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert as NativeAlert, Linking, Pressable, RefreshControl, Switch, Text, View } from 'react-native';
 import { api, errorMessage } from '@/api/client';
 import { Card, ErrorState, LoadingState, Page, PageHeading, Pill } from '@/components/ui';
 import { colors } from '@/constants/theme';
 import { useHousehold } from '@/hooks/useHousehold';
 import { Alert, Paginated } from '@/models/types';
+import {
+  AndroidPushSetupError,
+  PushPermissionDeniedError,
+  registerPushToken,
+} from '@/utils/pushNotifications';
 import { formatDate } from '@/utils/format';
 
 export default function AlertsScreen() {
   const queryClient = useQueryClient();
+  const [pushStatus, setPushStatus] = useState('');
   const { household, isLoading: householdsLoading } = useHousehold();
+  const profile = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => (await api.get<{ away_mode: boolean }>('/auth/me/')).data,
+  });
+  const updateAwayMode = useMutation({
+    mutationFn: async (awayMode: boolean) =>
+      (await api.patch<{ away_mode: boolean }>('/auth/me/', { away_mode: awayMode })).data,
+    onSuccess: (data) => queryClient.setQueryData(['profile'], data),
+    onError: (error) => NativeAlert.alert('Could not update Away Mode', errorMessage(error)),
+  });
   const alerts = useQuery({
     queryKey: ['alerts', household?.id],
     enabled: !!household,
@@ -20,6 +37,35 @@ export default function AlertsScreen() {
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['alerts', household?.id] }),
     onError: (error) => NativeAlert.alert('Could not update alert', errorMessage(error)),
   });
+  const enablePush = async () => {
+    setPushStatus('Registering this phone...');
+    try {
+      await registerPushToken();
+      setPushStatus('This phone is registered for push alerts.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not enable push notifications.';
+      setPushStatus(message);
+      if (error instanceof AndroidPushSetupError) {
+        NativeAlert.alert('Android push setup required', message);
+        return;
+      }
+      if (error instanceof PushPermissionDeniedError) {
+        NativeAlert.alert('Notifications are off', message, [
+          { text: 'Not now', style: 'cancel' },
+          {
+            text: 'Open Settings',
+            onPress: () => {
+              void Linking.openSettings().catch((settingsError: unknown) => {
+                NativeAlert.alert('Could not open settings', errorMessage(settingsError));
+              });
+            },
+          },
+        ]);
+        return;
+      }
+      NativeAlert.alert('Could not enable push notifications', message);
+    }
+  };
 
   if (householdsLoading || alerts.isLoading) return <LoadingState label="Loading alerts" />;
   if (alerts.isError) return <ErrorState message="Could not load alerts." onRetry={() => void alerts.refetch()} />;
@@ -27,6 +73,27 @@ export default function AlertsScreen() {
 
   return <Page refreshControl={<RefreshControl refreshing={alerts.isRefetching} onRefresh={() => void alerts.refetch()} tintColor={colors.ocean} />}>
     <PageHeading title="Alerts" subtitle={household?.name ?? 'Leak warnings and sensor notices'} eyebrow="NOTIFICATIONS" action={unread > 0 ? <Pill label={`${unread} new`} tone="warning" /> : undefined} />
+    <Card>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '800' }}>Away Mode</Text>
+          <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 4 }}>
+            Push alerts stay on. When enabled, new alerts are also emailed to your account email.
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel="Away Mode"
+          value={profile.data?.away_mode ?? false}
+          disabled={!profile.data || updateAwayMode.isPending}
+          onValueChange={(value) => updateAwayMode.mutate(value)}
+          trackColor={{ true: colors.ocean }}
+        />
+      </View>
+      <Pressable accessibilityRole="button" disabled={pushStatus === 'Registering this phone...'} onPress={() => void enablePush()} style={{ alignSelf: 'flex-start', marginTop: 14, paddingVertical: 5 }}>
+        <Text style={{ color: colors.ocean, fontWeight: '800' }}>Enable push notifications on this phone</Text>
+      </Pressable>
+      {!!pushStatus && <Text accessibilityRole="alert" style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{pushStatus}</Text>}
+    </Card>
     {!alerts.data?.length && <Card><Text style={{ color: colors.muted }}>No alerts yet. New leak warnings will appear here.</Text></Card>}
     {alerts.data?.map((alert) => <Card key={alert.id} style={!alert.is_read ? { borderLeftWidth: 3, borderLeftColor: colors.aqua } : undefined}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><Text style={{ color: colors.ink, flex: 1, fontSize: 15, fontWeight: '800', textTransform: 'capitalize' }}>{alert.alert_type.replaceAll('_', ' ')}</Text><Pill label={alert.severity} tone={alert.severity === 'critical' ? 'critical' : alert.severity === 'warning' ? 'warning' : 'neutral'} /></View>

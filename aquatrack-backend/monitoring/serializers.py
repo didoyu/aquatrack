@@ -123,6 +123,9 @@ class HeartbeatSerializer(serializers.Serializer):
 
 
 class PushTokenSerializer(serializers.ModelSerializer):
+    # Token endpoints upsert existing device tokens, so uniqueness is enforced by the database.
+    token = serializers.CharField(max_length=255, validators=[])
+
     class Meta:
         model = PushToken
         fields = ("id", "token", "platform")

@@ -374,6 +374,13 @@ class PushTokenView(APIView):
             defaults={"user": request.user, "platform": s.validated_data.get("platform", "")})
         return Response(PushTokenSerializer(obj).data, status=status.HTTP_201_CREATED)
 
+    @extend_schema(request=PushTokenSerializer, responses={204: None})
+    def delete(self, request):
+        s = PushTokenSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        PushToken.objects.filter(user=request.user, token=s.validated_data["token"]).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 # --------------------------------------------------------------- ESP32 ingest
 class IngestReadingsView(APIView):

@@ -51,6 +51,33 @@ const metricDetails = {
   },
 };
 
+const monthlyMetricDetails = {
+  consumption: {
+    title: "Monthly water consumption (L)",
+    description: "Total water consumed during each month.",
+    field: "total_consumption_liters",
+    digits: 0,
+  },
+  billing: {
+    title: "Estimated monthly bill (₱)",
+    description: "Estimated monthly charge using the active water rates.",
+    field: "estimated_bill_php",
+    digits: 2,
+  },
+  pressure: {
+    title: "Average monthly pipe pressure (PSI)",
+    description: "Average of the valid pressure readings recorded each month.",
+    field: "average_pressure_psi",
+    digits: 1,
+  },
+  flow: {
+    title: "Average monthly flow rate (L/min)",
+    description: "Average sensor flow rate recorded each month.",
+    field: "average_flow_rate_lpm",
+    digits: 2,
+  },
+};
+
 export default function Usage() {
   const [searchParams] = useSearchParams();
   const initialMonth = searchParams.get("month");
@@ -61,6 +88,11 @@ export default function Usage() {
   ));
   const [metric, setMetric] = useState(() => (
     Object.prototype.hasOwnProperty.call(metricDetails, initialMetric) ? initialMetric : "consumption"
+  ));
+  const [monthlyMetric, setMonthlyMetric] = useState(() => (
+    Object.prototype.hasOwnProperty.call(monthlyMetricDetails, initialMetric)
+      ? initialMetric
+      : "consumption"
   ));
   const [selectedDay, setSelectedDay] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -77,6 +109,14 @@ export default function Usage() {
     if (dateRange.start) params.set("start_date", dateRange.start);
     if (dateRange.end) params.set("end_date", dateRange.end);
     return api(`/households/${household.id}/usage/?${params}`);
+  }, [household?.id, dateRange.start, dateRange.end], 30000);
+
+  const monthlyMetrics = useLoad(() => {
+    if (!household) return Promise.resolve([]);
+    const params = new URLSearchParams();
+    if (dateRange.start) params.set("start_date", dateRange.start);
+    if (dateRange.end) params.set("end_date", dateRange.end);
+    return api(`/households/${household.id}/monthly-metrics/?${params}`);
   }, [household?.id, dateRange.start, dateRange.end], 30000);
 
   const dailyUsage = useLoad(() => {
@@ -101,11 +141,12 @@ export default function Usage() {
     return api(`/readings/?${params}`);
   }, [household?.id, selectedDay, dateRange.start, dateRange.end], 15000);
 
-  const monthlyItems = (monthlyUsage.data || []).map((reading) => ({
-    key: monthKey(reading.period_start),
-    label: monthYear(reading.period_start),
-    value: reading.total_consumption,
-    selected: monthKey(reading.period_start) === selectedMonth,
+  const monthlyMetricDetailsForChart = monthlyMetricDetails[monthlyMetric];
+  const monthlyMetricItems = (monthlyMetrics.data || []).map((reading) => ({
+    key: reading.month.slice(0, 7),
+    label: monthYear(reading.month),
+    value: reading[monthlyMetricDetailsForChart.field],
+    selected: reading.month.slice(0, 7) === selectedMonth,
   }));
   const dailyItems = (dailyUsage.data || []).map((reading) => ({
     key: reading.label,
@@ -148,10 +189,15 @@ export default function Usage() {
     setSelectedDay("");
   };
 
-  return <><h1>Usage history</h1><p className="sub">Compare monthly water totals, then inspect the selected metric by day and hour.</p>
+  return <><h1>Usage history</h1><p className="sub">Compare monthly consumption, estimated bills, pressure and flow, then inspect a selected month by day and hour.</p>
     <div className="card chart-section">
-      <div className="card-title-row"><h2>Monthly water totals (L)</h2><label className="month-picker">View month <input type="month" value={selectedMonth} onChange={(event) => selectMonth(event.target.value)} /></label></div>
-      <p className="sub">Select a bar to view that month. Use the date range to compare older months.</p>
+      <div className="card-title-row"><h2>{monthlyMetricDetailsForChart.title}</h2><div className="chart-filters">
+        <label className="month-picker">Compare metric <select value={monthlyMetric} onChange={(event) => setMonthlyMetric(event.target.value)}>
+          {Object.entries(monthlyMetricDetails).map(([key, details]) => <option key={key} value={key}>{details.title}</option>)}
+        </select></label>
+        <label className="month-picker">View month <input type="month" value={selectedMonth} onChange={(event) => selectMonth(event.target.value)} /></label>
+      </div></div>
+      <p className="sub">{monthlyMetricDetailsForChart.description} Select a bar to view that month. Use the date range to compare older months.</p>
       <form className="date-filter" onSubmit={applyDates}>
         <label>Compare from <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} /></label>
         <label>To <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} /></label>
@@ -159,9 +205,14 @@ export default function Usage() {
         <button type="button" className="ghost" onClick={clearDates}>Clear range</button>
       </form>
       {dateError && <p className="err">{dateError}</p>}
-      {monthlyUsage.error ? <p className="err">{monthlyUsage.error}</p> : monthlyUsage.loading
-        ? <p className="muted">Loading monthly totals…</p>
-        : <BarChart items={monthlyItems} digits={0} onItemClick={(item) => selectMonth(item.key)} />}
+      {monthlyMetrics.error ? <p className="err">{monthlyMetrics.error}</p> : monthlyMetrics.loading
+        ? <p className="muted">Loading monthly metrics…</p>
+        : <BarChart
+          items={monthlyMetricItems}
+          digits={monthlyMetricDetailsForChart.digits}
+          emptyMessage="No monthly readings were recorded for this period."
+          onItemClick={(item) => selectMonth(item.key, monthlyMetric)}
+        />}
     </div>
 
     <div className="card chart-section">

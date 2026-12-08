@@ -34,9 +34,17 @@ def open_event(household):
 
 
 def create_alert(household, event, alert_type, severity, message, data=None):
-    return AlertNotification.objects.create(
+    alert = AlertNotification.objects.create(
         household=household, leak_detection=event, alert_type=alert_type,
         severity=severity, message=message, data=data or {})
+    transaction.on_commit(lambda: deliver_alert_notifications(alert.pk))
+    return alert
+
+
+def deliver_alert_notifications(alert_id):
+    from .notifications import deliver_alert_notifications as deliver
+
+    deliver(alert_id)
 
 
 def classify_event(event):

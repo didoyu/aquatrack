@@ -2,6 +2,7 @@ import { Redirect, Tabs } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, View } from 'react-native';
 import { colors } from '@/constants/theme';
+import { PushRegistration } from '@/components/PushRegistration';
 import { useSessionStore } from '@/store/session';
 
 export default function TabLayout() {
@@ -11,7 +12,9 @@ export default function TabLayout() {
   if (!user) return <Redirect href="/login" />;
   const isAdmin = user.is_superuser === true;
 
-  return <Tabs screenOptions={{
+  return <>
+    <PushRegistration />
+    <Tabs screenOptions={{
     headerShown: false,
     tabBarActiveTintColor: colors.ocean,
     tabBarInactiveTintColor: colors.muted,
@@ -24,5 +27,6 @@ export default function TabLayout() {
     <Tabs.Screen name="alerts" options={{ title: 'Alerts', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="bell-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
     <Tabs.Screen name="billing" options={{ title: 'Bill', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="receipt-text-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
     <Tabs.Screen name="devices" options={{ href: isAdmin ? undefined : null, title: 'Devices', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="access-point-network" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
-  </Tabs>;
+    </Tabs>
+  </>;
 }

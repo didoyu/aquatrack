@@ -1,7 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useSessionStore } from '@/store/session';
 
-const baseURL = process.env.EXPO_PUBLIC_API_URL || 'http://192.168.1.162:8000/api';
+const baseURL = process.env.EXPO_PUBLIC_API_URL || 'http://192.168.18.223:8000/api';
 
 export const api = axios.create({ baseURL, timeout: 15_000, headers: { Accept: 'application/json' } });
 

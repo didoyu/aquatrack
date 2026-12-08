@@ -3,7 +3,7 @@
 #include "aquatrack_config.h"
 
 // --- Wi-Fi & AquaTrack Backend Config ---
-const char* FIRMWARE_VER  = "1.0.0";
+const char* FIRMWARE_VER  = "1.1.0";
 
 #define FLOW_SENSOR_PIN 27
 #define PRESSURE_SENSOR_PIN 34
@@ -13,19 +13,20 @@ const unsigned long SAMPLE_MS = 1000;
 const unsigned long SEND_MS   = 5000;
 
 const int PRESSURE_SAMPLES = 20;
-const float PRESSURE_SHUNT_RESISTOR_OHMS = 150.0f;
-const float PRESSURE_MIN_PSI = 0.0f;
-const float PRESSURE_MAX_PSI = 100.0f;
-const float PRESSURE_MIN_MA = 4.0f;
-const float PRESSURE_MAX_MA = 20.0f;
-const float ADC_MAX_COUNTS = 4095.0f;
-const float ADC_REFERENCE_V = 3.3f;
+const float PRESSURE_DIVIDER_RATIO = 1.5f;
+const float PRESSURE_MIN_SENSOR_V = 0.5f;
+const float PRESSURE_MAX_SENSOR_V = 4.5f;
+const float PRESSURE_MAX_MPA = 1.6f;
+const float PRESSURE_FAULT_MIN_SENSOR_V = 0.1f;
+const float PRESSURE_FAULT_MAX_SENSOR_V = 4.9f;
+const float PSI_PER_MPA = 145.0377f;
 
 volatile uint32_t pulseCount = 0;
 portMUX_TYPE pulseMux = portMUX_INITIALIZER_UNLOCKED;
 
 unsigned long oldTime = 0;
-unsigned long lastSendTime = 0;
+unsigned long lastSuccessfulSendTime = 0;
+unsigned long lastAttemptTime = 0;
 unsigned long lastWifiAttempt = 0;
 
 // Calibration factor for YF-S201 (typically 4.5 to 7.5 depending on exact model)
@@ -35,6 +36,7 @@ const float calibrationFactor = 7.5;
 float flowRate = 0.0f;
 float totalLitres = 0.0f;
 float windowLitres = 0.0f;
+uint32_t windowPulseCount = 0;
 bool heartbeatSent = false;
 bool wasWifiConnected = false; // Tracks state change for debug logging
 
@@ -61,29 +63,34 @@ void sendHeartbeat() {
   http.end();
 }
 
-bool readPressure(float& pressurePsi, float& voltage, float& currentMa) {
-  uint32_t rawSum = 0;
+bool readPressure(float& pressurePsi, float& pinVoltage, float& sensorVoltage,
+                  float& pressureMPa) {
+  uint32_t millivoltSum = 0;
   for (int i = 0; i < PRESSURE_SAMPLES; i++) {
-    rawSum += analogRead(PRESSURE_SENSOR_PIN);
-    delay(10);
+    millivoltSum += analogReadMilliVolts(PRESSURE_SENSOR_PIN);
+    delay(5);
   }
 
-  float averageRaw = static_cast<float>(rawSum) / PRESSURE_SAMPLES;
-  voltage = (averageRaw / ADC_MAX_COUNTS) * ADC_REFERENCE_V;
-  currentMa = (voltage / PRESSURE_SHUNT_RESISTOR_OHMS) * 1000.0f;
+  pinVoltage = (millivoltSum / static_cast<float>(PRESSURE_SAMPLES)) / 1000.0f;
+  sensorVoltage = pinVoltage * PRESSURE_DIVIDER_RATIO;
+  if (sensorVoltage < PRESSURE_FAULT_MIN_SENSOR_V ||
+      sensorVoltage > PRESSURE_FAULT_MAX_SENSOR_V) {
+    return false;
+  }
 
-  // Treat an open/shorted loop as unavailable instead of rejecting the whole flow reading.
-  if (currentMa < 3.5f || currentMa > 21.0f) return false;
-
-  float pressureFraction = (currentMa - PRESSURE_MIN_MA) / (PRESSURE_MAX_MA - PRESSURE_MIN_MA);
+  float pressureFraction =
+      (sensorVoltage - PRESSURE_MIN_SENSOR_V) /
+      (PRESSURE_MAX_SENSOR_V - PRESSURE_MIN_SENSOR_V);
   if (pressureFraction < 0.0f) pressureFraction = 0.0f;
   if (pressureFraction > 1.0f) pressureFraction = 1.0f;
-  pressurePsi = PRESSURE_MIN_PSI + pressureFraction * (PRESSURE_MAX_PSI - PRESSURE_MIN_PSI);
+  pressureMPa = pressureFraction * PRESSURE_MAX_MPA;
+  pressurePsi = pressureMPa * PSI_PER_MPA;
   return true;
 }
 
 bool postReading(float avgFlowRate, float cumulativeLitres, float pressurePsi,
-                 bool pressureValid, int intervalSec) {
+                 bool pressureValid, float pressurePinVoltage, float pressureSensorVoltage,
+                 uint32_t flowPulses, int wifiRssi, uint32_t uptimeSeconds, int intervalSec) {
   if (WiFi.status() != WL_CONNECTED) return false;
   WiFiClient client;
   HTTPClient http;
@@ -92,15 +99,25 @@ bool postReading(float avgFlowRate, float cumulativeLitres, float pressurePsi,
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Device-Key", DEVICE_KEY);
 
-  char payload[192];
+  char payload[384];
   if (pressureValid) {
     snprintf(payload, sizeof(payload),
-             "{\"flow_rate\":%.3f,\"water_volume\":%.3f,\"pressure_level\":%.2f,\"sampling_interval\":%d,\"edge_flag\":false}",
-             avgFlowRate, cumulativeLitres, pressurePsi, intervalSec);
+             "{\"flow_rate\":%.3f,\"water_volume\":%.3f,\"pressure_level\":%.2f,"
+             "\"pressure_pin_voltage_v\":%.3f,\"pressure_sensor_voltage_v\":%.3f,"
+             "\"flow_pulse_count\":%u,\"wifi_rssi_dbm\":%d,\"uptime_seconds\":%u,"
+             "\"sampling_interval\":%d,\"edge_flag\":false}",
+             avgFlowRate, cumulativeLitres, pressurePsi, pressurePinVoltage,
+             pressureSensorVoltage, static_cast<unsigned int>(flowPulses), wifiRssi,
+             static_cast<unsigned int>(uptimeSeconds), intervalSec);
   } else {
     snprintf(payload, sizeof(payload),
-             "{\"flow_rate\":%.3f,\"water_volume\":%.3f,\"pressure_level\":null,\"sampling_interval\":%d,\"edge_flag\":false}",
-             avgFlowRate, cumulativeLitres, intervalSec);
+             "{\"flow_rate\":%.3f,\"water_volume\":%.3f,\"pressure_level\":null,"
+             "\"pressure_pin_voltage_v\":%.3f,\"pressure_sensor_voltage_v\":%.3f,"
+             "\"flow_pulse_count\":%u,\"wifi_rssi_dbm\":%d,\"uptime_seconds\":%u,"
+             "\"sampling_interval\":%d,\"edge_flag\":false}",
+             avgFlowRate, cumulativeLitres, pressurePinVoltage, pressureSensorVoltage,
+             static_cast<unsigned int>(flowPulses), wifiRssi,
+             static_cast<unsigned int>(uptimeSeconds), intervalSec);
   }
 
   int code = http.POST(payload);
@@ -164,13 +181,14 @@ void setup() {
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
   oldTime = millis();
-  lastSendTime = oldTime;
+  lastSuccessfulSendTime = oldTime;
+  lastAttemptTime = oldTime;
   lastWifiAttempt = oldTime;
 }
 
 void loop() {
+  ensureWifi(millis());
   unsigned long currentTime = millis();
-  ensureWifi(currentTime);
 
   // Calculate flow every 1000 milliseconds (1 second)
   if ((currentTime - oldTime) >= SAMPLE_MS) {
@@ -189,6 +207,7 @@ void loop() {
     float litresThisSample = flowRate * (dtMs / 60000.0f);
     totalLitres += litresThisSample;
     windowLitres += litresThisSample;
+    windowPulseCount += pulses;
 
     Serial.print("Flow rate: ");
     Serial.print(flowRate, 2);
@@ -198,32 +217,40 @@ void loop() {
   }
 
   // Push aggregated flow sample to AquaTrack backend every 5 seconds
-  if ((currentTime - lastSendTime) >= SEND_MS) {
-    unsigned long elapsedMs = currentTime - lastSendTime;
-    // Backend caps sampling_interval at 3600s; ponytail: accumulates volume over brief Wi-Fi drops instead of flash ring-buffering
-    int intervalSec = (int)max(1UL, min(3600UL, (elapsedMs + 500UL) / 1000UL));
-    float avgFlowRate = (windowLitres * 60.0f) / intervalSec;
+  if ((currentTime - lastAttemptTime) >= SEND_MS) {
+    unsigned long elapsedMs = currentTime - lastSuccessfulSendTime;
+    unsigned long elapsedSec = max(1UL, (elapsedMs + 500UL) / 1000UL);
+    // The backend caps sampling_interval at 3600s; flow_rate still uses the full elapsed time.
+    int intervalSec = (int)min(3600UL, elapsedSec);
+    float avgFlowRate = (windowLitres * 60.0f) / elapsedSec;
     float pressurePsi = 0.0f;
-    float pressureVoltage = 0.0f;
-    float pressureCurrentMa = 0.0f;
-    bool pressureValid = readPressure(pressurePsi, pressureVoltage, pressureCurrentMa);
+    float pressurePinVoltage = 0.0f;
+    float pressureSensorVoltage = 0.0f;
+    float pressureMPa = 0.0f;
+    bool pressureValid = readPressure(
+        pressurePsi, pressurePinVoltage, pressureSensorVoltage, pressureMPa);
     if (pressureValid) {
-      Serial.printf("[Pressure] %.3f V | %.2f mA | %.2f PSI\n",
-                    pressureVoltage, pressureCurrentMa, pressurePsi);
+      Serial.printf("[Pressure] Pin: %.3f V | Sensor: %.3f V | %.3f MPa | %.2f PSI\n",
+                    pressurePinVoltage, pressureSensorVoltage, pressureMPa, pressurePsi);
     } else {
-      Serial.printf("[Pressure] %.3f V | %.2f mA | outside expected 4-20 mA range; sending null\n",
-                    pressureVoltage, pressureCurrentMa);
+      Serial.printf("[Pressure] Pin: %.3f V | Sensor: %.3f V | invalid; sending null\n",
+                    pressurePinVoltage, pressureSensorVoltage);
     }
+    Serial.printf("[Diagnostics] Flow pulses: %lu | Wi-Fi RSSI: %d dBm | Uptime: %lu s\n",
+                  static_cast<unsigned long>(windowPulseCount), WiFi.RSSI(),
+                  currentTime / 1000UL);
 
-    if (postReading(avgFlowRate, totalLitres, pressurePsi, pressureValid, intervalSec)) {
+    if (postReading(avgFlowRate, totalLitres, pressurePsi, pressureValid,
+                    pressurePinVoltage, pressureSensorVoltage, windowPulseCount,
+                    WiFi.RSSI(), static_cast<uint32_t>(currentTime / 1000UL), intervalSec)) {
       windowLitres = 0.0f;
-      lastSendTime = currentTime;
+      windowPulseCount = 0;
+      lastSuccessfulSendTime = currentTime;
+      lastAttemptTime = currentTime;
     } else if (WiFi.status() != WL_CONNECTED) {
-      // Wait for next attempt without discarding windowLitres
-      lastSendTime = currentTime - SEND_MS + 2000;
+      lastAttemptTime = currentTime - SEND_MS + 2000;
     } else {
-      // Server/auth error: avoid infinite backlog growth
-      lastSendTime = currentTime;
+      lastAttemptTime = currentTime;
     }
   }
 }

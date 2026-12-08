@@ -59,6 +59,8 @@ Only Django superusers can create, update, or delete administrative records and 
 or ML evaluations. A user's role label does not grant administrative permissions.
 
 `--leak-hours 60` makes each simulated leak last 60 h so you can see Stage 1 (>=24 h) and Stage 2 (>=48 h).
+Public registration capitalizes the first letter of first and last names. Passwords require at least
+8 characters and have no maximum length.
 
 ## 6. Run the tests
 
@@ -74,6 +76,18 @@ two-stage leak escalation.
 python manage.py run_periodic_tasks
 ```
 Schedule every 5 minutes: cron on the Raspberry Pi, Task Scheduler on Windows.
+The dashboard and device API report a device as offline after one minute without a successful
+sensor report. The periodic job persists the offline state and creates the offline alert, so keep it
+scheduled for alert delivery.
+
+The device and sensor APIs distinguish ESP32 connectivity from sensor health. A recently reporting
+ESP32 does not prove that either sensor is connected: flow sensors show pulse activity only when
+pulses are observed, otherwise they remain unverified; pressure values in range are also unverified
+because a floating ADC input can look plausible. Three consecutive missing pressure values are
+marked faulty, and intermittent missing values are degraded. Confirm flow by running water; reliable
+open-circuit detection needs suitable hardware diagnostics. System logs record device reconnect/
+offline events, sensor activity/fault observations, and new homeowner registrations; the admin page
+refreshes logs every five seconds.
 
 ## Local communication and SQL injection protection
 
@@ -105,6 +119,8 @@ every security issue.
 | ML study (superuser only) | `/api/ml/evaluations/`, `GET /api/ml/evaluations/comparison/` |
 | ESP32 | `POST /api/ingest/readings/`, `POST /api/ingest/heartbeat/` (header `X-Device-Key`) |
 
+Mobile alert notifications are sent to registered Expo push tokens. Homeowners can enable Away Mode through `PATCH /api/auth/me/`; alerts continue as push notifications and are additionally emailed when Away Mode is enabled. Configure SMTP through the `EMAIL_*` settings in `.env` to send real email; the default development backend prints emails to the server console.
+
 Screens in the wireframes map to: Dashboard -> `dashboard/`, Usage History -> `usage/` + `readings/`,
 Anomaly Detection -> `leaks/`, Warning Stage 1/2 -> `leaks/{id}` (has `recommended_steps`),
 Billing -> `billing/forecast/`.
@@ -120,10 +136,17 @@ X-Device-Key: <api_key>
 Content-Type: application/json
 
 {"timestamp": "2026-06-01T08:00:00+08:00", "flow_rate": 4.2, "water_volume": 1250.5,
- "pressure_level": 36.4, "sampling_interval": 60, "edge_flag": false}
+ "pressure_level": 36.4, "pressure_pin_voltage_v": 2.2, "pressure_sensor_voltage_v": 3.3,
+ "flow_pulse_count": 15, "wifi_rssi_dbm": -55, "uptime_seconds": 12345,
+ "sampling_interval": 5, "edge_flag": false}
 ```
 For buffered data after reconnecting, send `{"readings": [ ... up to 1000 ... ]}`. Re-sending is safe
 (duplicates are skipped).
+
+Firmware 1.1.0 also reports pressure ADC-pin and reconstructed sensor-output voltage, flow pulses
+counted during the sample interval, Wi-Fi RSSI, and ESP32 uptime. These diagnostic fields are
+optional so older firmware remains compatible. Voltage values are only as accurate as the configured
+divider ratio; zero flow pulses can be normal when no water is flowing.
 
 ## How the paper's rules are implemented
 
@@ -137,7 +160,7 @@ For buffered data after reconnecting, send `{"readings": [ ... up to 1000 ... ]}
 | 6 COWD tiered bill | `billing/services.py`, rates editable in Django admin |
 | 7/8 local-only, LAN access | SQLite/PostgreSQL local; add the Pi IP to `DJANGO_ALLOWED_HOSTS` |
 | 9 ESP32 edge flag | `edge_flag` -> early-warning alert |
-| 11 offline buffering | duplicate-safe batch upload + offline detection in `run_periodic_tasks` |
+| 11 offline buffering | duplicate-safe batch upload, one-minute live status, and offline alerts in `run_periodic_tasks` |
 
 ## Plugging in your trained model
 

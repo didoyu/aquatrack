@@ -40,7 +40,14 @@ function launch(label, cmd, args, cwd) {
 
 // ponytail: built-in Windows .NET SerialPort fallback so USB-connected ESP32 streams live readings even when Wi-Fi hotspot fails
 const usbBridgeScript = `
-$key = 'cht9-_GIXD0kY-KuhH2r4ux_-mLQoWSerWTxjoiNl-8'
+$configPath = Join-Path (Get-Location) 'esp32\\sketch_nov23a\\aquatrack_config.h'
+if (-not (Test-Path $configPath)) { throw "ESP32 config not found: $configPath" }
+$config = Get-Content -Path $configPath -Raw
+$keyMatch = [regex]::Match($config, 'const\\s+char\\*\\s+DEVICE_KEY\\s*=\\s*"([^"]+)"')
+if (-not $keyMatch.Success -or $keyMatch.Groups[1].Value -eq 'paste-the-api-key-generated-for-this-device') {
+  throw "Set a registered DEVICE_KEY in esp32\\sketch_nov23a\\aquatrack_config.h before starting the USB bridge."
+}
+$key = $keyMatch.Groups[1].Value
 $base = 'http://127.0.0.1:8000/api/ingest'
 $headers = @{ 'X-Device-Key' = $key; 'Content-Type' = 'application/json' }
 $warnedBusy = $false

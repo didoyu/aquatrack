@@ -65,16 +65,12 @@ Set the Wi-Fi credentials and backend URL in the sketch. Copy
 `esp32/sketch_nov23a/aquatrack_config.h` and put this device's API key in that local file.
 
 - **`WIFI_SSID` / `WIFI_PASSWORD`**: Must match the Wi-Fi network/hotspot your PC and ESP32 are both connected to.
-- **`SERVER_URL`**: Set all ESP32s to `http://aquatrack.local:8000`. Configure your router's local DNS (or mDNS) so `aquatrack.local` resolves to whichever laptop is running AquaTrack. The backend already listens on `0.0.0.0:8000`; allow inbound port 8000 through the laptop firewall.
+- **`SERVER_URL`**: Set it to `http://<laptop-LAN-IP>:8000`, or configure local DNS so `aquatrack.local` resolves to the laptop running AquaTrack. The backend listens on `0.0.0.0:8000`; allow inbound port 8000 through the laptop firewall.
 - **`DEVICE_KEY`**: Register each ESP32 separately and use its unique key in that board's ignored `aquatrack_config.h`. Do not reuse one device's key for another.
 - The pressure transmitter is sampled on ESP32 GPIO 34 as a 4–20 mA signal through the 150 Ω shunt. The sketch sends `pressure_level` in PSI with each reading. Set `PRESSURE_MAX_PSI` to the transducer's rated full-scale pressure; it currently uses 100 PSI from the example.
 
-### 2. USB Serial Bridge Key (`start.mjs`)
-If you register a new device key, also update `$key` in `start.mjs`:
-
-```powershell
-$key = 'ydwqBbiuvYBzxTwyiEEnI5Ju6sGGayGGBxSsNfJssrc'
-```
+### 2. USB Serial Bridge
+On Windows, the USB bridge reads `DEVICE_KEY` from the same ignored `aquatrack_config.h` as the firmware. No separate key update is needed.
 
 ### 3. Backend Environment (`aquatrack-backend/.env`)
 Check `aquatrack-backend/.env` (copy from `aquatrack-backend/.env.example` if missing):

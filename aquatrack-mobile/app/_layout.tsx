@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as SplashScreen from 'expo-splash-screen';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import 'react-native-reanimated';
 
+import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { colors } from '@/constants/theme';
 import { useSessionStore } from '@/store/session';
 
@@ -17,11 +19,18 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
 });
 
+void SplashScreen.preventAutoHideAsync();
+
 export default function RootLayout() {
   const hydrate = useSessionStore((state) => state.hydrate);
   const hydrated = useSessionStore((state) => state.hydrated);
+  const [introFinished, setIntroFinished] = useState(false);
 
   useEffect(() => { void hydrate(); }, [hydrate]);
+  useEffect(() => {
+    if (hydrated) void SplashScreen.hideAsync();
+  }, [hydrated]);
+  const finishIntro = useCallback(() => setIntroFinished(true), []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -30,12 +39,14 @@ export default function RootLayout() {
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}>
           <ActivityIndicator color={colors.ocean} size="large" />
         </View>
+      ) : !introFinished ? (
+        <AnimatedSplash onFinish={finishIntro} />
       ) : (
-      <Stack>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
+        <Stack>
+          <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="login" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        </Stack>
       )}
     </QueryClientProvider>
   );
