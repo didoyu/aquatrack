@@ -1,0 +1,20 @@
+{
+  "original_csv_hash_matches_preprocessing_record": true,
+  "preexisting_phase2_files_unchanged": true,
+  "preexisting_file_count_hashed": 53,
+  "held_out_test_readings_analyzed": 0,
+  "repeatable_output_hashes": {
+    "candidate_thresholds.json": "4d43976c432f8e51437c4b9df268f075430ceb9a7ba9d52f970691ec35789920",
+    "candidate_threshold_comparison.csv": "0bc0454c5eaa90eeb94f16b2acb407cc713d6af471922d3eff7e570d5d052115",
+    "candidate_alert_events.csv": "6bcaff6bd1207bcb7fd85159b812afe9bf85a45de7bff95b229371884ddd383d",
+    "active_flow_runs.csv": "452ff418c72f1f7e091daaf200bd25982916fbf0608166139d683504f237c301",
+    "sensor_quality_events.csv": "65ec1494e1ccfd1cf18dec763c61a0b850098e1e286f6203303731f70e33213e"
+  },
+  "thresholds_derived_from": "train",
+  "preliminary_assessment": "validation",
+  "candidate_rule_count": 45,
+  "candidate_events_by_partition": {
+    "train": 134,
+    "validation": 52
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "database_engine": "PostgreSQL",
+  "test_database": "test_aquatrack",
+  "recorded_readings_loaded": 347238,
+  "requests_per_endpoint": {
+    "warmup": 10,
+    "measured": 50,
+    "concurrency": 1
+  },
+  "endpoints": {
+    "authentication_login": {
+      "before_query_count_mean": 1.0,
+      "after_query_count_mean": 1.0,
+      "before_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 0.0,
+          "max_duration_ms": 0.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"email\" = '?' LIMIT ?"
+        }
+      ],
+      "after_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 64.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"email\" = '?' LIMIT ?"
+        }
+      ]
+    },
+    "dashboard": {
+      "before_query_count_mean": 22.0,
+      "after_query_count_mean": 18.0,
+      "before_top_queries": [
+        {
+          "query_count": 150,
+          "total_duration_ms": 94747.0,
+          "max_duration_ms": 1250.0,
+          "sql": "SELECT SUM(CASE WHEN (SELECT U0.\"water_volume\" AS \"water_volume\" FROM \"monitoring_waterreading\" U0 WHERE (U0.\"household_id\" = (\"monitoring_waterreading\".\"household_id\") AND U0.\"sensor_id\" = (\"monitoring_waterreading\".\"sensor_id\") AND U0.\"timestamp\" < (\"monitoring_waterreading\".\"timestamp\")) ORDER BY U0.\"timestamp\" DESC LIMIT ?) IS NULL THEN ((\"monitoring_waterreading\".\"flow_rate\" * \"monitoring_waterreading\".\"sampling_interval\") / ?) WHEN (\"monitoring_waterreading\".\"water_volume\" - (SELECT U0.\"water_volume\" AS \"water_volume\" FROM \"monitoring_waterreading\" U0 WHERE (U0.\"household_id\" = (\"monitoring_waterreading\".\"household_id\") AND U0.\"sensor_id\" = (\"monitoring_waterreading\".\"sensor_id\") AND U0.\"timestamp\" < (\"monitoring_waterreading\".\"timestamp\")) ORDER BY U0.\"timestamp\" DESC LIMIT ?)) > ? THEN (\"monitoring_waterreading\".\"water_volume\" - (SELECT U0.\"water_volume\" AS \"water_volume\" FROM \"monitoring_waterreading\" U0 WHERE (U0.\"household_id\" = (\"monitoring_waterreading\".\"household_id\") AND U0.\"sensor_id\" = (\"monitoring_waterreading\".\"sensor_id\") AND U0.\"timestamp\" < (\"monitoring_waterreading\".\"timestamp\")) ORDER BY U0.\"timestamp\" DESC LIMIT ?)) ELSE ((\"monitoring_waterreading\".\"flow_rate\" * \"monitoring_waterreading\".\"sampling_interval\") / ?) END) AS \"total\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 921.0,
+          "max_duration_ms": 47.0,
+          "sql": "SELECT SUM(\"monitoring_waterreading\".\"flow_rate\") AS \"a\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 719.0,
+          "max_duration_ms": 32.0,
+          "sql": "SELECT AVG(\"monitoring_waterreading\".\"pressure_level\") AS \"average\", COUNT(\"monitoring_waterreading\".\"id\") AS \"count\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"flow_rate\" > ? AND \"monitoring_waterreading\".\"household_id\" = ? AND NOT \"monitoring_waterreading\".\"is_anomalous\" AND \"monitoring_waterreading\".\"pressure_level\" IS NOT NULL AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 434.0,
+          "max_duration_ms": 31.0,
+          "sql": "SELECT COUNT(*) AS \"__count\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        }
+      ],
+      "after_top_queries": [
+        {
+          "query_count": 150,
+          "total_duration_ms": 24841.0,
+          "max_duration_ms": 343.0,
+          "sql": "WITH interval_readings AS ( SELECT \"sensor_id\" AS sensor_id, \"timestamp\" AS timestamp, \"flow_rate\" AS flow_rate, \"sampling_interval\" AS sampling_interval, \"water_volume\" AS water_volume FROM \"monitoring_waterreading\" WHERE \"household_id\" = ? AND \"timestamp\" >= '?'::timestamptz AND \"timestamp\" < '?'::timestamptz ), prior_timestamps AS ( SELECT \"sensor_id\" AS sensor_id, MAX(\"timestamp\") AS timestamp FROM \"monitoring_waterreading\" WHERE \"household_id\" = ? AND \"timestamp\" < '?'::timestamptz GROUP BY \"sensor_id\" ), prior_readings AS ( SELECT r.\"sensor_id\" AS sensor_id, r.\"timestamp\" AS timestamp, r.\"flow_rate\" AS flow_rate, r.\"sampling_interval\" AS sampling_interval, r.\"water_volume\" AS water_volume FROM \"monitoring_waterreading\" AS r INNER JOIN prior_timestamps AS p ON r.\"sensor_id\" = p.sensor_id AND r.\"timestamp\" = p.timestamp WHERE r.\"household_id\" = ? ), selected_readings AS ( SELECT sensor_id, timestamp, flow_rate, sampling_interval, water_volume FROM prior_readings UNION ALL SELECT sensor_id, timestamp, flow_rate, sampling_interval, water_volume FROM interval_readings ), deltas AS ( SELECT timestamp, flow_rate, sampling_interval, water_volume, LAG(water_volume) OVER ( PARTITION BY sensor_id ORDER BY timestamp ) AS previous_volume FROM selected_readings ) SELECT COALESCE(SUM( CASE WHEN previous_volume IS NULL THEN flow_rate * sampling_interval / ? WHEN water_volume - previous_volume > ? THEN water_volume - previous_volume ELSE flow_rate * sampling_interval / ? END ), ?) FROM deltas WHERE timestamp >= '?'::timestamptz AND timestamp < '?'::timestamptz"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 1076.0,
+          "max_duration_ms": 47.0,
+          "sql": "SELECT SUM(\"monitoring_waterreading\".\"flow_rate\") AS \"total\", COUNT(\"monitoring_waterreading\".\"id\") AS \"count\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 565.0,
+          "max_duration_ms": 31.0,
+          "sql": "SELECT AVG(\"monitoring_waterreading\".\"pressure_level\") FILTER (WHERE (NOT \"monitoring_waterreading\".\"is_anomalous\" AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)) AS \"baseline_average\", COUNT(\"monitoring_waterreading\".\"id\") FILTER (WHERE (NOT \"monitoring_waterreading\".\"is_anomalous\" AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)) AS \"baseline_count\", AVG(\"monitoring_waterreading\".\"pressure_level\") FILTER (WHERE \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz) AS \"recent_average\", COUNT(\"monitoring_waterreading\".\"id\") FILTER (WHERE \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz) AS \"recent_count\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"flow_rate\" > ? AND \"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"pressure_level\" IS NOT NULL AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 63.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"monitoring_waterreading\".\"timestamp\" AS \"timestamp\" FROM \"monitoring_waterreading\" WHERE \"monitoring_waterreading\".\"household_id\" = ? ORDER BY ? ASC LIMIT ?"
+        }
+      ]
+    },
+    "latest_sensor_reading": {
+      "before_query_count_mean": 3.0,
+      "after_query_count_mean": 3.0,
+      "before_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 16.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 15.0,
+          "max_duration_ms": 15.0,
+          "sql": "SELECT \"monitoring_household\".\"id\", \"monitoring_household\".\"owner_id\", \"monitoring_household\".\"name\", \"monitoring_household\".\"address\", \"monitoring_household\".\"zone\", \"monitoring_household\".\"barangay\", \"monitoring_household\".\"municipality\", \"monitoring_household\".\"province\", \"monitoring_household\".\"created_at\", \"monitoring_household\".\"flow_run_started_at\" FROM \"monitoring_household\" WHERE \"monitoring_household\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 0.0,
+          "max_duration_ms": 0.0,
+          "sql": "SELECT \"monitoring_waterreading\".\"id\", \"monitoring_waterreading\".\"sensor_id\", \"monitoring_waterreading\".\"household_id\", \"monitoring_waterreading\".\"timestamp\", \"monitoring_waterreading\".\"flow_rate\", \"monitoring_waterreading\".\"water_volume\", \"monitoring_waterreading\".\"pressure_level\", \"monitoring_waterreading\".\"pressure_pin_voltage_v\", \"monitoring_waterreading\".\"pressure_sensor_voltage_v\", \"monitoring_waterreading\".\"flow_pulse_count\", \"monitoring_waterreading\".\"wifi_rssi_dbm\", \"monitoring_waterreading\".\"uptime_seconds\", \"monitoring_waterreading\".\"sampling_interval\", \"monitoring_waterreading\".\"edge_flag\", \"monitoring_waterreading\".\"is_anomalous\", \"monitoring_waterreading\".\"leak_label\", \"monitoring_waterreading\".\"created_at\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" IN (SELECT U0.\"id\" FROM \"monitoring_household\" U0 WHERE U0.\"owner_id\" = ?) AND \"monitoring_waterreading\".\"household_id\" = ?) ORDER BY \"monitoring_waterreading\".\"timestamp\" DESC LIMIT ?"
+        }
+      ],
+      "after_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 16.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"monitoring_household\".\"id\", \"monitoring_household\".\"owner_id\", \"monitoring_household\".\"name\", \"monitoring_household\".\"address\", \"monitoring_household\".\"zone\", \"monitoring_household\".\"barangay\", \"monitoring_household\".\"municipality\", \"monitoring_household\".\"province\", \"monitoring_household\".\"created_at\", \"monitoring_household\".\"flow_run_started_at\" FROM \"monitoring_household\" WHERE \"monitoring_household\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 0.0,
+          "max_duration_ms": 0.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 0.0,
+          "max_duration_ms": 0.0,
+          "sql": "SELECT \"monitoring_waterreading\".\"id\", \"monitoring_waterreading\".\"sensor_id\", \"monitoring_waterreading\".\"household_id\", \"monitoring_waterreading\".\"timestamp\", \"monitoring_waterreading\".\"flow_rate\", \"monitoring_waterreading\".\"water_volume\", \"monitoring_waterreading\".\"pressure_level\", \"monitoring_waterreading\".\"pressure_pin_voltage_v\", \"monitoring_waterreading\".\"pressure_sensor_voltage_v\", \"monitoring_waterreading\".\"flow_pulse_count\", \"monitoring_waterreading\".\"wifi_rssi_dbm\", \"monitoring_waterreading\".\"uptime_seconds\", \"monitoring_waterreading\".\"sampling_interval\", \"monitoring_waterreading\".\"edge_flag\", \"monitoring_waterreading\".\"is_anomalous\", \"monitoring_waterreading\".\"leak_label\", \"monitoring_waterreading\".\"created_at\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" IN (SELECT U0.\"id\" FROM \"monitoring_household\" U0 WHERE U0.\"owner_id\" = ?) AND \"monitoring_waterreading\".\"household_id\" = ?) ORDER BY \"monitoring_waterreading\".\"timestamp\" DESC LIMIT ?"
+        }
+      ]
+    },
+    "historical_consumption": {
+      "before_query_count_mean": 3.0,
+      "after_query_count_mean": 3.0,
+      "before_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 32.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"monitoring_household\".\"id\", \"monitoring_household\".\"owner_id\", \"monitoring_household\".\"name\", \"monitoring_household\".\"address\", \"monitoring_household\".\"zone\", \"monitoring_household\".\"barangay\", \"monitoring_household\".\"municipality\", \"monitoring_household\".\"province\", \"monitoring_household\".\"created_at\", \"monitoring_household\".\"flow_run_started_at\" FROM \"monitoring_household\" WHERE (\"monitoring_household\".\"owner_id\" = ? AND \"monitoring_household\".\"id\" = ?) LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 16.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 15.0,
+          "max_duration_ms": 15.0,
+          "sql": "SELECT \"monitoring_consumptionsummary\".\"id\", \"monitoring_consumptionsummary\".\"household_id\", \"monitoring_consumptionsummary\".\"period_type\", \"monitoring_consumptionsummary\".\"period_start\", \"monitoring_consumptionsummary\".\"period_end\", \"monitoring_consumptionsummary\".\"total_consumption\", \"monitoring_consumptionsummary\".\"average_flow_rate\", \"monitoring_consumptionsummary\".\"peak_flow_rate\", \"monitoring_consumptionsummary\".\"reading_count\", \"monitoring_consumptionsummary\".\"updated_at\" FROM \"monitoring_consumptionsummary\" WHERE (\"monitoring_consumptionsummary\".\"household_id\" = ? AND \"monitoring_consumptionsummary\".\"period_type\" = '?') ORDER BY \"monitoring_consumptionsummary\".\"period_start\" DESC LIMIT ?"
+        }
+      ],
+      "after_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 46.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 0.0,
+          "max_duration_ms": 0.0,
+          "sql": "SELECT \"monitoring_household\".\"id\", \"monitoring_household\".\"owner_id\", \"monitoring_household\".\"name\", \"monitoring_household\".\"address\", \"monitoring_household\".\"zone\", \"monitoring_household\".\"barangay\", \"monitoring_household\".\"municipality\", \"monitoring_household\".\"province\", \"monitoring_household\".\"created_at\", \"monitoring_household\".\"flow_run_started_at\" FROM \"monitoring_household\" WHERE (\"monitoring_household\".\"owner_id\" = ? AND \"monitoring_household\".\"id\" = ?) LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 0.0,
+          "max_duration_ms": 0.0,
+          "sql": "SELECT \"monitoring_consumptionsummary\".\"id\", \"monitoring_consumptionsummary\".\"household_id\", \"monitoring_consumptionsummary\".\"period_type\", \"monitoring_consumptionsummary\".\"period_start\", \"monitoring_consumptionsummary\".\"period_end\", \"monitoring_consumptionsummary\".\"total_consumption\", \"monitoring_consumptionsummary\".\"average_flow_rate\", \"monitoring_consumptionsummary\".\"peak_flow_rate\", \"monitoring_consumptionsummary\".\"reading_count\", \"monitoring_consumptionsummary\".\"updated_at\" FROM \"monitoring_consumptionsummary\" WHERE (\"monitoring_consumptionsummary\".\"household_id\" = ? AND \"monitoring_consumptionsummary\".\"period_type\" = '?') ORDER BY \"monitoring_consumptionsummary\".\"period_start\" DESC LIMIT ?"
+        }
+      ]
+    },
+    "monthly_billing_forecast": {
+      "before_query_count_mean": 18.0,
+      "after_query_count_mean": 14.0,
+      "before_top_queries": [
+        {
+          "query_count": 100,
+          "total_duration_ms": 91700.0,
+          "max_duration_ms": 1109.0,
+          "sql": "SELECT SUM(CASE WHEN (SELECT U0.\"water_volume\" AS \"water_volume\" FROM \"monitoring_waterreading\" U0 WHERE (U0.\"household_id\" = (\"monitoring_waterreading\".\"household_id\") AND U0.\"sensor_id\" = (\"monitoring_waterreading\".\"sensor_id\") AND U0.\"timestamp\" < (\"monitoring_waterreading\".\"timestamp\")) ORDER BY U0.\"timestamp\" DESC LIMIT ?) IS NULL THEN ((\"monitoring_waterreading\".\"flow_rate\" * \"monitoring_waterreading\".\"sampling_interval\") / ?) WHEN (\"monitoring_waterreading\".\"water_volume\" - (SELECT U0.\"water_volume\" AS \"water_volume\" FROM \"monitoring_waterreading\" U0 WHERE (U0.\"household_id\" = (\"monitoring_waterreading\".\"household_id\") AND U0.\"sensor_id\" = (\"monitoring_waterreading\".\"sensor_id\") AND U0.\"timestamp\" < (\"monitoring_waterreading\".\"timestamp\")) ORDER BY U0.\"timestamp\" DESC LIMIT ?)) > ? THEN (\"monitoring_waterreading\".\"water_volume\" - (SELECT U0.\"water_volume\" AS \"water_volume\" FROM \"monitoring_waterreading\" U0 WHERE (U0.\"household_id\" = (\"monitoring_waterreading\".\"household_id\") AND U0.\"sensor_id\" = (\"monitoring_waterreading\".\"sensor_id\") AND U0.\"timestamp\" < (\"monitoring_waterreading\".\"timestamp\")) ORDER BY U0.\"timestamp\" DESC LIMIT ?)) ELSE ((\"monitoring_waterreading\".\"flow_rate\" * \"monitoring_waterreading\".\"sampling_interval\") / ?) END) AS \"total\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 1014.0,
+          "max_duration_ms": 32.0,
+          "sql": "SELECT SUM(\"monitoring_waterreading\".\"flow_rate\") AS \"a\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 595.0,
+          "max_duration_ms": 31.0,
+          "sql": "SELECT AVG(\"monitoring_waterreading\".\"pressure_level\") AS \"average\", COUNT(\"monitoring_waterreading\".\"id\") AS \"count\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"flow_rate\" > ? AND \"monitoring_waterreading\".\"household_id\" = ? AND NOT \"monitoring_waterreading\".\"is_anomalous\" AND \"monitoring_waterreading\".\"pressure_level\" IS NOT NULL AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 503.0,
+          "max_duration_ms": 31.0,
+          "sql": "SELECT COUNT(*) AS \"__count\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        }
+      ],
+      "after_top_queries": [
+        {
+          "query_count": 100,
+          "total_duration_ms": 19747.0,
+          "max_duration_ms": 360.0,
+          "sql": "WITH interval_readings AS ( SELECT \"sensor_id\" AS sensor_id, \"timestamp\" AS timestamp, \"flow_rate\" AS flow_rate, \"sampling_interval\" AS sampling_interval, \"water_volume\" AS water_volume FROM \"monitoring_waterreading\" WHERE \"household_id\" = ? AND \"timestamp\" >= '?'::timestamptz AND \"timestamp\" < '?'::timestamptz ), prior_timestamps AS ( SELECT \"sensor_id\" AS sensor_id, MAX(\"timestamp\") AS timestamp FROM \"monitoring_waterreading\" WHERE \"household_id\" = ? AND \"timestamp\" < '?'::timestamptz GROUP BY \"sensor_id\" ), prior_readings AS ( SELECT r.\"sensor_id\" AS sensor_id, r.\"timestamp\" AS timestamp, r.\"flow_rate\" AS flow_rate, r.\"sampling_interval\" AS sampling_interval, r.\"water_volume\" AS water_volume FROM \"monitoring_waterreading\" AS r INNER JOIN prior_timestamps AS p ON r.\"sensor_id\" = p.sensor_id AND r.\"timestamp\" = p.timestamp WHERE r.\"household_id\" = ? ), selected_readings AS ( SELECT sensor_id, timestamp, flow_rate, sampling_interval, water_volume FROM prior_readings UNION ALL SELECT sensor_id, timestamp, flow_rate, sampling_interval, water_volume FROM interval_readings ), deltas AS ( SELECT timestamp, flow_rate, sampling_interval, water_volume, LAG(water_volume) OVER ( PARTITION BY sensor_id ORDER BY timestamp ) AS previous_volume FROM selected_readings ) SELECT COALESCE(SUM( CASE WHEN previous_volume IS NULL THEN flow_rate * sampling_interval / ? WHEN water_volume - previous_volume > ? THEN water_volume - previous_volume ELSE flow_rate * sampling_interval / ? END ), ?) FROM deltas WHERE timestamp >= '?'::timestamptz AND timestamp < '?'::timestamptz"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 1097.0,
+          "max_duration_ms": 47.0,
+          "sql": "SELECT SUM(\"monitoring_waterreading\".\"flow_rate\") AS \"total\", COUNT(\"monitoring_waterreading\".\"id\") AS \"count\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 627.0,
+          "max_duration_ms": 31.0,
+          "sql": "SELECT AVG(\"monitoring_waterreading\".\"pressure_level\") FILTER (WHERE (NOT \"monitoring_waterreading\".\"is_anomalous\" AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)) AS \"baseline_average\", COUNT(\"monitoring_waterreading\".\"id\") FILTER (WHERE (NOT \"monitoring_waterreading\".\"is_anomalous\" AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)) AS \"baseline_count\", AVG(\"monitoring_waterreading\".\"pressure_level\") FILTER (WHERE \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz) AS \"recent_average\", COUNT(\"monitoring_waterreading\".\"id\") FILTER (WHERE \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz) AS \"recent_count\" FROM \"monitoring_waterreading\" WHERE (\"monitoring_waterreading\".\"flow_rate\" > ? AND \"monitoring_waterreading\".\"household_id\" = ? AND \"monitoring_waterreading\".\"pressure_level\" IS NOT NULL AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz AND \"monitoring_waterreading\".\"timestamp\" < '?'::timestamptz)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 108.0,
+          "max_duration_ms": 31.0,
+          "sql": "COMMIT"
+        }
+      ]
+    },
+    "alert_retrieval": {
+      "before_query_count_mean": 4.0,
+      "after_query_count_mean": 4.0,
+      "before_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 32.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 16.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT COUNT(*) AS \"__count\" FROM \"detection_alertnotification\" WHERE (\"detection_alertnotification\".\"household_id\" IN (SELECT U0.\"id\" FROM \"monitoring_household\" U0 WHERE U0.\"owner_id\" = ?) AND \"detection_alertnotification\".\"household_id\" = ?)"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 15.0,
+          "max_duration_ms": 15.0,
+          "sql": "SELECT \"detection_alertnotification\".\"id\", \"detection_alertnotification\".\"household_id\", \"detection_alertnotification\".\"leak_detection_id\", \"detection_alertnotification\".\"alert_type\", \"detection_alertnotification\".\"severity\", \"detection_alertnotification\".\"message\", \"detection_alertnotification\".\"data\", \"detection_alertnotification\".\"sent_at\", \"detection_alertnotification\".\"is_read\", \"detection_alertnotification\".\"read_at\" FROM \"detection_alertnotification\" WHERE (\"detection_alertnotification\".\"household_id\" IN (SELECT U0.\"id\" FROM \"monitoring_household\" U0 WHERE U0.\"owner_id\" = ?) AND \"detection_alertnotification\".\"household_id\" = ?) ORDER BY \"detection_alertnotification\".\"sent_at\" DESC LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 0.0,
+          "max_duration_ms": 0.0,
+          "sql": "SELECT \"monitoring_household\".\"id\", \"monitoring_household\".\"owner_id\", \"monitoring_household\".\"name\", \"monitoring_household\".\"address\", \"monitoring_household\".\"zone\", \"monitoring_household\".\"barangay\", \"monitoring_household\".\"municipality\", \"monitoring_household\".\"province\", \"monitoring_household\".\"created_at\", \"monitoring_household\".\"flow_run_started_at\" FROM \"monitoring_household\" WHERE \"monitoring_household\".\"id\" = ? LIMIT ?"
+        }
+      ],
+      "after_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 32.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 31.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"detection_alertnotification\".\"id\", \"detection_alertnotification\".\"household_id\", \"detection_alertnotification\".\"leak_detection_id\", \"detection_alertnotification\".\"alert_type\", \"detection_alertnotification\".\"severity\", \"detection_alertnotification\".\"message\", \"detection_alertnotification\".\"data\", \"detection_alertnotification\".\"sent_at\", \"detection_alertnotification\".\"is_read\", \"detection_alertnotification\".\"read_at\" FROM \"detection_alertnotification\" WHERE (\"detection_alertnotification\".\"household_id\" IN (SELECT U0.\"id\" FROM \"monitoring_household\" U0 WHERE U0.\"owner_id\" = ?) AND \"detection_alertnotification\".\"household_id\" = ?) ORDER BY \"detection_alertnotification\".\"sent_at\" DESC LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 16.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"monitoring_household\".\"id\", \"monitoring_household\".\"owner_id\", \"monitoring_household\".\"name\", \"monitoring_household\".\"address\", \"monitoring_household\".\"zone\", \"monitoring_household\".\"barangay\", \"monitoring_household\".\"municipality\", \"monitoring_household\".\"province\", \"monitoring_household\".\"created_at\", \"monitoring_household\".\"flow_run_started_at\" FROM \"monitoring_household\" WHERE \"monitoring_household\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 16.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT COUNT(*) AS \"__count\" FROM \"detection_alertnotification\" WHERE (\"detection_alertnotification\".\"household_id\" IN (SELECT U0.\"id\" FROM \"monitoring_household\" U0 WHERE U0.\"owner_id\" = ?) AND \"detection_alertnotification\".\"household_id\" = ?)"
+        }
+      ]
+    },
+    "device_status": {
+      "before_query_count_mean": 6.0,
+      "after_query_count_mean": 6.0,
+      "before_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 5939.0,
+          "max_duration_ms": 188.0,
+          "sql": "SELECT \"monitoring_waterreading\".\"id\", \"monitoring_waterreading\".\"sensor_id\", \"monitoring_waterreading\".\"household_id\", \"monitoring_waterreading\".\"timestamp\", \"monitoring_waterreading\".\"flow_rate\", \"monitoring_waterreading\".\"water_volume\", \"monitoring_waterreading\".\"pressure_level\", \"monitoring_waterreading\".\"pressure_pin_voltage_v\", \"monitoring_waterreading\".\"pressure_sensor_voltage_v\", \"monitoring_waterreading\".\"flow_pulse_count\", \"monitoring_waterreading\".\"wifi_rssi_dbm\", \"monitoring_waterreading\".\"uptime_seconds\", \"monitoring_waterreading\".\"sampling_interval\", \"monitoring_waterreading\".\"edge_flag\", \"monitoring_waterreading\".\"is_anomalous\", \"monitoring_waterreading\".\"leak_label\", \"monitoring_waterreading\".\"created_at\" FROM \"monitoring_waterreading\" INNER JOIN \"monitoring_sensor\" ON (\"monitoring_waterreading\".\"sensor_id\" = \"monitoring_sensor\".\"id\") WHERE \"monitoring_sensor\".\"device_id\" = ? ORDER BY \"monitoring_waterreading\".\"timestamp\" DESC LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 95.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"monitoring_waterreading\".\"pressure_level\" AS \"pressure_level\" FROM \"monitoring_waterreading\" INNER JOIN \"monitoring_sensor\" ON (\"monitoring_waterreading\".\"sensor_id\" = \"monitoring_sensor\".\"id\") WHERE (\"monitoring_sensor\".\"device_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz) ORDER BY \"monitoring_waterreading\".\"timestamp\" DESC LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 45.0,
+          "max_duration_ms": 15.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 31.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"monitoring_device\".\"id\", \"monitoring_device\".\"household_id\", \"monitoring_device\".\"device_name\", \"monitoring_device\".\"status\", \"monitoring_device\".\"key_hash\", \"monitoring_device\".\"last_seen\", \"monitoring_device\".\"firmware_version\", \"monitoring_device\".\"created_at\" FROM \"monitoring_device\" WHERE (\"monitoring_device\".\"household_id\" IN (SELECT U0.\"id\" FROM \"monitoring_household\" U0 WHERE U0.\"owner_id\" = ?) AND \"monitoring_device\".\"id\" = ?) LIMIT ?"
+        }
+      ],
+      "after_top_queries": [
+        {
+          "query_count": 50,
+          "total_duration_ms": 6188.0,
+          "max_duration_ms": 188.0,
+          "sql": "SELECT \"monitoring_waterreading\".\"id\", \"monitoring_waterreading\".\"sensor_id\", \"monitoring_waterreading\".\"household_id\", \"monitoring_waterreading\".\"timestamp\", \"monitoring_waterreading\".\"flow_rate\", \"monitoring_waterreading\".\"water_volume\", \"monitoring_waterreading\".\"pressure_level\", \"monitoring_waterreading\".\"pressure_pin_voltage_v\", \"monitoring_waterreading\".\"pressure_sensor_voltage_v\", \"monitoring_waterreading\".\"flow_pulse_count\", \"monitoring_waterreading\".\"wifi_rssi_dbm\", \"monitoring_waterreading\".\"uptime_seconds\", \"monitoring_waterreading\".\"sampling_interval\", \"monitoring_waterreading\".\"edge_flag\", \"monitoring_waterreading\".\"is_anomalous\", \"monitoring_waterreading\".\"leak_label\", \"monitoring_waterreading\".\"created_at\" FROM \"monitoring_waterreading\" INNER JOIN \"monitoring_sensor\" ON (\"monitoring_waterreading\".\"sensor_id\" = \"monitoring_sensor\".\"id\") WHERE \"monitoring_sensor\".\"device_id\" = ? ORDER BY \"monitoring_waterreading\".\"timestamp\" DESC LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 47.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"accounts_user\".\"id\", \"accounts_user\".\"password\", \"accounts_user\".\"last_login\", \"accounts_user\".\"is_superuser\", \"accounts_user\".\"first_name\", \"accounts_user\".\"last_name\", \"accounts_user\".\"is_staff\", \"accounts_user\".\"is_active\", \"accounts_user\".\"date_joined\", \"accounts_user\".\"email\", \"accounts_user\".\"phone_number\", \"accounts_user\".\"role\", \"accounts_user\".\"away_mode\" FROM \"accounts_user\" WHERE \"accounts_user\".\"id\" = ? LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 32.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"monitoring_device\".\"id\", \"monitoring_device\".\"household_id\", \"monitoring_device\".\"device_name\", \"monitoring_device\".\"status\", \"monitoring_device\".\"key_hash\", \"monitoring_device\".\"last_seen\", \"monitoring_device\".\"firmware_version\", \"monitoring_device\".\"created_at\" FROM \"monitoring_device\" WHERE (\"monitoring_device\".\"household_id\" IN (SELECT U0.\"id\" FROM \"monitoring_household\" U0 WHERE U0.\"owner_id\" = ?) AND \"monitoring_device\".\"id\" = ?) LIMIT ?"
+        },
+        {
+          "query_count": 50,
+          "total_duration_ms": 31.0,
+          "max_duration_ms": 16.0,
+          "sql": "SELECT \"monitoring_waterreading\".\"pressure_level\" AS \"pressure_level\" FROM \"monitoring_waterreading\" INNER JOIN \"monitoring_sensor\" ON (\"monitoring_waterreading\".\"sensor_id\" = \"monitoring_sensor\".\"id\") WHERE (\"monitoring_sensor\".\"device_id\" = ? AND \"monitoring_waterreading\".\"timestamp\" >= '?'::timestamptz) ORDER BY \"monitoring_waterreading\".\"timestamp\" DESC LIMIT ?"
+        }
+      ]
+    }
+  },
+  "measured_bottlenecks": [
+    {
+      "endpoint": "dashboard",
+      "query": "liters_between cumulative-meter consumption aggregate",
+      "before_query_count": 150,
+      "after_query_count": 150,
+      "before_cumulative_database_time_ms": 94747.0,
+      "after_cumulative_database_time_ms": 24841.0,
+      "database_time_reduction_percent": 73.78,
+      "before_max_single_query_ms": 1250.0,
+      "after_max_single_query_ms": 343.0,
+      "cause": "Original ORM expression repeated a correlated previous-reading lookup in CASE branches; optimized CTE/window query materializes interval and prior readings once."
+    },
+    {
+      "endpoint": "monthly_billing_forecast",
+      "query": "liters_between cumulative-meter consumption aggregate",
+      "before_query_count": 100,
+      "after_query_count": 100,
+      "before_cumulative_database_time_ms": 91700.0,
+      "after_cumulative_database_time_ms": 19747.0,
+      "database_time_reduction_percent": 78.47,
+      "before_max_single_query_ms": 1109.0,
+      "after_max_single_query_ms": 360.0,
+      "cause": "Original ORM expression repeated a correlated previous-reading lookup in CASE branches; optimized CTE/window query materializes interval and prior readings once."
+    },
+    {
+      "endpoint": "dashboard and monthly_billing_forecast",
+      "query": "pressure baseline and recent-period averages",
+      "before_queries_per_request": 2,
+      "after_queries_per_request": 1,
+      "cause": "Combined baseline/recent aggregates with conditional aggregation."
+    },
+    {
+      "endpoint": "monthly_billing_forecast",
+      "query": "flow sum and reading count",
+      "before_queries_per_request": 2,
+      "after_queries_per_request": 1,
+      "cause": "Combined SUM and COUNT into one aggregate."
+    },
+    {
+      "endpoint": "dashboard and monthly_billing_forecast",
+      "query": "active billing schedule and tiers",
+      "cause": "Prefetch active schedule tiers once and pass the same schedule through current/projected bill calculations."
+    },
+    {
+      "endpoint": "dashboard and device_status",
+      "query": "sensor connection status readings",
+      "cause": "Added fresh request-scoped sensor/device/recent-reading prefetch; no stale cache. Device-status test fixture has one device, so request count remains 6 there; query growth with sensors is avoided."
+    }
+  ]
+}

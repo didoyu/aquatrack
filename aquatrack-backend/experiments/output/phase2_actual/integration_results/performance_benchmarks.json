@@ -1,0 +1,33 @@
+{
+  "model": "Isolation Forest",
+  "input_count": 991,
+  "scoring_calls": "one 120-feature window per call; model loading and disk IO excluded",
+  "latency_ms": {
+    "mean": 29.910445509586275,
+    "median": 27.351,
+    "p95": 51.293800000000005,
+    "p99": 76.02582000000008,
+    "minimum": 14.3609,
+    "maximum": 113.5656
+  },
+  "throughput_windows_per_second": 33.4331362493247,
+  "process_cpu_seconds_during_benchmark_loop": 27.90625,
+  "benchmark_loop_wall_seconds_including_resource_sampling": 29.98606429999927,
+  "process_cpu_percent_of_one_core_during_benchmark_loop": 93.06406376244807,
+  "process_rss_bytes": {
+    "before_scoring": 180776960,
+    "peak_observed_during_scoring": 180977664,
+    "after_scoring": 180977664,
+    "change": 200704,
+    "note": "RSS sampling occurs after each timed scoring call; excludes model load."
+  },
+  "model_file_size_bytes": 1591437,
+  "raspberry_pi_benchmark": "pending; target hardware was not available",
+  "host": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 2, GenuineIntel",
+    "logical_cpu_count": 8,
+    "python": "3.11.9",
+    "scikit_learn": "1.9.1"
+  }
+}

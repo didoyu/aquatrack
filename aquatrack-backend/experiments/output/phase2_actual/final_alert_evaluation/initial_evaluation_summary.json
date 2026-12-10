@@ -1,0 +1,62 @@
+{
+  "evaluation": "AquaTrack existing two-stage alert integration",
+  "generated_at_utc": "2026-12-08T17:40:20.282969+00:00",
+  "database_isolated": true,
+  "external_notifications_sent": false,
+  "notification_delivery_suppressed": true,
+  "model_retrained": false,
+  "critical_alert_implemented": false,
+  "stage1_hours": 24,
+  "stage2_hours": 48,
+  "anomaly_grace_minutes": 30,
+  "analysis_window_minutes": 60,
+  "inference_stride_minutes": 15,
+  "overall": {
+    "case_count": 21,
+    "passed": 19,
+    "failed": 2,
+    "functional_pass_rate_percent": 90.47619047619048
+  },
+  "deterministic_integration": {
+    "case_count": 20,
+    "passed": 18,
+    "failed": 2
+  },
+  "frozen_model_replay": {
+    "case_count": 1,
+    "passed": 1,
+    "failed": 0,
+    "episode_id": "AR-SUSTAINED-50H-001",
+    "source_file": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\synthetic_evaluation\\synthetic_minute_dataset.csv",
+    "prediction_count": 204,
+    "scored_windows": 200,
+    "insufficient_windows": 4,
+    "anomalous_windows": 200,
+    "model_version": "phase2_actual_isolation_forest",
+    "threshold": 0.4865933669085365
+  },
+  "alert_processing_latency": {
+    "deterministic": {
+      "sample_count": 507,
+      "mean_ms": 4.271391321444807,
+      "median_ms": 3.801700018811971,
+      "p95_ms": 6.895300000905991,
+      "max_ms": 22.078200010582805
+    },
+    "end_to_end": {
+      "sample_count": 204,
+      "mean_ms": 55.296141668234256,
+      "median_ms": 52.955750026740134,
+      "p95_ms": 69.21559997135773,
+      "max_ms": 118.83970000781119
+    }
+  },
+  "limitations": [
+    "Functional integration pass rate is not physical leak-detection accuracy.",
+    "Synthetic replay is a copied, previously generated episode; it is not observed leak data.",
+    "The database connection was closed and reopened to simulate persistence recovery, not a full application server restart.",
+    "No homeowner notification delivery occurred."
+  ],
+  "test_script": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\detection\\test_final_alert_evaluation.py",
+  "outputs_directory": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\final_alert_evaluation"
+}

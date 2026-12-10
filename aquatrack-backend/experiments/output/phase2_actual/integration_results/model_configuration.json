@@ -1,0 +1,69 @@
+{
+  "deployment_profile": "phase2_actual",
+  "default_model": "Isolation Forest",
+  "mode": "shadow",
+  "model_version": "phase2_actual_isolation_forest",
+  "score_convention": "-IsolationForest.score_samples(scaled_window)",
+  "threshold": 0.4865933669085365,
+  "threshold_policy": {
+    "threshold": 0.4865933669085365,
+    "calibration_partition": "validation",
+    "calibration_percentile": 95,
+    "quantile_method": "higher",
+    "comparison": "anomaly if score >= threshold"
+  },
+  "model_configuration": {
+    "n_estimators": 300,
+    "contamination": "auto",
+    "random_state": 42,
+    "n_jobs": -1,
+    "training_rows": 1347,
+    "threshold": {
+      "threshold": 0.4865933669085365,
+      "calibration_partition": "validation",
+      "calibration_percentile": 95,
+      "quantile_method": "higher",
+      "comparison": "anomaly if score >= threshold"
+    }
+  },
+  "features": {
+    "count": 120,
+    "ordering_file": "experiments\\output\\phase2_actual\\window_feature_names.json",
+    "scaler_file": "experiments\\output\\phase2_actual\\feature_scaler.joblib",
+    "input_note": "Saved evaluation windows are already scaled; the scorer applies no scaler."
+  },
+  "artifacts": {
+    "experiments\\output\\phase2_actual\\training_results\\isolation_forest.joblib": {
+      "sha256": "af912589afc51b79465d66b1658c0b1db16a5b51a5f49ef03244d9c903ff99cb",
+      "size_bytes": 1591437
+    },
+    "experiments\\output\\phase2_actual\\feature_scaler.joblib": {
+      "sha256": "4cd245ad73f4bbf6c941d219d3ebe340b7a91cb52808a6ec5aa8568dae7de9fb",
+      "size_bytes": 631
+    },
+    "experiments\\output\\phase2_actual\\window_feature_names.json": {
+      "sha256": "2f9d2cc0b51af311e2e314ccad707bd1865325785363c4356417fa0843706908",
+      "size_bytes": 3423
+    },
+    "experiments\\output\\phase2_actual\\training_results\\anomaly_thresholds.json": {
+      "sha256": "a40e0f2c775b06bd104813d74f678ae9b337b925f459d2169666b2e0223e55b4",
+      "size_bytes": 902
+    },
+    "experiments\\output\\phase2_actual\\synthetic_evaluation\\evaluation_windows.npz": {
+      "sha256": "77ee3da6009cd0960153c864646fbd4ab418afe0c3344769d3f2233af82a360b",
+      "size_bytes": 164737
+    },
+    "experiments\\output\\phase2_actual\\synthetic_evaluation\\model_predictions.csv": {
+      "sha256": "86e8a755884148aef9dcf4e88addadbb20735df100bb688ae49d1d019aae9946",
+      "size_bytes": 808783
+    }
+  },
+  "evaluation_inputs": {
+    "window_count": 991,
+    "input_shape": [
+      991,
+      120
+    ],
+    "unique_window_ids": 991
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "evaluation": "AquaTrack API optimization",
+  "measurement_method": "Django REST APIClient, sequential requests; endpoint wall-clock times include local Django/API serialization and PostgreSQL operations; no network/mobile rendering.",
+  "fixture": {
+    "database_engine": "PostgreSQL",
+    "isolated_test_database": "test_aquatrack",
+    "household_readings": 347238,
+    "same_fixture_before_after": true
+  },
+  "benchmark": {
+    "warmup_requests_per_endpoint": 10,
+    "measured_requests_per_endpoint": 50,
+    "concurrency": 1,
+    "endpoints": 7,
+    "successful_requests_before": 350,
+    "successful_requests_after": 350,
+    "failed_requests_before": 0,
+    "failed_requests_after": 0,
+    "target_ms": 2000,
+    "target_is_strictly_less_than": true,
+    "targeted_endpoints": {
+      "dashboard": {
+        "before_p95_ms": 2191.685,
+        "after_p95_ms": 661.276,
+        "p95_improvement_percent": 69.83,
+        "before_query_count_mean": 22.0,
+        "after_query_count_mean": 18.0,
+        "after_meets_target": true
+      },
+      "monthly_billing_forecast": {
+        "before_p95_ms": 2032.799,
+        "after_p95_ms": 590.101,
+        "p95_improvement_percent": 70.97,
+        "before_query_count_mean": 18.0,
+        "after_query_count_mean": 14.0,
+        "after_meets_target": true
+      }
+    },
+    "all_seven_after_under_2000ms": true
+  },
+  "response_correctness": {
+    "equivalent": true,
+    "endpoints_compared": 7,
+    "readings": 347238
+  },
+  "tests": {
+    "full_django_regression": {
+      "status": "PASS",
+      "tests_run": 60,
+      "failures": 0
+    },
+    "final_system_functionality": {
+      "executed_cases": 24,
+      "passed": 24,
+      "failed": 0,
+      "pass_rate_percent": 100.0
+    },
+    "independent_billing_formula": {
+      "executed_scenarios": 17,
+      "passed": 17,
+      "failed": 0,
+      "formula_agreement_percent": 100.0,
+      "official_tariff_and_effective_date_independently_verified": false,
+      "tariff_limit": "Default code schedule is named COWD 2025 Residential (1/2 inch); RateSchedule.effective_from is nullable and not set. Formula agreement is not proof of actual tariff accuracy."
+    },
+    "alert_integration_in_full_suite": "PASS",
+    "optimization_benchmark_test": "PASS; 7 responses equivalent"
+  },
+  "limitations": [
+    "Local in-process API timing only; network/mobile client latency not measured.",
+    "Official tariff schedule and effective date remain unverified; this task did not validate tariff policy.",
+    "No physical sensor or Raspberry Pi benchmarking performed.",
+    "Small timing increases were observed on some fast non-target endpoints; their measured p95s remain under 2 seconds."
+  ],
+  "modified_files": [
+    "aquatrack-backend/monitoring/services/aggregation.py",
+    "aquatrack-backend/billing/services.py",
+    "aquatrack-backend/monitoring/models.py",
+    "aquatrack-backend/monitoring/services/dashboard.py",
+    "aquatrack-backend/monitoring/views.py",
+    "aquatrack-backend/monitoring/services/device_status.py",
+    "aquatrack-backend/billing/tests.py",
+    "aquatrack-backend/experiments/test_api_optimization.py"
+  ]
+}

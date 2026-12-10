@@ -13,6 +13,29 @@ def env_list(name, default=""):
     return [x.strip() for x in os.getenv(name, default).split(",") if x.strip()]
 
 
+ML_PROFILE = os.getenv("AQUATRACK_ML_PROFILE", "phase2_actual").strip().lower()
+if ML_PROFILE not in {"legacy", "phase2_actual"}:
+    raise ValueError("AQUATRACK_ML_PROFILE must be 'legacy' or 'phase2_actual'")
+ML_MODE = os.getenv("AQUATRACK_ML_MODE", "shadow").strip().lower()
+if ML_MODE not in {"shadow", "active"}:
+    raise ValueError("AQUATRACK_ML_MODE must be 'shadow' or 'active'")
+ML_PHASE2_MODEL = os.getenv(
+    "AQUATRACK_PHASE2_MODEL", "Isolation Forest"
+).strip()
+if ML_PHASE2_MODEL not in {"Dense Autoencoder", "Isolation Forest", "One-Class SVM"}:
+    raise ValueError(
+        "AQUATRACK_PHASE2_MODEL must be 'Dense Autoencoder', "
+        "'Isolation Forest', or 'One-Class SVM'"
+    )
+ML_HOUSEHOLD_ID_VALUE = os.getenv("AQUATRACK_ML_HOUSEHOLD_ID", "").strip()
+try:
+    ML_HOUSEHOLD_ID = int(ML_HOUSEHOLD_ID_VALUE) if ML_HOUSEHOLD_ID_VALUE else None
+except ValueError as exc:
+    raise ValueError("AQUATRACK_ML_HOUSEHOLD_ID must be a positive integer") from exc
+if ML_HOUSEHOLD_ID is not None and ML_HOUSEHOLD_ID <= 0:
+    raise ValueError("AQUATRACK_ML_HOUSEHOLD_ID must be a positive integer")
+
+
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
 DEBUG = os.getenv("DJANGO_DEBUG", "True") == "True"
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,aquatrack.local")
@@ -149,6 +172,12 @@ CORS_ALLOWED_ORIGINS = env_list(
 AQUATRACK = {
     # Experimental ML deployment switch. When disabled, use edge/rule fallback only.
     "EXPERIMENTAL_ML_ENABLED": os.getenv("AQUATRACK_ML_ENABLED", "True").lower() == "true",
+    # Phase 2 is the shadow-only default; legacy remains available for rollback.
+    "ML_PROFILE": ML_PROFILE,
+    "ML_MODE": ML_MODE,
+    "ML_HOUSEHOLD_ID": ML_HOUSEHOLD_ID,
+    "ML_PHASE2_MODEL": ML_PHASE2_MODEL,
+    # This selector is only used by the legacy loader and is preserved for rollback.
     "ML_DEPLOYED_MODEL": os.getenv("AQUATRACK_ML_MODEL", "One-Class SVM"),
     "ML_WINDOW_MINUTES": int(os.getenv("AQUATRACK_ML_WINDOW_MINUTES", "60")),
     "ML_STRIDE_MINUTES": int(os.getenv("AQUATRACK_ML_STRIDE_MINUTES", "15")),

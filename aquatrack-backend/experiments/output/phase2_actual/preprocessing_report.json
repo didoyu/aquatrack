@@ -1,0 +1,197 @@
+{
+  "source_csv": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\household_2.csv",
+  "source_sha256": "808a6e8ddd1fdd215f2a4ac147ab43480fd732bcc0d98a433b8bbe6ad8269866",
+  "output_directory": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual",
+  "original_record_count": 347238,
+  "processed_record_count": 28944,
+  "excluded_reading_count": 0,
+  "invalid_timestamp_rows_excluded": 0,
+  "duplicate_timestamp_groups": 0,
+  "duplicate_rows_collapsed": 0,
+  "conflicting_duplicate_groups_averaged": 0,
+  "collection_duration": {
+    "first_timestamp_utc": "2026-11-15T01:54:07.379698+00:00",
+    "last_timestamp_utc": "2026-12-08T04:34:44.700023+00:00",
+    "elapsed_days": 23.11154305931713
+  },
+  "collection_gap_policy": {
+    "new_segment_if_gap_exceeds_seconds": 60,
+    "segment_count": 10,
+    "gap_count": 9,
+    "gaps": [
+      {
+        "after_utc": "2026-12-05T02:48:12.097877+00:00",
+        "before_utc": "2026-12-05T03:07:08.293461+00:00",
+        "duration_seconds": 1136.196
+      },
+      {
+        "after_utc": "2026-12-05T03:27:58.612172+00:00",
+        "before_utc": "2026-12-07T04:27:15.013334+00:00",
+        "duration_seconds": 176356.401
+      },
+      {
+        "after_utc": "2026-12-07T04:32:37.057630+00:00",
+        "before_utc": "2026-12-07T05:11:17.955755+00:00",
+        "duration_seconds": 2320.898
+      },
+      {
+        "after_utc": "2026-12-07T05:21:27.861463+00:00",
+        "before_utc": "2026-12-07T05:30:54.456194+00:00",
+        "duration_seconds": 566.595
+      },
+      {
+        "after_utc": "2026-12-07T05:33:20.589445+00:00",
+        "before_utc": "2026-12-07T05:37:30.091302+00:00",
+        "duration_seconds": 249.502
+      },
+      {
+        "after_utc": "2026-12-07T05:39:41.121654+00:00",
+        "before_utc": "2026-12-07T06:49:32.565391+00:00",
+        "duration_seconds": 4191.444
+      },
+      {
+        "after_utc": "2026-12-07T07:27:24.724209+00:00",
+        "before_utc": "2026-12-08T04:28:01.884815+00:00",
+        "duration_seconds": 75637.161
+      },
+      {
+        "after_utc": "2026-12-08T04:28:31.864072+00:00",
+        "before_utc": "2026-12-08T04:29:40.025451+00:00",
+        "duration_seconds": 68.161
+      },
+      {
+        "after_utc": "2026-12-08T04:31:30.030132+00:00",
+        "before_utc": "2026-12-08T04:34:29.712452+00:00",
+        "duration_seconds": 179.682
+      }
+    ],
+    "minute_bins_in_endpoint_range": 33281,
+    "unobserved_minute_bins_in_endpoint_range": 4337
+  },
+  "missing_values_before": {
+    "timestamp": 0,
+    "flow_rate": 0,
+    "water_volume": 0,
+    "pressure_level": 928,
+    "sampling_interval": 0,
+    "rolling_avg_flow_15": 0,
+    "zero_flow_duration_min": 0,
+    "leak_label": 347238
+  },
+  "missing_values_after_aggregation_before_pressure_fill": {
+    "timestamp": 0,
+    "flow_rate": 0,
+    "pressure_level": 76,
+    "water_volume_last": 0,
+    "sampling_interval_seconds": 0,
+    "leak_label": 28944,
+    "source_reading_count": 0,
+    "source_pressure_missing_count": 0,
+    "segment_id": 0
+  },
+  "missing_values_after_preprocessing": {
+    "timestamp": 0,
+    "flow_rate": 0,
+    "pressure_level": 76,
+    "water_volume_last": 0,
+    "sampling_interval_seconds": 0,
+    "leak_label": 28944,
+    "source_reading_count": 0,
+    "source_pressure_missing_count": 0,
+    "segment_id": 0,
+    "pressure_was_imputed": 0
+  },
+  "pressure_interpolation": {
+    "maximum_consecutive_minutes": 2,
+    "imputed_minutes": 0,
+    "policy": "Interior pressure-only gaps up to the configured limit are linearly filled within a continuous segment; longer gaps and edge gaps remain missing."
+  },
+  "cumulative_volume_policy": {
+    "minute_aggregation": "Keep the last observed cumulative water_volume in each minute; never sum cumulative values.",
+    "decreases_after_chronological_sort": 8
+  },
+  "feature_inputs": [
+    "flow_rate",
+    "pressure_level"
+  ],
+  "window": {
+    "size_minutes": 60,
+    "stride_minutes": 15,
+    "feature_count": 120,
+    "feature_order": "Minute-major, each minute is flow_rate then pressure_level."
+  },
+  "labels": {
+    "known_source_labels": 0,
+    "unknown_minute_records": 28944,
+    "policy": "No labels are fabricated; unlabeled observations remain unknown. No y/target arrays are produced.",
+    "baseline_assumption": "None. Training-period observations are unlabeled and are not asserted to be confirmed normal."
+  },
+  "partitioning": {
+    "method": "Chronological row split of minute aggregates before window creation.",
+    "proportions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "sizes_and_ranges": {
+      "train": {
+        "minute_records": 20260,
+        "first_timestamp_utc": "2026-11-15T01:54:00+00:00",
+        "last_timestamp_utc": "2026-11-29T03:33:00+00:00"
+      },
+      "validation": {
+        "minute_records": 4342,
+        "first_timestamp_utc": "2026-11-29T03:34:00+00:00",
+        "last_timestamp_utc": "2026-12-02T03:55:00+00:00"
+      },
+      "test": {
+        "minute_records": 4342,
+        "first_timestamp_utc": "2026-12-02T03:56:00+00:00",
+        "last_timestamp_utc": "2026-12-08T04:34:00+00:00"
+      }
+    },
+    "scaler_fit_rows_from_training_partition_only": 20260,
+    "scaler_mean": [
+      0.08406233135899967,
+      6.647189722995005
+    ],
+    "scaler_scale": [
+      0.640873179306516,
+      0.4826629978426265
+    ],
+    "windows": {
+      "train": {
+        "candidate_windows": 1347,
+        "excluded_for_collection_gaps": 0,
+        "excluded_for_missing_features": 0,
+        "complete_windows": 1347,
+        "input_features_per_window": 120
+      },
+      "validation": {
+        "candidate_windows": 286,
+        "excluded_for_collection_gaps": 0,
+        "excluded_for_missing_features": 0,
+        "complete_windows": 286,
+        "input_features_per_window": 120
+      },
+      "test": {
+        "candidate_windows": 286,
+        "excluded_for_collection_gaps": 6,
+        "excluded_for_missing_features": 3,
+        "complete_windows": 277,
+        "input_features_per_window": 120
+      }
+    }
+  },
+  "output_files": {
+    "minute_aggregates": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\minute_aggregates.csv",
+    "feature_scaler": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\feature_scaler.joblib",
+    "window_feature_names": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\window_feature_names.json",
+    "windows": {
+      "train": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\train_windows.npz",
+      "validation": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\validation_windows.npz",
+      "test": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\test_windows.npz"
+    },
+    "report": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\preprocessing_report.json"
+  }
+}

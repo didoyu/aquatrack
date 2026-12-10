@@ -1,0 +1,53 @@
+{
+  "Dense Autoencoder": {
+    "labels": [
+      "normal",
+      "synthetic_leak"
+    ],
+    "matrix_rows_true_columns_predicted": [
+      [
+        72,
+        125
+      ],
+      [
+        8,
+        444
+      ]
+    ],
+    "mixed_transition_windows_excluded": 40
+  },
+  "Isolation Forest": {
+    "labels": [
+      "normal",
+      "synthetic_leak"
+    ],
+    "matrix_rows_true_columns_predicted": [
+      [
+        80,
+        117
+      ],
+      [
+        1,
+        451
+      ]
+    ],
+    "mixed_transition_windows_excluded": 40
+  },
+  "One-Class SVM": {
+    "labels": [
+      "normal",
+      "synthetic_leak"
+    ],
+    "matrix_rows_true_columns_predicted": [
+      [
+        71,
+        126
+      ],
+      [
+        14,
+        438
+      ]
+    ],
+    "mixed_transition_windows_excluded": 40
+  }
+}

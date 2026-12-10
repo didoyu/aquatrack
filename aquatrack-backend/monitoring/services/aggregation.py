@@ -1,37 +1,91 @@
 """Business rule 2: daily / weekly / monthly consumption summaries."""
 from datetime import datetime, timedelta
 
-from django.db.models import (
-    Avg, Case, ExpressionWrapper, F, FloatField, Max, OuterRef, Subquery, Sum, When,
-)
+from django.db import DEFAULT_DB_ALIAS, connections
+from django.db.models import Avg, Max
 from django.utils import timezone
 
 from monitoring.models import ConsumptionSummary, WaterReading
 
 
 def liters_between(household, start, end):
-    previous_reading = WaterReading.objects.filter(
-        household=OuterRef("household"), sensor_id=OuterRef("sensor_id"),
-        timestamp__lt=OuterRef("timestamp"),
-    ).order_by("-timestamp")
-    readings = (WaterReading.objects.filter(
-        household=household, timestamp__gte=start, timestamp__lt=end
-    ).annotate(
-        previous_volume=Subquery(previous_reading.values("water_volume")[:1])
-    ).annotate(
-        estimated_liters=ExpressionWrapper(
-            F("flow_rate") * F("sampling_interval") / 60.0, output_field=FloatField()),
-        volume_delta=ExpressionWrapper(
-            F("water_volume") - F("previous_volume"), output_field=FloatField()),
-    ).annotate(
-        consumption_liters=Case(
-            When(previous_volume__isnull=True, then=F("estimated_liters")),
-            When(volume_delta__gt=0, then=F("volume_delta")),
-            default=F("estimated_liters"),
-            output_field=FloatField(),
+    db = connections[household._state.db or DEFAULT_DB_ALIAS]
+    quote = db.ops.quote_name
+    table = quote(WaterReading._meta.db_table)
+    household_column = quote(WaterReading._meta.get_field("household").column)
+    sensor_column = quote(WaterReading._meta.get_field("sensor").column)
+    timestamp_column = quote(WaterReading._meta.get_field("timestamp").column)
+    flow_column = quote(WaterReading._meta.get_field("flow_rate").column)
+    interval_column = quote(WaterReading._meta.get_field("sampling_interval").column)
+    volume_column = quote(WaterReading._meta.get_field("water_volume").column)
+    start_value = db.ops.adapt_datetimefield_value(start)
+    end_value = db.ops.adapt_datetimefield_value(end)
+
+    query = f"""
+        WITH interval_readings AS (
+            SELECT {sensor_column} AS sensor_id,
+                   {timestamp_column} AS timestamp,
+                   {flow_column} AS flow_rate,
+                   {interval_column} AS sampling_interval,
+                   {volume_column} AS water_volume
+            FROM {table}
+            WHERE {household_column} = %s
+              AND {timestamp_column} >= %s
+              AND {timestamp_column} < %s
+        ),
+        prior_timestamps AS (
+            SELECT {sensor_column} AS sensor_id, MAX({timestamp_column}) AS timestamp
+            FROM {table}
+            WHERE {household_column} = %s
+              AND {timestamp_column} < %s
+            GROUP BY {sensor_column}
+        ),
+        prior_readings AS (
+            SELECT r.{sensor_column} AS sensor_id,
+                   r.{timestamp_column} AS timestamp,
+                   r.{flow_column} AS flow_rate,
+                   r.{interval_column} AS sampling_interval,
+                   r.{volume_column} AS water_volume
+            FROM {table} AS r
+            INNER JOIN prior_timestamps AS p
+                ON r.{sensor_column} = p.sensor_id
+               AND r.{timestamp_column} = p.timestamp
+            WHERE r.{household_column} = %s
+        ),
+        selected_readings AS (
+            SELECT sensor_id, timestamp, flow_rate, sampling_interval, water_volume
+            FROM prior_readings
+            UNION ALL
+            SELECT sensor_id, timestamp, flow_rate, sampling_interval, water_volume
+            FROM interval_readings
+        ),
+        deltas AS (
+            SELECT timestamp, flow_rate, sampling_interval, water_volume,
+                   LAG(water_volume) OVER (
+                       PARTITION BY sensor_id ORDER BY timestamp
+                   ) AS previous_volume
+            FROM selected_readings
         )
-    ))
-    return readings.aggregate(total=Sum("consumption_liters"))["total"] or 0.0
+        SELECT COALESCE(SUM(
+            CASE
+                WHEN previous_volume IS NULL
+                    THEN flow_rate * sampling_interval / 60.0
+                WHEN water_volume - previous_volume > 0
+                    THEN water_volume - previous_volume
+                ELSE flow_rate * sampling_interval / 60.0
+            END
+        ), 0.0)
+        FROM deltas
+        WHERE timestamp >= %s AND timestamp < %s
+    """
+    params = [
+        household.pk, start_value, end_value,
+        household.pk, start_value, household.pk,
+        start_value, end_value,
+    ]
+    with db.cursor() as cursor:
+        cursor.execute(query, params)
+        return cursor.fetchone()[0] or 0.0
 
 
 def period_bounds(period_type, day):

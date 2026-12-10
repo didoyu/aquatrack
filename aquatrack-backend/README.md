@@ -4,8 +4,8 @@ Local-first REST API for the AquaTrack capstone: ESP32 sensor ingest, daily/week
 consumption summaries, two-stage leak detection (24 h / 48 h), COWD tiered billing forecast,
 alerts, device administration, and storage of the ML model comparison results.
 
-> Status: written from the paper but **not yet run**. Expect to fix a small bug or two on first run;
-> paste any error and it can be fixed quickly.
+> Status: the existing Django workflows and the Phase 2 actual-data anomaly pipeline have been run
+> and tested. Phase 2 Isolation Forest is the configurable default and runs in shadow mode.
 
 ## 1. Install (Windows / macOS / Linux)
 
@@ -29,10 +29,9 @@ Edit `.env` and set a real `DJANGO_SECRET_KEY` and the password for your Postgre
 
 ## 3. Create the database tables
 
-Run **accounts first** (custom user model):
+Apply the committed migrations, including the Phase 2 prediction table:
 
 ```bash
-python manage.py makemigrations accounts monitoring detection billing
 python manage.py migrate
 python manage.py createsuperuser          # the only account with admin access
 python manage.py seed_defaults            # loads the COWD rate schedule
@@ -162,9 +161,94 @@ divider ratio; zero flow pulses can be normal when no water is flowing.
 | 9 ESP32 edge flag | `edge_flag` -> early-warning alert |
 | 11 offline buffering | duplicate-safe batch upload, one-minute live status, and offline alerts in `run_periodic_tasks` |
 
-## Plugging in your trained model
+## Phase 2 actual-data model (shadow-first)
 
-Edit `detection/ml_inference.py::predict_anomaly` (anomaly) and
-`billing/services.py::predict_monthly_with_model` (forecast). Until then the server uses the ESP32 flag,
-a continuous-flow rule, and a run-rate forecast. Export training data with:
-`python manage.py export_dataset --household 1 --out dataset.csv`.
+The Phase 2 model uses the artifacts under
+`experiments/output/phase2_actual/` and `experiments/output/phase2_actual/training_results/`.
+It aggregates five-second readings into one-minute flow/pressure means, allows only the same
+short interior pressure interpolation as offline preprocessing, rejects incomplete/gapped windows,
+scales each minute once with the training scaler, and scores completed 60-minute windows every
+15 minutes. Shadow predictions are stored per household/window and visible to superusers under
+**Django admin -> Phase 2 predictions**. They do not set `WaterReading.is_anomalous`, open leak
+events, or send homeowner notifications.
+
+First identify the database primary key for the household corresponding to the Household 2 training
+data (do not assume that its display name is its primary key):
+
+```bash
+python manage.py shell -c "from monitoring.models import Household; print(list(Household.objects.values_list('id', 'name')))"
+```
+
+In `.env`, select the Phase 2 profile and leave it in shadow mode:
+
+```dotenv
+AQUATRACK_ML_ENABLED=True
+AQUATRACK_ML_PROFILE=phase2_actual
+AQUATRACK_ML_MODE=shadow
+AQUATRACK_PHASE2_MODEL=Isolation Forest
+AQUATRACK_ML_HOUSEHOLD_ID=<confirmed database primary key>
+```
+
+Ensure these files are present before startup:
+`experiments/output/phase2_actual/feature_scaler.joblib`,
+`experiments/output/phase2_actual/window_feature_names.json`,
+`experiments/output/phase2_actual/training_results/isolation_forest.joblib`, and
+`experiments/output/phase2_actual/training_results/anomaly_thresholds.json`.
+Then apply migrations and start the API:
+
+```bash
+python manage.py migrate
+python manage.py runserver
+```
+
+The default Isolation Forest uses `-score_samples()` and the saved validation threshold
+`0.4865933669085365`. It is limited to the configured household and rejects windows with multiple
+sensors, prolonged pressure gaps, missing minute bins, or collection gaps. The 24-hour and 48-hour
+alert rules are unchanged; missing data does not count as continuous anomaly time. Shadow predictions
+do not open leak events or notify homeowners. The evaluation is synthetic and does not establish
+physical leak-detection accuracy; do not switch to `active` until predictions are reviewed against
+independently labeled physical leak events.
+
+For active Phase 2 events, scored anomalous and normal predictions use the same `window_end`
+timestamp when measuring persistence and the configured normal-reading grace period. Insufficient
+or missing windows do not advance or resolve an event.
+
+The trained Dense Autoencoder and One-Class SVM are retained. For a Phase 2 model comparison or
+rollback, change `AQUATRACK_PHASE2_MODEL` to `Dense Autoencoder` or `One-Class SVM` and restart the
+API. Each model uses its matching saved threshold and has a separate prediction version. The default
+must remain in shadow mode while these alternatives are reviewed.
+
+### Rollback
+
+Set `AQUATRACK_ML_PROFILE=legacy` and restart the API to restore the previous model/artifact loader.
+To roll back only the Phase 2 selection, set `AQUATRACK_PHASE2_MODEL=One-Class SVM` and restart.
+Set `AQUATRACK_ML_ENABLED=False` to disable ML inference entirely while retaining existing
+ESP32/rule behavior. The Phase 2 model does not overwrite the legacy model files.
+
+### Test the integration
+
+```bash
+python manage.py test detection.test_phase2_inference detection.tests
+python manage.py test accounts monitoring detection billing
+python manage.py test detection.test_final_alert_evaluation
+```
+
+The tests cover model/scaler/feature-order loading, offline/live feature parity, score convention,
+shadow isolation, 15-minute window de-duplication, insufficient/missing data, collection gaps,
+database association, rollback selection, and the existing 24/48-hour alert stages. They do not
+establish household leak-detection accuracy.
+
+The final alert evaluation uses an isolated Django test database and suppresses notification
+delivery. It writes deterministic accelerated-time scenarios and a frozen-model synthetic replay
+under `experiments/output/phase2_actual/final_alert_evaluation/`; functional test pass rates are not
+physical leak-detection accuracy.
+
+Run the integration parity and host benchmark from the backend directory:
+
+```bash
+python -m experiments.benchmark_phase2_integration
+```
+
+The command compares Django scoring against the frozen synthetic-evaluation outputs and writes
+latency/resource measurements to `experiments/output/phase2_actual/integration_results/`.
+Raspberry Pi benchmarking requires access to the target hardware and is not implied by host results.

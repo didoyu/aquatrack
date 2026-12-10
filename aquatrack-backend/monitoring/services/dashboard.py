@@ -8,6 +8,7 @@ from detection.models import AlertNotification, LeakDetection
 from detection.services import open_event
 from monitoring.models import ConsumptionSummary, WaterReading
 from monitoring.services.aggregation import liters_between
+from monitoring.services.device_status import prefetch_sensor_status_data
 
 
 def build_dashboard(household):
@@ -37,7 +38,7 @@ def build_dashboard(household):
             "sensor_type": sensor.sensor_type,
             "connection_status": sensor.connection_status,
         } for sensor in device.sensors.all()],
-    } for device in household.devices.prefetch_related("sensors")]
+    } for device in household.devices.prefetch_related(prefetch_sensor_status_data())]
     projection = forecast_month(household, persist=False)
 
     return {

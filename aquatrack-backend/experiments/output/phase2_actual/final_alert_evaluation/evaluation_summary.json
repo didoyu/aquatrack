@@ -1,0 +1,77 @@
+{
+  "evaluation": "AquaTrack existing two-stage alert integration",
+  "generated_at_utc": "2026-12-08T19:06:40.282451+00:00",
+  "database_isolated": true,
+  "external_notifications_sent": false,
+  "notification_delivery_suppressed": true,
+  "model_retrained": false,
+  "critical_alert_implemented": false,
+  "implementation_defect_found_and_corrected": true,
+  "implementation_defect": "The original alert path compared a scored normal prediction's trigger-reading timestamp to the last anomalous window_end. This mixed timestamp basis shortened the configured grace period by one minute. It now compares and resolves Phase 2 events using the scored window_end timestamp consistently.",
+  "initial_failed_cases": [
+    "C12",
+    "C16"
+  ],
+  "initial_results_preserved_as": [
+    "initial_alert_test_results.csv",
+    "initial_alert_events.csv",
+    "initial_alert_timing_results.csv",
+    "initial_model_replay_predictions.csv",
+    "initial_evaluation_summary.json",
+    "initial_alert_evaluation_report.md",
+    "initial_automated_test_output.txt"
+  ],
+  "stage1_hours": 24,
+  "stage2_hours": 48,
+  "anomaly_grace_minutes": 30,
+  "analysis_window_minutes": 60,
+  "inference_stride_minutes": 15,
+  "overall": {
+    "case_count": 22,
+    "passed": 22,
+    "failed": 0,
+    "functional_pass_rate_percent": 100.0
+  },
+  "deterministic_integration": {
+    "case_count": 21,
+    "passed": 21,
+    "failed": 0
+  },
+  "frozen_model_replay": {
+    "case_count": 1,
+    "passed": 1,
+    "failed": 0,
+    "episode_id": "AR-SUSTAINED-50H-001",
+    "source_file": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\synthetic_evaluation\\synthetic_minute_dataset.csv",
+    "prediction_count": 204,
+    "scored_windows": 200,
+    "insufficient_windows": 4,
+    "anomalous_windows": 200,
+    "model_version": "phase2_actual_isolation_forest",
+    "threshold": 0.4865933669085365
+  },
+  "alert_processing_latency": {
+    "deterministic": {
+      "sample_count": 516,
+      "mean_ms": 4.281477131018986,
+      "median_ms": 3.7678500229958445,
+      "p95_ms": 7.468900003004819,
+      "max_ms": 15.58800000930205
+    },
+    "end_to_end": {
+      "sample_count": 204,
+      "mean_ms": 84.54344215644204,
+      "median_ms": 72.04569998430088,
+      "p95_ms": 148.42629997292534,
+      "max_ms": 399.40789999673143
+    }
+  },
+  "limitations": [
+    "Functional integration pass rate is not physical leak-detection accuracy.",
+    "Synthetic replay is a copied, previously generated episode; it is not observed leak data.",
+    "A fresh Django process and database connection recovered persisted event state; an HTTP server process restart was not exercised.",
+    "No homeowner notification delivery occurred."
+  ],
+  "test_script": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\detection\\test_final_alert_evaluation.py",
+  "outputs_directory": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\final_alert_evaluation"
+}

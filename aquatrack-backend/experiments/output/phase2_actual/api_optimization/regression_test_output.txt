@@ -1,0 +1,111 @@
+Creating test database for alias 'default' ('test_aquatrack')...
+
+Found 60 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: corsheaders, django_filters, drf_spectacular, messages, rest_framework, staticfiles
+  Apply all migrations: accounts, admin, auth, billing, contenttypes, detection, monitoring, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying accounts.0002_user_away_mode... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying monitoring.0001_initial... OK
+  Applying billing.0001_initial... OK
+  Applying monitoring.0002_household_municipality_household_province_and_more... OK
+  Applying monitoring.0003_waterreading_flow_pulse_count_and_more... OK
+  Applying monitoring.0004_household_barangay... OK
+  Applying detection.0001_initial... OK
+  Applying detection.0002_phase2prediction... OK
+  Applying detection.0003_phase2_isolation_forest_default... OK
+  Applying sessions.0001_initial...test_only_superusers_can_list_users_and_households (accounts.test_admin_users.AdminUsersApiTests.test_only_superusers_can_list_users_and_households) ... ok
+test_admin_header_and_favicon_use_aquatrack_logo (accounts.tests.AdminBrandingTests.test_admin_header_and_favicon_use_aquatrack_logo) ... ok
+test_only_superusers_can_list_users_and_households (accounts.tests.AdminUsersApiTests.test_only_superusers_can_list_users_and_households) ... ok
+test_homeowner_can_read_and_update_away_mode (accounts.tests.AwayModeApiTests.test_homeowner_can_read_and_update_away_mode) ... ok
+test_registration_capitalizes_name_initials (accounts.tests.RegistrationAddressTests.test_registration_capitalizes_name_initials) ... ok
+test_registration_saves_separate_household_location_fields (accounts.tests.RegistrationAddressTests.test_registration_saves_separate_household_location_fields) ... ok
+test_15_cubic_meters (billing.tests.CowdBillTests.test_15_cubic_meters) ... ok
+test_27_cubic_meters (billing.tests.CowdBillTests.test_27_cubic_meters) ... ok
+test_forecast_flags_pressure_drop_without_changing_volume_based_bill (billing.tests.CowdBillTests.test_forecast_flags_pressure_drop_without_changing_volume_based_bill) ... ok
+test_forecast_includes_bill_to_date_using_actual_consumption (billing.tests.CowdBillTests.test_forecast_includes_bill_to_date_using_actual_consumption) ... ok
+test_forecast_uses_meter_counter_deltas_and_handles_counter_reset (billing.tests.CowdBillTests.test_forecast_uses_meter_counter_deltas_and_handles_counter_reset) ... ok
+test_liters_between_keeps_sensor_counters_and_households_isolated (billing.tests.CowdBillTests.test_liters_between_keeps_sensor_counters_and_households_isolated) ... ok
+test_minimum_charge (billing.tests.CowdBillTests.test_minimum_charge) ... ok
+test_top_tier (billing.tests.CowdBillTests.test_top_tier) ... ok
+test_zero_decimal_and_every_tier_boundary (billing.tests.CowdBillTests.test_zero_decimal_and_every_tier_boundary) ... ok
+test_delivery_is_scheduled_only_after_transaction_commit (detection.test_notifications.AlertDeliveryTests.test_delivery_is_scheduled_only_after_transaction_commit) ... ok
+test_push_is_always_sent_and_email_only_in_away_mode (detection.test_notifications.AlertDeliveryTests.test_push_is_always_sent_and_email_only_in_away_mode) ... ok
+test_push_uses_versioned_android_notification_channel (detection.test_notifications.AlertDeliveryTests.test_push_uses_versioned_android_notification_channel) ... ok
+test_collection_gap_prevents_window_creation (detection.test_phase2_inference.Phase2FeatureConsistencyTests.test_collection_gap_prevents_window_creation) ... ok
+test_live_features_match_offline_preprocessing_and_scaling (detection.test_phase2_inference.Phase2FeatureConsistencyTests.test_live_features_match_offline_preprocessing_and_scaling) ... ok
+test_pressure_interpolation_matches_training_limit (detection.test_phase2_inference.Phase2FeatureConsistencyTests.test_pressure_interpolation_matches_training_limit) ... ok
+test_active_predictions_keep_existing_24_and_48_hour_alert_stages (detection.test_phase2_inference.Phase2InferenceIntegrationTests.test_active_predictions_keep_existing_24_and_48_hour_alert_stages) ... ok
+test_insufficient_live_window_is_recorded_but_not_anomaly (detection.test_phase2_inference.Phase2InferenceIntegrationTests.test_insufficient_live_window_is_recorded_but_not_anomaly) ... ok
+test_isolation_forest_matches_saved_offline_evaluation_predictions (detection.test_phase2_inference.Phase2InferenceIntegrationTests.test_isolation_forest_matches_saved_offline_evaluation_predictions) ... ok
+test_legacy_profile_does_not_invoke_phase2_and_keeps_previous_model (detection.test_phase2_inference.Phase2InferenceIntegrationTests.test_legacy_profile_does_not_invoke_phase2_and_keeps_previous_model) ... ok
+test_long_reading_gap_does_not_extend_phase2_event (detection.test_phase2_inference.Phase2InferenceIntegrationTests.test_long_reading_gap_does_not_extend_phase2_event) ... ok
+test_model_score_uses_negative_decision_function (detection.test_phase2_inference.Phase2InferenceIntegrationTests.test_model_score_uses_negative_decision_function) ... ok
+test_phase2_inference_is_scoped_to_the_configured_household (detection.test_phase2_inference.Phase2InferenceIntegrationTests.test_phase2_inference_is_scoped_to_the_configured_household) ... ok
+test_phase2_model_switching_keeps_thresholds_and_versions_separate (detection.test_phase2_inference.Phase2InferenceIntegrationTests.test_phase2_model_switching_keeps_thresholds_and_versions_separate) ... 2026-12-09 03:05:37.009347: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-09 03:05:39.725342: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-09 03:05:44.908852: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+ok
+test_real_artifacts_load_score_and_shadow_prediction_is_idempotent (detection.test_phase2_inference.Phase2InferenceIntegrationTests.test_real_artifacts_load_score_and_shadow_prediction_is_idempotent) ... ok
+test_dense_model_artifacts_load_for_experimental_deployment (detection.tests.TwoStageDetectionTests.test_dense_model_artifacts_load_for_experimental_deployment) ... ok
+test_duplicate_readings_are_ignored (detection.tests.TwoStageDetectionTests.test_duplicate_readings_are_ignored) ... Phase 2 inference is selected but AQUATRACK_ML_HOUSEHOLD_ID is not configured
+ok
+test_fifteen_minute_ml_cadence_gate_is_explicit (detection.tests.TwoStageDetectionTests.test_fifteen_minute_ml_cadence_gate_is_explicit) ... ok
+test_legitimate_high_usage_two_and_six_hours_has_no_stage_alert (detection.tests.TwoStageDetectionTests.test_legitimate_high_usage_two_and_six_hours_has_no_stage_alert) ... ok
+test_missing_reading_gap_prevents_ml_window (detection.tests.TwoStageDetectionTests.test_missing_reading_gap_prevents_ml_window) ... ok
+test_normal_reading_interrupts_abnormal_event (detection.tests.TwoStageDetectionTests.test_normal_reading_interrupts_abnormal_event) ... ok
+test_out_of_order_readings_are_sorted_and_duplicates_are_removed (detection.tests.TwoStageDetectionTests.test_out_of_order_readings_are_sorted_and_duplicates_are_removed) ... ok
+test_short_event_no_stage_alert (detection.tests.TwoStageDetectionTests.test_short_event_no_stage_alert) ... ok
+test_stage_1_then_stage_2 (detection.tests.TwoStageDetectionTests.test_stage_1_then_stage_2) ... ok
+test_authenticated_user_can_register_and_remove_own_token (monitoring.test_push_tokens.PushTokenApiTests.test_authenticated_user_can_register_and_remove_own_token) ... ok
+test_user_cannot_remove_another_users_token (monitoring.test_push_tokens.PushTokenApiTests.test_user_cannot_remove_another_users_token) ... ok
+test_recent_esp32_samples_do_not_claim_unverified_sensors_are_online (monitoring.tests.DeviceStatusTests.test_recent_esp32_samples_do_not_claim_unverified_sensors_are_online) ... ok
+test_sensor_connection_status_uses_recent_data_and_pressure_faults (monitoring.tests.DeviceStatusTests.test_sensor_connection_status_uses_recent_data_and_pressure_faults) ... ok
+test_stale_device_is_marked_online_when_sensor_reports_again (monitoring.tests.DeviceStatusTests.test_stale_device_is_marked_online_when_sensor_reports_again) ... ok
+test_stale_device_is_reported_offline_in_api_and_dashboard (monitoring.tests.DeviceStatusTests.test_stale_device_is_reported_offline_in_api_and_dashboard) ... ok
+test_heartbeat_ingest_and_live_dashboard_readings (monitoring.tests.ESP32IngestTests.test_heartbeat_ingest_and_live_dashboard_readings) ... ok
+test_hourly_usage_returns_day_buckets_and_excludes_other_dates (monitoring.tests.MonthlyMetricsTests.test_hourly_usage_returns_day_buckets_and_excludes_other_dates) ... ok
+test_metric_usage_returns_selected_daily_and_hourly_metric (monitoring.tests.MonthlyMetricsTests.test_metric_usage_returns_selected_daily_and_hourly_metric) ... ok
+test_monthly_bill_uses_cumulative_meter_volume (monitoring.tests.MonthlyMetricsTests.test_monthly_bill_uses_cumulative_meter_volume) ... ok
+test_monthly_metrics_can_include_historical_months_in_date_range (monitoring.tests.MonthlyMetricsTests.test_monthly_metrics_can_include_historical_months_in_date_range) ... ok
+test_monthly_metrics_include_total_flow_pressure_and_estimated_bill (monitoring.tests.MonthlyMetricsTests.test_monthly_metrics_include_total_flow_pressure_and_estimated_bill) ... ok
+test_monthly_metrics_reject_reversed_date_range (monitoring.tests.MonthlyMetricsTests.test_monthly_metrics_reject_reversed_date_range) ... ok
+test_usage_can_filter_historical_summaries_by_inclusive_dates (monitoring.tests.MonthlyMetricsTests.test_usage_can_filter_historical_summaries_by_inclusive_dates) ... ok
+test_usage_rejects_reversed_date_range (monitoring.tests.MonthlyMetricsTests.test_usage_rejects_reversed_date_range) ... ok
+test_django_admin_rejects_staff_who_are_not_superusers (monitoring.tests.RolePermissionTests.test_django_admin_rejects_staff_who_are_not_superusers) ... ok
+test_homeowner_is_limited_to_own_household_and_cannot_administer (monitoring.tests.RolePermissionTests.test_homeowner_is_limited_to_own_household_and_cannot_administer) ... ok
+test_non_superuser_role_labels_do_not_grant_admin_access (monitoring.tests.RolePermissionTests.test_non_superuser_role_labels_do_not_grant_admin_access) ... ok
+test_reading_filter_rejects_sql_injection_like_household_value (monitoring.tests.RolePermissionTests.test_reading_filter_rejects_sql_injection_like_household_value) ... ok
+test_superuser_can_access_global_households_and_create_devices (monitoring.tests.RolePermissionTests.test_superuser_can_access_global_households_and_create_devices) ... ok
+test_two_stage_alerts_and_frozen_isolation_forest_replay (detection.test_final_alert_evaluation.FinalAlertEvaluationTests.test_two_stage_alerts_and_frozen_isolation_forest_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 60 tests in 97.043s
+
+OK
+Destroying test database for alias 'default' ('test_aquatrack')...
+
+ OK
+System check identified no issues (0 silenced).

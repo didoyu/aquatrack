@@ -1,0 +1,196 @@
+{
+  "alert_retrieval": {
+    "count": 2,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "alert_type": "stage1",
+        "data": {},
+        "household": 1,
+        "id": 1,
+        "is_read": false,
+        "leak_detection": 1,
+        "message": "Benchmark fixture stage1",
+        "read_at": null,
+        "sent_at": "2026-12-09T02:40:00+08:00",
+        "severity": "warning"
+      },
+      {
+        "alert_type": "stage2",
+        "data": {},
+        "household": 1,
+        "id": 2,
+        "is_read": false,
+        "leak_detection": 1,
+        "message": "Benchmark fixture stage2",
+        "read_at": null,
+        "sent_at": "2026-12-09T02:40:00+08:00",
+        "severity": "critical"
+      }
+    ]
+  },
+  "authentication_login": {
+    "access": "[token]",
+    "refresh": "[token]",
+    "user": {
+      "away_mode": false,
+      "date_joined": "2026-12-09T02:46:22.031201+08:00",
+      "email": "api-opt-homeowner@example.test",
+      "first_name": "API",
+      "id": 1,
+      "is_superuser": false,
+      "last_name": "Optimization",
+      "phone_number": "",
+      "role": "homeowner"
+    }
+  },
+  "dashboard": {
+    "active_leak": {
+      "category": "unknown",
+      "detected_at": "2026-12-06T18:40:00Z",
+      "duration_hours": 48.0,
+      "id": 1,
+      "stage": 2,
+      "status": "active"
+    },
+    "average_hourly_usage_liters": 0.08,
+    "current_bill": "218.40",
+    "current_flow_rate": 0.2,
+    "current_pressure": 6.4,
+    "current_water_volume_liters": 0.2,
+    "devices": [
+      {
+        "id": 1,
+        "last_seen": "2026-12-08T18:40:00Z",
+        "name": "Optimization ESP32",
+        "sensors": [
+          {
+            "connection_status": "activity_detected",
+            "id": 1,
+            "sensor_type": "flow"
+          },
+          {
+            "connection_status": "unverified",
+            "id": 2,
+            "sensor_type": "pressure"
+          }
+        ],
+        "status": "online"
+      }
+    ],
+    "household": {
+      "id": 1,
+      "name": "API Optimization Fixture"
+    },
+    "last_reading_at": "2026-12-08T18:39:55Z",
+    "max_daily_consumption_liters": 0.2,
+    "minimum_charge_volume_cubic_meters": 10.0,
+    "month_to_date_consumption_cubic_meters": 0.738,
+    "projected_bill": "218.40",
+    "projected_consumption_cubic_meters": 2.831,
+    "today_consumption_liters": 0.2,
+    "unread_alerts": 2
+  },
+  "device_status": {
+    "created_at": "2026-12-09T02:40:00+08:00",
+    "device_name": "Optimization ESP32",
+    "firmware_version": "",
+    "household": 1,
+    "id": 1,
+    "last_seen": "2026-12-09T02:40:00+08:00",
+    "latest_telemetry": {
+      "flow_pulse_count": null,
+      "flow_rate": 0.2,
+      "pressure_level": 6.4,
+      "pressure_pin_voltage_v": null,
+      "pressure_sensor_voltage_v": null,
+      "sampling_interval": 5,
+      "timestamp": "2026-12-08T18:39:55Z",
+      "uptime_seconds": null,
+      "wifi_rssi_dbm": null
+    },
+    "sensors": [
+      {
+        "connection_status": "activity_detected",
+        "device": 1,
+        "id": 1,
+        "model_name": "YF-S201",
+        "sensor_type": "flow",
+        "status": "active"
+      },
+      {
+        "connection_status": "unverified",
+        "device": 1,
+        "id": 2,
+        "model_name": "DFRobot Gravity",
+        "sensor_type": "pressure",
+        "status": "active"
+      }
+    ],
+    "status": "online"
+  },
+  "historical_consumption": [
+    {
+      "average_flow_rate": 0.2,
+      "household": 1,
+      "id": 1,
+      "peak_flow_rate": 0.2,
+      "period_end": "2026-12-10T00:00:00+08:00",
+      "period_start": "2026-12-09T00:00:00+08:00",
+      "period_type": "daily",
+      "reading_count": 1,
+      "total_consumption": 0.2,
+      "total_cubic_meters": 0.0002
+    }
+  ],
+  "latest_sensor_reading": {
+    "edge_flag": false,
+    "flow_pulse_count": null,
+    "flow_rate": 0.2,
+    "household": 1,
+    "id": 347239,
+    "is_anomalous": false,
+    "leak_label": null,
+    "pressure_level": 6.4,
+    "pressure_pin_voltage_v": null,
+    "pressure_sensor_voltage_v": null,
+    "sampling_interval": 5,
+    "sensor": 1,
+    "timestamp": "2026-12-09T02:39:55+08:00",
+    "uptime_seconds": null,
+    "water_volume": 0.2,
+    "wifi_rssi_dbm": null
+  },
+  "monthly_billing_forecast": {
+    "average_flow_rate": 0.115,
+    "breakdown": [
+      {
+        "amount": 218.4,
+        "cubic_meters": 2.830532392328041,
+        "label": "Minimum charge (first 10.00 cu.m)",
+        "rate": null
+      }
+    ],
+    "consumed_to_date": 0.738,
+    "cost_per_cubic_meter": 77.16,
+    "current_bill": "218.40",
+    "current_bill_breakdown": [
+      {
+        "amount": 218.4,
+        "cubic_meters": 0.7377267833333337,
+        "label": "Minimum charge (first 10.00 cu.m)",
+        "rate": null
+      }
+    ],
+    "forecast_month": "2026-12-01",
+    "generated_at": "2026-12-08T18:40:00Z",
+    "method": "run_rate",
+    "minimum_charge_volume": 10.0,
+    "monthly_usage": [],
+    "predicted_bill": "218.40",
+    "predicted_consumption": 2.831,
+    "pressure_signal": null,
+    "schedule": "COWD 2025 Residential (1/2 inch)"
+  }
+}

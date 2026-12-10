@@ -1,0 +1,59 @@
+{
+  "evaluation_scope": "Software functionality, billing formula, local Django API performance, mobile build/source and regression",
+  "critical_alert_implemented": false,
+  "production_models_or_thresholds_modified": false,
+  "recorded_household_rows_loaded_to_isolated_test_database": 347238,
+  "functionality": {
+    "executed_cases": 24,
+    "passed": 24,
+    "failed": 0,
+    "pass_rate_percent": 100.0
+  },
+  "billing_formula_comparison": {
+    "executed_scenarios": 17,
+    "passed": 17,
+    "failed": 0,
+    "formula_agreement_percent": 100.0,
+    "official_tariff_and_effective_date_independently_verified": false,
+    "tariff_limit": "Default code schedule is named COWD 2025 Residential (1/2 inch); RateSchedule.effective_from is nullable and not set. Formula agreement is not proof of actual tariff accuracy."
+  },
+  "api_performance": {
+    "endpoint_count": 7,
+    "total_measured_requests": 50,
+    "endpoints_with_p95_below_2000ms": 5,
+    "target_ms": 2000,
+    "local_api_only": true,
+    "network_and_mobile_display_latency_measured": false,
+    "p95_target_failures": [
+      {
+        "endpoint": "dashboard",
+        "p95_ms": 2024.465
+      },
+      {
+        "endpoint": "monthly_billing_forecast",
+        "p95_ms": 2032.988
+      }
+    ]
+  },
+  "regression": {
+    "status": "PASS",
+    "tests_run": 59,
+    "tests_failed": 0,
+    "output_file": "regression_test_output.txt"
+  },
+  "mobile": {
+    "native_runtime_available": false,
+    "emulator_status": "emulator-5562 offline",
+    "typescript_check": "PASS",
+    "expo_web_export": "PASS",
+    "runtime_ui_tests": "UNEXECUTED",
+    "dashboard_update_latency": "PENDING"
+  },
+  "isolation": {
+    "production_database_modified": false,
+    "notifications_sent": false,
+    "models_retrained": false,
+    "recorded_csv_modified": false
+  },
+  "evaluation_elapsed_seconds_including_measurement": 211.08
+}

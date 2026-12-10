@@ -1,0 +1,17 @@
+{
+  "os": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "django": "5.2.20",
+  "database_engine": "postgresql",
+  "database_version": "PostgreSQL 19.0 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit",
+  "test_database_name": "test_aquatrack",
+  "database_host": "localhost",
+  "fixture_csv": "experiments/output/household_2.csv",
+  "fixture_readings": 347238,
+  "requests_per_endpoint": {
+    "warmup": 10,
+    "measured": 50
+  },
+  "concurrency": 1,
+  "client": "Django REST Framework APIClient; in-process"
+}

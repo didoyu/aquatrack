@@ -1,0 +1,10 @@
+{
+  "model": "Isolation Forest",
+  "window_count": 991,
+  "score_tolerance": 1e-12,
+  "scores_matching": 991,
+  "flags_matching": 991,
+  "maximum_absolute_score_difference": 0.0,
+  "fully_consistent": true,
+  "reference": "experiments\\output\\phase2_actual\\synthetic_evaluation\\model_predictions.csv"
+}

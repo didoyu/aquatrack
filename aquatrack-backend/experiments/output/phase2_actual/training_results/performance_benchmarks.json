@@ -1,0 +1,148 @@
+{
+  "resource_measurement": "RSS peak sampled every 0.1s during each operation; CPU seconds from process user+system time. Per-window latency uses 50 synchronous calls after one warm-up call.",
+  "system": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9",
+    "tensorflow": "2.18.0",
+    "scikit_learn": "1.9.1",
+    "logical_cpu_count": 8,
+    "available_memory_bytes_at_report": 120602624
+  },
+  "models": {
+    "Dense Autoencoder": {
+      "training_seconds": 6.614532999985386,
+      "training_resource_usage": {
+        "elapsed_seconds": 6.614532999985386,
+        "process_cpu_seconds": 7.859375,
+        "rss_before_bytes": 425095168,
+        "rss_after_bytes": 480632832,
+        "rss_peak_sampled_bytes": 481185792,
+        "rss_peak_delta_bytes": 56090624,
+        "cpu_percent_sampled_mean": 119.59365079365077,
+        "cpu_percent_sampled_max": 268.8,
+        "resource_sample_interval_seconds": 0.1
+      },
+      "validation_scoring_resource_usage": {
+        "elapsed_seconds": 0.018043999967630953,
+        "process_cpu_seconds": 0.015625,
+        "rss_before_bytes": 490913792,
+        "rss_after_bytes": 491393024,
+        "rss_peak_sampled_bytes": 491393024,
+        "rss_peak_delta_bytes": 479232,
+        "cpu_percent_sampled_mean": null,
+        "cpu_percent_sampled_max": null,
+        "resource_sample_interval_seconds": 0.1
+      },
+      "test_scoring_resource_usage": {
+        "elapsed_seconds": 0.005401099973823875,
+        "process_cpu_seconds": 0.0,
+        "rss_before_bytes": 491544576,
+        "rss_after_bytes": 491601920,
+        "rss_peak_sampled_bytes": 491601920,
+        "rss_peak_delta_bytes": 57344,
+        "cpu_percent_sampled_mean": null,
+        "cpu_percent_sampled_max": null,
+        "resource_sample_interval_seconds": 0.1
+      },
+      "single_window_inference_latency": {
+        "method": "single-window synchronous inference after one warm-up call",
+        "samples": 50,
+        "mean_milliseconds": 3.0021420039702207,
+        "median_milliseconds": 2.632649993756786,
+        "p95_milliseconds": 4.286300009698606,
+        "max_milliseconds": 7.8295000130310655
+      },
+      "model_file_size_bytes": 242645
+    },
+    "Isolation Forest": {
+      "training_seconds": 0.37400989996967837,
+      "training_resource_usage": {
+        "elapsed_seconds": 0.37400989996967837,
+        "process_cpu_seconds": 0.375,
+        "rss_before_bytes": 488300544,
+        "rss_after_bytes": 489881600,
+        "rss_peak_sampled_bytes": 490135552,
+        "rss_peak_delta_bytes": 1835008,
+        "cpu_percent_sampled_mean": 90.5,
+        "cpu_percent_sampled_max": 100.3,
+        "resource_sample_interval_seconds": 0.1
+      },
+      "validation_scoring_resource_usage": {
+        "elapsed_seconds": 0.021161500015296042,
+        "process_cpu_seconds": 0.015625,
+        "rss_before_bytes": 491417600,
+        "rss_after_bytes": 491446272,
+        "rss_peak_sampled_bytes": 491446272,
+        "rss_peak_delta_bytes": 28672,
+        "cpu_percent_sampled_mean": null,
+        "cpu_percent_sampled_max": null,
+        "resource_sample_interval_seconds": 0.1
+      },
+      "test_scoring_resource_usage": {
+        "elapsed_seconds": 0.02195000002393499,
+        "process_cpu_seconds": 0.015625,
+        "rss_before_bytes": 491601920,
+        "rss_after_bytes": 491601920,
+        "rss_peak_sampled_bytes": 491601920,
+        "rss_peak_delta_bytes": 0,
+        "cpu_percent_sampled_mean": null,
+        "cpu_percent_sampled_max": null,
+        "resource_sample_interval_seconds": 0.1
+      },
+      "single_window_inference_latency": {
+        "method": "single-window synchronous inference after one warm-up call",
+        "samples": 50,
+        "mean_milliseconds": 18.118049999466166,
+        "median_milliseconds": 17.64244999503717,
+        "p95_milliseconds": 22.017100008088164,
+        "max_milliseconds": 25.10570001322776
+      },
+      "model_file_size_bytes": 1591437
+    },
+    "One-Class SVM": {
+      "training_seconds": 0.019833099970128387,
+      "training_resource_usage": {
+        "elapsed_seconds": 0.019833099970128387,
+        "process_cpu_seconds": 0.015625,
+        "rss_before_bytes": 489881600,
+        "rss_after_bytes": 490913792,
+        "rss_peak_sampled_bytes": 490913792,
+        "rss_peak_delta_bytes": 1032192,
+        "cpu_percent_sampled_mean": null,
+        "cpu_percent_sampled_max": null,
+        "resource_sample_interval_seconds": 0.1
+      },
+      "validation_scoring_resource_usage": {
+        "elapsed_seconds": 0.00438850000500679,
+        "process_cpu_seconds": 0.0,
+        "rss_before_bytes": 491446272,
+        "rss_after_bytes": 491466752,
+        "rss_peak_sampled_bytes": 491466752,
+        "rss_peak_delta_bytes": 20480,
+        "cpu_percent_sampled_mean": null,
+        "cpu_percent_sampled_max": null,
+        "resource_sample_interval_seconds": 0.1
+      },
+      "test_scoring_resource_usage": {
+        "elapsed_seconds": 0.003941599978134036,
+        "process_cpu_seconds": 0.015625,
+        "rss_before_bytes": 491601920,
+        "rss_after_bytes": 491601920,
+        "rss_peak_sampled_bytes": 491601920,
+        "rss_peak_delta_bytes": 0,
+        "cpu_percent_sampled_mean": null,
+        "cpu_percent_sampled_max": null,
+        "resource_sample_interval_seconds": 0.1
+      },
+      "single_window_inference_latency": {
+        "method": "single-window synchronous inference after one warm-up call",
+        "samples": 50,
+        "mean_milliseconds": 0.19837599829770625,
+        "median_milliseconds": 0.17775001469999552,
+        "p95_milliseconds": 0.2695249975658952,
+        "max_milliseconds": 0.5130999488756061
+      },
+      "model_file_size_bytes": 159263
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "Dense Autoencoder": {
+    "roc_curve": "roc_dense_autoencoder.png",
+    "precision_recall_curve": "precision_recall_dense_autoencoder.png"
+  },
+  "Isolation Forest": {
+    "roc_curve": "roc_isolation_forest.png",
+    "precision_recall_curve": "precision_recall_isolation_forest.png"
+  },
+  "One-Class SVM": {
+    "roc_curve": "roc_one-class_svm.png",
+    "precision_recall_curve": "precision_recall_one-class_svm.png"
+  }
+}

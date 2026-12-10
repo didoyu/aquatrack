@@ -9,6 +9,7 @@ from django.utils import timezone
 from monitoring.models import Household, WaterReading
 
 from .ml_inference import predict_anomaly
+from .phase2_inference import infer_phase2_for_reading
 from .models import AlertNotification, LeakDetection
 
 # Business rule 5: prioritised physical inspection checklist
@@ -134,6 +135,8 @@ def process_readings(household_id, readings):
     run_start = household.flow_run_started_at
     event = open_event(household)
     changed = []
+    phase2_profile = c.get("ML_PROFILE") == "phase2_actual"
+    phase2_active = phase2_profile and c.get("ML_MODE") == "active"
 
     for r in sorted(readings, key=lambda x: x.timestamp):
         if r.flow_rate <= c["ZERO_FLOW_THRESHOLD"]:
@@ -142,17 +145,57 @@ def process_readings(household_id, readings):
             run_start = r.timestamp
         rule_flag = run_start is not None and (r.timestamp - run_start) >= timedelta(minutes=c["CONTINUOUS_FLOW_MINUTES"])
 
-        ml_inference_due = (
-            r.timestamp.minute % c["ML_STRIDE_MINUTES"] == 0
-            if c["EXPERIMENTAL_ML_ENABLED"] else False
+        phase2_prediction = None
+        ml = None
+        if c["EXPERIMENTAL_ML_ENABLED"]:
+            if phase2_profile:
+                phase2_prediction = infer_phase2_for_reading(r)
+            elif r.timestamp.minute % c["ML_STRIDE_MINUTES"] == 0:
+                ml = predict_anomaly(r)
+
+        phase2_scored = (
+            phase2_prediction is not None
+            and phase2_prediction.status == phase2_prediction.Status.SCORED
         )
-        ml = predict_anomaly(r) if ml_inference_due else None
-        ml_flag = bool(ml and ml[0])
+        phase2_flag = (
+            phase2_scored
+            and phase2_active
+            and phase2_prediction.is_anomalous is True
+        )
+        ml_flag = bool(phase2_flag or (ml and ml[0]))
         hybrid_rule_fallback = c.get("HYBRID_RULE_FALLBACK_ENABLED", False)
         source = ("edge" if r.edge_flag else
                   "ml" if ml_flag else
                   "rule" if hybrid_rule_fallback and rule_flag else None)
         flagged = source is not None
+        event_timestamp = (
+            phase2_prediction.window_end
+            if phase2_flag or (
+                phase2_active
+                and phase2_scored
+                and event is not None
+                and event.detection_source == LeakDetection.Source.ML
+            )
+            else r.timestamp
+        )
+        if phase2_flag:
+            threshold = max(phase2_prediction.threshold, 1e-9)
+            model_score = min(
+                1.0,
+                max(0.0, (phase2_prediction.anomaly_score - threshold) / threshold * 0.5 + 0.5),
+            )
+        else:
+            model_score = ml[1] if ml_flag else 0.0
+
+        if (
+            flagged
+            and event is not None
+            and phase2_active
+            and event.detection_source == LeakDetection.Source.ML
+            and event_timestamp - event.last_abnormal_at > grace
+        ):
+            close_event(event, event_timestamp)
+            event = None
 
         if flagged != r.is_anomalous:
             r.is_anomalous = flagged
@@ -160,21 +203,29 @@ def process_readings(household_id, readings):
 
         if flagged:
             if event is None:
-                started = run_start if (source == "rule" and run_start) else r.timestamp
+                started = run_start if (source == "rule" and run_start) else event_timestamp
                 event = LeakDetection.objects.create(
                     household=household, first_reading=r, detected_at=started,
-                    last_abnormal_at=r.timestamp, detection_source=source,
-                    anomaly_score=ml[1] if ml_flag else 0.0)
+                    last_abnormal_at=event_timestamp, detection_source=source,
+                    anomaly_score=model_score)
                 if source == "edge":
                     create_alert(household, event, AlertNotification.AlertType.EARLY_WARNING,
                                  AlertNotification.Severity.INFO,
                                  "Early warning: the sensor unit noticed unusual water flow. "
                                  "We are monitoring it and will alert you if it persists.",
                                  {"flow_rate": r.flow_rate, "pressure": r.pressure_level})
-            elif r.timestamp > event.last_abnormal_at:
-                event.last_abnormal_at = r.timestamp
-        elif event is not None and r.timestamp - event.last_abnormal_at > grace:
-            close_event(event, r.timestamp)
+            elif event_timestamp > event.last_abnormal_at:
+                event.last_abnormal_at = event_timestamp
+        elif (
+            event is not None
+            and event_timestamp - event.last_abnormal_at > grace
+            and (
+                not phase2_active
+                or event.detection_source != LeakDetection.Source.ML
+                or phase2_scored
+            )
+        ):
+            close_event(event, event_timestamp)
             event = None
 
     if bulk := [r for r in changed if r.pk]:

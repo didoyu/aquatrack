@@ -1,0 +1,247 @@
+{
+  "seed": 42,
+  "window_minutes": 60,
+  "stride_minutes": 15,
+  "anchor_window_indices": [
+    0,
+    80,
+    192
+  ],
+  "anchor_policy": "Three test-window starts chosen at 0, 20, and 48 hours into the contiguous held-out test sequence; no model scores were used to select anchors.",
+  "pressure_sensor_max_psi_from_firmware": 232.06032000000002,
+  "flow_range_assumption": "The firmware names a YF-S201 and documents its pulse calibration but does not enforce a validated flow range. Scenario targets use a conservative assumed 30 L/min ceiling; recorded baseline values are never clipped or changed, including any value above that assumption.",
+  "pressure_assumptions": "Pressure losses are simulated as relative reductions from each recorded minute. No hydraulic calibration is available; pressure is clipped only to the firmware's 0..232.06032 PSI range. Missing pressure remains missing.",
+  "variation": "Minute-level, seeded, 3-minute centered-smoothed normal multiplicative variation with standard deviation 0.06 for flow and 0.04 for pressure-drop factors, clipped to 0.80..1.20.",
+  "label_policy": {
+    "window_size_minutes": 60,
+    "stride_minutes": 15,
+    "primary": "For leak scenarios, a window is positive if at least 45 of its 60 minute rows have injected leak flow; zero leak minutes is negative; 1-44 leak minutes are mixed and excluded from primary metrics. For S01-S03, all complete windows are normal by scenario design.",
+    "sensitivity": "Count any window with at least one injected leak minute as positive; all S01-S03 windows remain negative. Report separately from primary metrics.",
+    "legitimate_high_consumption": "S02 and S03 are ground-truth normal even while their flow/pressure are modified.",
+    "background": "Unlabeled held-out household background is assumed predominantly normal; this assumption is not independently verified."
+  },
+  "scenarios": [
+    {
+      "scenario_id": "S01",
+      "name": "Normal household consumption",
+      "truth_class": "normal_control",
+      "flow_mode": "none",
+      "episodes": [
+        {
+          "duration_minutes": 120,
+          "flow_rate_lpm": null,
+          "pressure_drop_fraction": 0.0
+        },
+        {
+          "duration_minutes": 240,
+          "flow_rate_lpm": null,
+          "pressure_drop_fraction": 0.0
+        },
+        {
+          "duration_minutes": 360,
+          "flow_rate_lpm": null,
+          "pressure_drop_fraction": 0.0
+        }
+      ],
+      "flow_modification": "None; preserve recorded flow exactly.",
+      "pressure_modification": "None; preserve recorded pressure exactly.",
+      "physical_justification": "Unmodified held-out household background is the negative control. Its source labels are unknown, so normal is an assumed scenario label, not physical ground truth."
+    },
+    {
+      "scenario_id": "S02",
+      "name": "High legitimate water consumption",
+      "truth_class": "legitimate_normal",
+      "flow_mode": "legitimate_high",
+      "episodes": [
+        {
+          "duration_minutes": 120,
+          "flow_rate_lpm": 8.0,
+          "pressure_drop_fraction": 0.0
+        },
+        {
+          "duration_minutes": 240,
+          "flow_rate_lpm": 12.0,
+          "pressure_drop_fraction": 0.05
+        },
+        {
+          "duration_minutes": 360,
+          "flow_rate_lpm": 16.0,
+          "pressure_drop_fraction": 0.1
+        }
+      ],
+      "flow_modification": "Raise minute flow to a varied target of 8, 12, or 16 L/min, never lowering the recorded background; total synthetic target is capped at the assumed 30 L/min.",
+      "pressure_modification": "Apply episode-specific 0%, 5%, or 10% relative pressure reduction during the demand.",
+      "physical_justification": "Represents bathing, laundry, or tank filling; legitimate high demand can itself produce transient pressure loss and is labeled normal for leak detection."
+    },
+    {
+      "scenario_id": "S03",
+      "name": "Intermittent legitimate water consumption",
+      "truth_class": "legitimate_normal",
+      "flow_mode": "legitimate_intermit",
+      "episodes": [
+        {
+          "duration_minutes": 120,
+          "flow_rate_lpm": 8.0,
+          "pressure_drop_fraction": 0.0
+        },
+        {
+          "duration_minutes": 240,
+          "flow_rate_lpm": 12.0,
+          "pressure_drop_fraction": 0.04
+        },
+        {
+          "duration_minutes": 360,
+          "flow_rate_lpm": 16.0,
+          "pressure_drop_fraction": 0.08
+        }
+      ],
+      "on_minutes": 5,
+      "off_minutes": 10,
+      "flow_modification": "Five minutes on and ten minutes at recorded background, with varied 8, 12, or 16 L/min targets during on periods.",
+      "pressure_modification": "Apply a varied 0%, 4%, or 8% relative pressure reduction only during on periods.",
+      "physical_justification": "Represents intermittent fixtures or appliance cycles; remains legitimate normal usage."
+    },
+    {
+      "scenario_id": "S04",
+      "name": "Low-flow leakage",
+      "truth_class": "synthetic_leak",
+      "flow_mode": "additive_leak",
+      "episodes": [
+        {
+          "duration_minutes": 120,
+          "flow_rate_lpm": 1.0,
+          "pressure_drop_fraction": 0.0
+        },
+        {
+          "duration_minutes": 180,
+          "flow_rate_lpm": 1.5,
+          "pressure_drop_fraction": 0.05
+        },
+        {
+          "duration_minutes": 240,
+          "flow_rate_lpm": 2.0,
+          "pressure_drop_fraction": 0.1
+        }
+      ],
+      "flow_modification": "Add varied 1.0, 1.5, or 2.0 L/min leak flow to recorded flow, subject to the assumed synthetic ceiling.",
+      "pressure_modification": "Apply a varied 0%, 5%, or 10% relative reduction; the lowest range allows little or no measurable pressure response.",
+      "physical_justification": "Covers the approximately 1-2 L/min research range; pressure response for small leaks is uncertain and tested across plausible weak reductions."
+    },
+    {
+      "scenario_id": "S05",
+      "name": "Moderate continuous leakage",
+      "truth_class": "synthetic_leak",
+      "flow_mode": "additive_leak",
+      "episodes": [
+        {
+          "duration_minutes": 240,
+          "flow_rate_lpm": 3.0,
+          "pressure_drop_fraction": 0.05
+        },
+        {
+          "duration_minutes": 360,
+          "flow_rate_lpm": 4.5,
+          "pressure_drop_fraction": 0.1
+        },
+        {
+          "duration_minutes": 480,
+          "flow_rate_lpm": 6.0,
+          "pressure_drop_fraction": 0.15
+        }
+      ],
+      "flow_modification": "Add varied 3.0, 4.5, or 6.0 L/min continuously.",
+      "pressure_modification": "Apply varied 5%, 10%, or 15% relative pressure reductions.",
+      "physical_justification": "Represents a persistent but non-catastrophic leak; rate and pressure-loss ranges are assumptions, not measurements from a calibrated plumbing rig."
+    },
+    {
+      "scenario_id": "S06",
+      "name": "Sustained continuous abnormal flow",
+      "truth_class": "synthetic_leak",
+      "flow_mode": "additive_leak",
+      "episodes": [
+        {
+          "duration_minutes": 2880,
+          "flow_rate_lpm": 10.0,
+          "pressure_drop_fraction": 0.2
+        },
+        {
+          "duration_minutes": 1440,
+          "flow_rate_lpm": 8.0,
+          "pressure_drop_fraction": 0.15
+        },
+        {
+          "duration_minutes": 360,
+          "flow_rate_lpm": 6.0,
+          "pressure_drop_fraction": 0.1
+        }
+      ],
+      "flow_modification": "Add varied 10, 8, or 6 L/min continuously for 48, 24, or 6 hours.",
+      "pressure_modification": "Apply varied 20%, 15%, or 10% relative pressure reductions.",
+      "physical_justification": "Provides duration and rate sensitivity, including a 48-hour held-out-background stream for a separate alert replay."
+    },
+    {
+      "scenario_id": "S07",
+      "name": "Severe leakage or simulated pipe failure",
+      "truth_class": "synthetic_leak",
+      "flow_mode": "additive_leak",
+      "episodes": [
+        {
+          "duration_minutes": 120,
+          "flow_rate_lpm": 15.0,
+          "pressure_drop_fraction": 0.2
+        },
+        {
+          "duration_minutes": 240,
+          "flow_rate_lpm": 22.0,
+          "pressure_drop_fraction": 0.3
+        },
+        {
+          "duration_minutes": 360,
+          "flow_rate_lpm": 28.0,
+          "pressure_drop_fraction": 0.4
+        }
+      ],
+      "flow_modification": "Add varied 15, 22, or 28 L/min; new synthetic flow is capped at 30 L/min unless the original recorded value already exceeds that assumed ceiling.",
+      "pressure_modification": "Apply varied 20%, 30%, or 40% relative pressure reductions.",
+      "physical_justification": "Represents a high-flow failure stress range. No critical-alert threshold is inferred or proposed from these synthetic episodes."
+    }
+  ],
+  "alert_replay": {
+    "grace_minutes": 30,
+    "stage1_hours": 24,
+    "stage2_hours": 48,
+    "high_legitimate_episode_ids": [
+      "S02-E01",
+      "S02-E03"
+    ],
+    "sustained_episode": {
+      "episode_id": "AR-SUSTAINED-50H-001",
+      "scenario_id": "AR02",
+      "anchor_window_index": 0,
+      "duration_minutes": 3000,
+      "flow_rate_lpm": 10.0,
+      "pressure_drop_fraction": 0.2,
+      "description": "Separate 50-hour continuous synthetic leak on the contiguous held-out test run. The 2-hour excess over 48 hours provides the first complete window and inference stride time needed to observe the 48-hour alert stage."
+    },
+    "interrupted_episode": {
+      "episode_id": "AR-INT-001",
+      "scenario_id": "AR01",
+      "anchor_window_index": 80,
+      "duration_minutes": 1440,
+      "flow_rate_lpm": 8.0,
+      "pressure_drop_fraction": 0.15,
+      "interruption_start_minute": 720,
+      "interruption_duration_minutes": 90,
+      "description": "24-hour moderate leak with a 90-minute no-leak interruption after 12 hours. The longer pause allows complete 60-minute windows and a scored anomaly gap exceeding the 30-minute persistence grace."
+    },
+    "missing_sensor_replay": {
+      "episode_id": "AR-SUSTAINED-50H-001",
+      "outage_start_minute": 1440,
+      "outage_duration_minutes": 60,
+      "policy": "Mask prediction opportunities intersecting a 60-minute simulated sensor outage; do not insert readings or score windows during the outage. This is alert-replay-only."
+    },
+    "policy": "Thresholded model windows update an alert episode. Stage duration is measured between first and last anomalous window ends. A non-anomalous scored window closes an event only after the configured 30-minute grace. Missing/insufficient windows do not update duration; a later anomaly after a gap longer than grace begins a new event. No email/push alert is sent."
+  },
+  "episodes_are_independent_physical_experiments": false,
+  "background_reuse_note": "Episode copies reuse the same three held-out timestamp anchors across scenarios. The 15-minute-stride windows overlap by 45 minutes; windows and episodes are correlated and must not be interpreted as independent physical experiments."
+}

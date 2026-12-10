@@ -1,0 +1,9 @@
+{
+  "baseline_response_file": "before_response_snapshots.json",
+  "differences": [],
+  "endpoints_compared": 7,
+  "equivalent": true,
+  "phase": "after",
+  "recorded_readings_loaded": 347238,
+  "same_fixture": true
+}

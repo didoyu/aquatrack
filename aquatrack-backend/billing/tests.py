@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from django.test import TestCase
 from decimal import Decimal
 from unittest.mock import patch
@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from billing.services import calculate_bill, forecast_month
 from monitoring.models import Device, Household, Sensor, WaterReading
+from monitoring.services.aggregation import liters_between
 
 
 class CowdBillTests(TestCase):
@@ -66,6 +67,46 @@ class CowdBillTests(TestCase):
         self.assertEqual(result["consumed_to_date"], 15.006)
         self.assertEqual(result["current_bill"], Decimal("371.33"))
         self.assertGreater(result["predicted_bill"], result["current_bill"])
+
+    def test_liters_between_keeps_sensor_counters_and_households_isolated(self):
+        owner = get_user_model().objects.create_user(
+            email="aggregation-owner@example.com", password="test-password")
+        household = Household.objects.create(owner=owner, name="Aggregation Home")
+        other_owner = get_user_model().objects.create_user(
+            email="aggregation-other@example.com", password="test-password")
+        other_household = Household.objects.create(owner=other_owner, name="Other Home")
+        start = timezone.make_aware(datetime(2026, 12, 5, 12))
+        end = start + timedelta(minutes=1)
+
+        def create_flow_sensor(home, name):
+            device = Device(household=home, device_name=name)
+            device.generate_key()
+            device.save()
+            return Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.FLOW)
+
+        sensor_one = create_flow_sensor(household, "Meter 1")
+        sensor_two = create_flow_sensor(household, "Meter 2")
+        other_sensor = create_flow_sensor(other_household, "Other meter")
+
+        readings = [
+            (sensor_one, start - timedelta(seconds=5), 100.0, 0.0, 5),
+            (sensor_one, start, 105.0, 1.0, 60),
+            (sensor_one, start + timedelta(seconds=5), 2.0, 2.0, 60),
+            (sensor_one, start + timedelta(seconds=10), 5.0, 0.0, 60),
+            (sensor_two, start, 0.0, 6.0, 10),
+            (sensor_two, start + timedelta(seconds=5), 5.0, 1.0, 60),
+            (other_sensor, start - timedelta(seconds=5), 10000.0, 0.0, 5),
+            (other_sensor, start, 20000.0, 0.0, 60),
+        ]
+        WaterReading.objects.bulk_create([
+            WaterReading(
+                sensor=sensor, household=sensor.device.household, timestamp=timestamp,
+                water_volume=volume, flow_rate=flow, sampling_interval=interval)
+            for sensor, timestamp, volume, flow, interval in readings
+        ])
+
+        self.assertAlmostEqual(liters_between(household, start, end), 16.0)
+        self.assertEqual(liters_between(household, end, end + timedelta(minutes=1)), 0.0)
 
     def test_forecast_flags_pressure_drop_without_changing_volume_based_bill(self):
         owner = get_user_model().objects.create_user(

@@ -1,0 +1,27 @@
+{
+  "method": "Validation score 95th percentile using NumPy's higher quantile method.",
+  "test_partition_used_for_calibration": false,
+  "thresholds": {
+    "Dense Autoencoder": {
+      "threshold": 1.5328689813613892,
+      "calibration_partition": "validation",
+      "calibration_percentile": 95,
+      "quantile_method": "higher",
+      "comparison": "anomaly if score >= threshold"
+    },
+    "Isolation Forest": {
+      "threshold": 0.4865933669085365,
+      "calibration_partition": "validation",
+      "calibration_percentile": 95,
+      "quantile_method": "higher",
+      "comparison": "anomaly if score >= threshold"
+    },
+    "One-Class SVM": {
+      "threshold": 0.4518018394928831,
+      "calibration_partition": "validation",
+      "calibration_percentile": 95,
+      "quantile_method": "higher",
+      "comparison": "anomaly if score >= threshold"
+    }
+  }
+}

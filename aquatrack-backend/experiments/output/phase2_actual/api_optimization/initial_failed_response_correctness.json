@@ -1,0 +1,43 @@
+{
+  "baseline_response_file": "before_response_snapshots.json",
+  "differences": [
+    {
+      "baseline_response": {
+        "access": "[token]",
+        "refresh": "[token]",
+        "user": {
+          "away_mode": false,
+          "date_joined": "2026-12-09T02:46:22.031201+08:00",
+          "email": "api-opt-homeowner@example.test",
+          "first_name": "API",
+          "id": 1,
+          "is_superuser": false,
+          "last_name": "Optimization",
+          "phone_number": "",
+          "role": "homeowner"
+        }
+      },
+      "endpoint": "authentication_login",
+      "optimized_response": {
+        "access": "[token]",
+        "refresh": "[token]",
+        "user": {
+          "away_mode": false,
+          "date_joined": "2026-12-09T02:56:51.885558+08:00",
+          "email": "api-opt-homeowner@example.test",
+          "first_name": "API",
+          "id": 1,
+          "is_superuser": false,
+          "last_name": "Optimization",
+          "phone_number": "",
+          "role": "homeowner"
+        }
+      }
+    }
+  ],
+  "endpoints_compared": 7,
+  "equivalent": false,
+  "phase": "after",
+  "recorded_readings_loaded": 347238,
+  "same_fixture": true
+}

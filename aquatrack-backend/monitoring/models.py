@@ -102,23 +102,46 @@ class Sensor(models.Model):
         if device_status != Device.Status.ONLINE:
             return device_status
 
-        cutoff = timezone.now() - timedelta(
-            minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"])
-        recent_readings = WaterReading.objects.filter(
-            sensor__device_id=self.device_id, timestamp__gte=cutoff)
-
         if self.sensor_type == self.SensorType.FLOW:
-            sample = (recent_readings.filter(sensor_id=self.id).order_by("-timestamp")
-                      .values("flow_rate", "flow_pulse_count").first())
+            if hasattr(self, "_recent_status_readings"):
+                sample = self._recent_status_readings[0] if self._recent_status_readings else None
+                flow_rate = sample.flow_rate if sample else None
+                flow_pulse_count = sample.flow_pulse_count if sample else None
+            else:
+                cutoff = timezone.now() - timedelta(
+                    minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"])
+                sample = (WaterReading.objects.filter(
+                    sensor_id=self.id, timestamp__gte=cutoff
+                ).order_by("-timestamp")
+                    .values("flow_rate", "flow_pulse_count").first())
+                flow_rate = sample["flow_rate"] if sample else None
+                flow_pulse_count = sample["flow_pulse_count"] if sample else None
             if sample is None:
                 return Device.Status.OFFLINE
-            if (sample["flow_pulse_count"] or 0) > 0 or sample["flow_rate"] > 0:
+            if (flow_pulse_count or 0) > 0 or flow_rate > 0:
                 return "activity_detected"
             return "unverified"
 
         # Pressure samples are currently included in the ESP32 flow-reading rows.
-        pressure_values = list(
-            recent_readings.order_by("-timestamp").values_list("pressure_level", flat=True)[:3])
+        prefetched_sensors = getattr(
+            self.device, "_prefetched_objects_cache", {}
+        ).get("sensors")
+        if (prefetched_sensors is not None
+                and all(hasattr(sensor, "_recent_status_readings") for sensor in prefetched_sensors)):
+            recent = sorted(
+                (reading for sensor in prefetched_sensors
+                 for reading in sensor._recent_status_readings),
+                key=lambda reading: reading.timestamp,
+                reverse=True,
+            )[:3]
+            pressure_values = [reading.pressure_level for reading in recent]
+        else:
+            cutoff = timezone.now() - timedelta(
+                minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"])
+            recent_readings = WaterReading.objects.filter(
+                sensor__device_id=self.device_id, timestamp__gte=cutoff)
+            pressure_values = list(
+                recent_readings.order_by("-timestamp").values_list("pressure_level", flat=True)[:3])
         if not pressure_values:
             return Device.Status.OFFLINE
         if all(value is None for value in pressure_values):

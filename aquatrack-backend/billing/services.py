@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
-from django.db.models import Avg, Count, Sum
+from django.db.models import Avg, Count, Q, Sum
 from django.utils import timezone
 
 from monitoring.services.aggregation import liters_between
@@ -39,7 +39,11 @@ def ensure_default_schedule():
 
 
 def get_active_schedule():
-    return ensure_default_schedule()
+    schedule = RateSchedule.objects.prefetch_related("tiers").filter(is_active=True).first()
+    if schedule is None:
+        ensure_default_schedule()
+        schedule = RateSchedule.objects.prefetch_related("tiers").get(is_active=True)
+    return schedule
 
 
 def calculate_bill(cubic_meters, schedule=None):
@@ -91,20 +95,28 @@ def predict_monthly_with_model(household):
 
 def pressure_leak_signal(household, now):
     recent_start = now - timedelta(hours=1)
-    baseline = WaterReading.objects.filter(
-        household=household, timestamp__gte=recent_start - timedelta(days=7),
-        timestamp__lt=recent_start, pressure_level__isnull=False,
-        flow_rate__gt=0, is_anomalous=False,
-    ).aggregate(average=Avg("pressure_level"), count=Count("id"))
-    recent = WaterReading.objects.filter(
-        household=household, timestamp__gte=recent_start, timestamp__lt=now,
-        pressure_level__isnull=False, flow_rate__gt=0,
-    ).aggregate(average=Avg("pressure_level"), count=Count("id"))
+    baseline_filter = Q(timestamp__lt=recent_start, is_anomalous=False)
+    recent_filter = Q(timestamp__gte=recent_start)
+    readings = WaterReading.objects.filter(
+        household=household,
+        timestamp__gte=recent_start - timedelta(days=7),
+        timestamp__lt=now,
+        pressure_level__isnull=False,
+        flow_rate__gt=0,
+    ).aggregate(
+        baseline_average=Avg("pressure_level", filter=baseline_filter),
+        baseline_count=Count("id", filter=baseline_filter),
+        recent_average=Avg("pressure_level", filter=recent_filter),
+        recent_count=Count("id", filter=recent_filter),
+    )
 
-    if baseline["count"] < 3 or recent["count"] < 3 or not baseline["average"]:
+    if (readings["baseline_count"] < 3 or readings["recent_count"] < 3
+            or not readings["baseline_average"]):
         return None
 
-    drop_fraction = (baseline["average"] - recent["average"]) / baseline["average"]
+    drop_fraction = (
+        readings["baseline_average"] - readings["recent_average"]
+    ) / readings["baseline_average"]
     return {
         "possible_leak": drop_fraction >= settings.AQUATRACK["ACTIVE_BREACH_PRESSURE_DROP"],
         "drop_percent": round(max(drop_fraction, 0.0) * 100, 1),
@@ -137,13 +149,14 @@ def forecast_month(household, persist=True, now=None):
         remaining_days = max(days_in_month - elapsed, 0)
         projected = consumed_cum + daily_cum * remaining_days
 
-    current_bill = calculate_bill(consumed_cum)
-    bill = calculate_bill(projected)
+    schedule = get_active_schedule()
+    current_bill = calculate_bill(consumed_cum, schedule)
+    bill = calculate_bill(projected, schedule)
     pressure_signal = pressure_leak_signal(household, now)
-    avg_flow = (WaterReading.objects.filter(household=household, timestamp__gte=start, timestamp__lt=end)
-                .aggregate(a=Sum("flow_rate"))["a"] or 0)
-    count = WaterReading.objects.filter(household=household, timestamp__gte=start, timestamp__lt=end).count()
-    avg_flow = avg_flow / count if count else 0.0
+    flow_stats = WaterReading.objects.filter(
+        household=household, timestamp__gte=start, timestamp__lt=end
+    ).aggregate(total=Sum("flow_rate"), count=Count("id"))
+    avg_flow = (flow_stats["total"] or 0.0) / flow_stats["count"] if flow_stats["count"] else 0.0
 
     result = {
         "forecast_month": start.date().replace(day=1),

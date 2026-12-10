@@ -1,0 +1,903 @@
+{
+  "generated_at_utc": "2026-12-08T16:36:34.012033+00:00",
+  "source_csv": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\household_2.csv",
+  "source_sha256": "808a6e8ddd1fdd215f2a4ac147ab43480fd732bcc0d98a433b8bbe6ad8269866",
+  "analysis_scope": {
+    "train_reading_count": 243119,
+    "validation_reading_count": 52104,
+    "test_reading_count_analyzed": 0,
+    "test_partition_excluded": true,
+    "test_boundary_exclusive_utc": "2026-12-02T03:56:00+00:00",
+    "partition_assignment": "Raw reading timestamp minute joined to the existing minute_aggregates.csv partition label; no test-labeled minute joined into the analysis.",
+    "known_leak_labels": 0,
+    "unlabeled_readings": 295223
+  },
+  "partition_metadata": {
+    "partition_map_rows_used": 24602,
+    "partition_ranges_utc": {
+      "train": {
+        "first_minute_utc": "2026-11-15T01:54:00",
+        "last_minute_utc": "2026-11-29T03:33:00"
+      },
+      "validation": {
+        "first_minute_utc": "2026-11-29T03:34:00",
+        "last_minute_utc": "2026-12-02T03:55:00"
+      }
+    },
+    "last_validation_minute_utc": "2026-12-02T03:55:00",
+    "cutoff_exclusive_utc": "2026-12-02T03:56:00+00:00",
+    "rows_not_mapped_to_train_or_validation_minute": 0,
+    "invalid_timestamps_before_cutoff": 0,
+    "nominal_sampling_interval_seconds": 5.0,
+    "continuity_gap_limit_seconds": 7.5
+  },
+  "flow_units": "L/min",
+  "pressure_units": "PSI",
+  "firmware_nominal_pressure_range_psi": [
+    0.0,
+    232.06032000000002
+  ],
+  "calibration_status": "Software-declared units and firmware conversion available; device-specific calibration and reference instrument validation unavailable.",
+  "combined_train_validation": {
+    "reading_count": 295223,
+    "first_timestamp_utc": "2026-11-15T01:54:07.379698+00:00",
+    "last_timestamp_utc": "2026-12-02T03:55:57.379698+00:00",
+    "elapsed_days_including_last_sample_interval": 17.084664351851853,
+    "flow": {
+      "all_readings": {
+        "count": 295223,
+        "missing_count": 0,
+        "minimum": 0.0,
+        "maximum": 9.964,
+        "mean": 0.08219387378354669,
+        "median": 0.0,
+        "standard_deviation_sample": 0.6315516292359808,
+        "p90": 0.0,
+        "p95": 0.0,
+        "p99": 4.611,
+        "p99.9": 6.316333999999974
+      },
+      "nonzero_readings": {
+        "count": 5436,
+        "missing_count": 0,
+        "minimum": 1.9,
+        "maximum": 9.964,
+        "mean": 4.463856144223693,
+        "median": 4.723000000000001,
+        "standard_deviation_sample": 1.4500689925219274,
+        "p50": 4.723000000000001,
+        "p90": 6.04,
+        "p95": 6.36275,
+        "p99": 8.742299999999984,
+        "p99.9": 9.655124999999991
+      },
+      "zero_count": 289787,
+      "zero_fraction": 0.981586800486412,
+      "positive_count": 5436,
+      "negative_count": 0
+    },
+    "pressure": {
+      "all": {
+        "count": 295223,
+        "missing_count": 0,
+        "minimum": 0.0,
+        "maximum": 7.01,
+        "mean": 6.648457369513894,
+        "median": 6.7,
+        "standard_deviation_sample": 0.5036497136972239,
+        "p1": 3.26,
+        "p5": 6.43,
+        "p95": 6.98,
+        "p99": 7.0
+      },
+      "zero_flow": {
+        "count": 289787,
+        "missing_count": 0,
+        "minimum": 6.41,
+        "maximum": 7.01,
+        "mean": 6.7100696373543345,
+        "median": 6.71,
+        "standard_deviation_sample": 0.17306199199924133,
+        "p1": 6.42,
+        "p5": 6.44,
+        "p95": 6.98,
+        "p99": 7.0
+      },
+      "active_flow": {
+        "count": 5436,
+        "missing_count": 0,
+        "minimum": 0.0,
+        "maximum": 5.55,
+        "mean": 3.3639771891096393,
+        "median": 3.16,
+        "standard_deviation_sample": 1.090656024418791,
+        "p1": 0.07700000000000003,
+        "p5": 1.9,
+        "p95": 5.13,
+        "p99": 5.34
+      }
+    },
+    "pressure_by_flow": {
+      "zero_flow_count": 289787,
+      "active_flow_count": 5436,
+      "zero_flow_median_minus_active_flow_median_psi": 3.55,
+      "flow_pressure_pearson_correlation": -0.9870878590551317,
+      "flow_pressure_spearman_correlation": -0.9783895524500478
+    }
+  },
+  "by_partition": {
+    "train": {
+      "reading_count": 243119,
+      "first_timestamp_utc": "2026-11-15T01:54:07.379698+00:00",
+      "last_timestamp_utc": "2026-11-29T03:33:57.379698+00:00",
+      "elapsed_days_including_last_sample_interval": 14.069386574074073,
+      "flow": {
+        "all_readings": {
+          "count": 243119,
+          "missing_count": 0,
+          "minimum": 0.0,
+          "maximum": 9.964,
+          "mean": 0.08406267712519382,
+          "median": 0.0,
+          "standard_deviation_sample": 0.6418351360967288,
+          "p90": 0.0,
+          "p95": 0.0,
+          "p99": 4.674,
+          "p99.9": 6.345646000000037
+        },
+        "nonzero_readings": {
+          "count": 4536,
+          "missing_count": 0,
+          "minimum": 1.9,
+          "maximum": 9.964,
+          "mean": 4.5055630511463844,
+          "median": 4.769,
+          "standard_deviation_sample": 1.469258052900392,
+          "p50": 4.769,
+          "p90": 6.065,
+          "p95": 6.3715,
+          "p99": 8.904,
+          "p99.9": 9.666465
+        },
+        "zero_count": 238583,
+        "zero_fraction": 0.9813424701483635,
+        "positive_count": 4536,
+        "negative_count": 0
+      },
+      "pressure": {
+        "all": {
+          "count": 243119,
+          "missing_count": 0,
+          "minimum": 0.0,
+          "maximum": 7.01,
+          "mean": 6.6471896067357985,
+          "median": 6.7,
+          "standard_deviation_sample": 0.5109679854088651,
+          "p1": 3.2,
+          "p5": 6.43,
+          "p95": 6.98,
+          "p99": 7.0
+        },
+        "zero_flow": {
+          "count": 238583,
+          "missing_count": 0,
+          "minimum": 6.41,
+          "maximum": 7.01,
+          "mean": 6.710220007293061,
+          "median": 6.71,
+          "standard_deviation_sample": 0.17313852916228317,
+          "p1": 6.42,
+          "p5": 6.44,
+          "p95": 6.98,
+          "p99": 7.0
+        },
+        "active_flow": {
+          "count": 4536,
+          "missing_count": 0,
+          "minimum": 0.0,
+          "maximum": 5.55,
+          "mean": 3.3319378306878304,
+          "median": 3.135,
+          "standard_deviation_sample": 1.1033429674138597,
+          "p1": 0.0,
+          "p5": 1.89,
+          "p95": 5.15,
+          "p99": 5.35
+        }
+      },
+      "pressure_by_flow": {
+        "zero_flow_count": 238583,
+        "active_flow_count": 4536,
+        "zero_flow_median_minus_active_flow_median_psi": 3.575,
+        "flow_pressure_pearson_correlation": -0.9873195183549052,
+        "flow_pressure_spearman_correlation": -0.9782312156211402
+      }
+    },
+    "validation": {
+      "reading_count": 52104,
+      "first_timestamp_utc": "2026-11-29T03:34:02.379698+00:00",
+      "last_timestamp_utc": "2026-12-02T03:55:57.379698+00:00",
+      "elapsed_days_including_last_sample_interval": 3.015277777777778,
+      "flow": {
+        "all_readings": {
+          "count": 52104,
+          "missing_count": 0,
+          "minimum": 0.0,
+          "maximum": 7.066,
+          "mean": 0.07347397512666973,
+          "median": 0.0,
+          "standard_deviation_sample": 0.5810944040863565,
+          "p90": 0.0,
+          "p95": 0.0,
+          "p99": 4.255790000000008,
+          "p99.9": 6.121072999999975
+        },
+        "nonzero_readings": {
+          "count": 900,
+          "missing_count": 0,
+          "minimum": 2.102,
+          "maximum": 7.066,
+          "mean": 4.253653333333332,
+          "median": 4.541,
+          "standard_deviation_sample": 1.3302029016488655,
+          "p50": 4.541,
+          "p90": 5.8725,
+          "p95": 6.1506,
+          "p99": 6.9080200000000005,
+          "p99.9": 7.064202
+        },
+        "zero_count": 51204,
+        "zero_fraction": 0.982726853984339,
+        "positive_count": 900,
+        "negative_count": 0
+      },
+      "pressure": {
+        "all": {
+          "count": 52104,
+          "missing_count": 0,
+          "minimum": 1.13,
+          "maximum": 7.01,
+          "mean": 6.654372792875787,
+          "median": 6.7,
+          "standard_deviation_sample": 0.46795131494501213,
+          "p1": 3.53,
+          "p5": 6.43,
+          "p95": 6.98,
+          "p99": 7.0
+        },
+        "zero_flow": {
+          "count": 51204,
+          "missing_count": 0,
+          "minimum": 6.41,
+          "maximum": 7.01,
+          "mean": 6.709368994609796,
+          "median": 6.71,
+          "standard_deviation_sample": 0.17270488462554243,
+          "p1": 6.42,
+          "p5": 6.44,
+          "p95": 6.98,
+          "p99": 7.0
+        },
+        "active_flow": {
+          "count": 900,
+          "missing_count": 0,
+          "minimum": 1.13,
+          "maximum": 5.39,
+          "mean": 3.5254555555555553,
+          "median": 3.34,
+          "standard_deviation_sample": 1.00953249305296,
+          "p1": 1.4899,
+          "p5": 2.049,
+          "p95": 4.9805,
+          "p99": 5.18
+        }
+      },
+      "pressure_by_flow": {
+        "zero_flow_count": 51204,
+        "active_flow_count": 900,
+        "zero_flow_median_minus_active_flow_median_psi": 3.37,
+        "flow_pressure_pearson_correlation": -0.985339649471662,
+        "flow_pressure_spearman_correlation": -0.9715469756563061
+      }
+    }
+  },
+  "longest_active_flow_runs": [
+    {
+      "partition": "train",
+      "start": "2026-11-27T12:01:02.379698+00:00",
+      "last_sample": "2026-11-27T12:16:57.379698+00:00",
+      "reading_count": 192,
+      "peak_flow_lpm": 9.964,
+      "mean_flow_lpm": 6.053098958333334,
+      "minimum_pressure_psi": 0.0,
+      "end_exclusive": "2026-11-27T12:17:02.379698+00:00",
+      "duration_seconds": 960.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-20T23:44:02.379698+00:00",
+      "last_sample": "2026-11-20T23:58:57.379698+00:00",
+      "reading_count": 180,
+      "peak_flow_lpm": 9.531,
+      "mean_flow_lpm": 5.062166666666667,
+      "minimum_pressure_psi": 0.0,
+      "end_exclusive": "2026-11-20T23:59:02.379698+00:00",
+      "duration_seconds": 900.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-28T22:21:02.379698+00:00",
+      "last_sample": "2026-11-28T22:34:57.379698+00:00",
+      "reading_count": 168,
+      "peak_flow_lpm": 6.7,
+      "mean_flow_lpm": 6.104095238095239,
+      "minimum_pressure_psi": 1.5,
+      "end_exclusive": "2026-11-28T22:35:02.379698+00:00",
+      "duration_seconds": 840.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-19T11:07:02.379698+00:00",
+      "last_sample": "2026-11-19T11:19:57.379698+00:00",
+      "reading_count": 156,
+      "peak_flow_lpm": 5.62,
+      "mean_flow_lpm": 5.067589743589743,
+      "minimum_pressure_psi": 2.32,
+      "end_exclusive": "2026-11-19T11:20:02.379698+00:00",
+      "duration_seconds": 780.0
+    },
+    {
+      "partition": "validation",
+      "start": "2026-12-02T00:29:02.379698+00:00",
+      "last_sample": "2026-12-02T00:41:57.379698+00:00",
+      "reading_count": 156,
+      "peak_flow_lpm": 6.168,
+      "mean_flow_lpm": 5.596897435897437,
+      "minimum_pressure_psi": 1.92,
+      "end_exclusive": "2026-12-02T00:42:02.379698+00:00",
+      "duration_seconds": 780.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-24T11:54:02.379698+00:00",
+      "last_sample": "2026-11-24T12:06:57.379698+00:00",
+      "reading_count": 156,
+      "peak_flow_lpm": 6.37,
+      "mean_flow_lpm": 5.793807692307692,
+      "minimum_pressure_psi": 1.66,
+      "end_exclusive": "2026-11-24T12:07:02.379698+00:00",
+      "duration_seconds": 780.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-17T22:18:02.379698+00:00",
+      "last_sample": "2026-11-17T22:29:57.379698+00:00",
+      "reading_count": 144,
+      "peak_flow_lpm": 5.559,
+      "mean_flow_lpm": 5.025375,
+      "minimum_pressure_psi": 2.3,
+      "end_exclusive": "2026-11-17T22:30:02.379698+00:00",
+      "duration_seconds": 720.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-25T11:27:02.379698+00:00",
+      "last_sample": "2026-11-25T11:38:57.379698+00:00",
+      "reading_count": 144,
+      "peak_flow_lpm": 4.735,
+      "mean_flow_lpm": 4.333965277777777,
+      "minimum_pressure_psi": 2.95,
+      "end_exclusive": "2026-11-25T11:39:02.379698+00:00",
+      "duration_seconds": 720.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-15T12:14:02.379698+00:00",
+      "last_sample": "2026-11-15T12:24:57.379698+00:00",
+      "reading_count": 132,
+      "peak_flow_lpm": 5.505,
+      "mean_flow_lpm": 5.003931818181818,
+      "minimum_pressure_psi": 2.35,
+      "end_exclusive": "2026-11-15T12:25:02.379698+00:00",
+      "duration_seconds": 660.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-19T22:49:02.379698+00:00",
+      "last_sample": "2026-11-19T22:59:57.379698+00:00",
+      "reading_count": 132,
+      "peak_flow_lpm": 6.75,
+      "mean_flow_lpm": 6.142962121212121,
+      "minimum_pressure_psi": 1.42,
+      "end_exclusive": "2026-11-19T23:00:02.379698+00:00",
+      "duration_seconds": 660.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-20T11:07:02.379698+00:00",
+      "last_sample": "2026-11-20T11:17:57.379698+00:00",
+      "reading_count": 132,
+      "peak_flow_lpm": 5.356,
+      "mean_flow_lpm": 4.882757575757575,
+      "minimum_pressure_psi": 2.4,
+      "end_exclusive": "2026-11-20T11:18:02.379698+00:00",
+      "duration_seconds": 660.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-21T22:28:02.379698+00:00",
+      "last_sample": "2026-11-21T22:38:57.379698+00:00",
+      "reading_count": 132,
+      "peak_flow_lpm": 4.758,
+      "mean_flow_lpm": 4.319469696969697,
+      "minimum_pressure_psi": 2.95,
+      "end_exclusive": "2026-11-21T22:39:02.379698+00:00",
+      "duration_seconds": 660.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-18T12:17:02.379698+00:00",
+      "last_sample": "2026-11-18T12:27:57.379698+00:00",
+      "reading_count": 132,
+      "peak_flow_lpm": 2.507,
+      "mean_flow_lpm": 2.291939393939394,
+      "minimum_pressure_psi": 4.6,
+      "end_exclusive": "2026-11-18T12:28:02.379698+00:00",
+      "duration_seconds": 660.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-21T11:29:02.379698+00:00",
+      "last_sample": "2026-11-21T11:39:57.379698+00:00",
+      "reading_count": 132,
+      "peak_flow_lpm": 2.55,
+      "mean_flow_lpm": 2.2987575757575756,
+      "minimum_pressure_psi": 4.55,
+      "end_exclusive": "2026-11-21T11:40:02.379698+00:00",
+      "duration_seconds": 660.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-18T12:49:02.379698+00:00",
+      "last_sample": "2026-11-18T12:58:57.379698+00:00",
+      "reading_count": 120,
+      "peak_flow_lpm": 4.638,
+      "mean_flow_lpm": 4.22365,
+      "minimum_pressure_psi": 3.01,
+      "end_exclusive": "2026-11-18T12:59:02.379698+00:00",
+      "duration_seconds": 600.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-22T22:53:02.379698+00:00",
+      "last_sample": "2026-11-22T23:02:57.379698+00:00",
+      "reading_count": 120,
+      "peak_flow_lpm": 5.041,
+      "mean_flow_lpm": 4.583341666666667,
+      "minimum_pressure_psi": 2.69,
+      "end_exclusive": "2026-11-22T23:03:02.379698+00:00",
+      "duration_seconds": 600.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-16T00:00:02.379698+00:00",
+      "last_sample": "2026-11-16T00:09:57.379698+00:00",
+      "reading_count": 120,
+      "peak_flow_lpm": 6.03,
+      "mean_flow_lpm": 5.48285,
+      "minimum_pressure_psi": 2.01,
+      "end_exclusive": "2026-11-16T00:10:02.379698+00:00",
+      "duration_seconds": 600.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-24T22:12:02.379698+00:00",
+      "last_sample": "2026-11-24T22:21:57.379698+00:00",
+      "reading_count": 120,
+      "peak_flow_lpm": 5.197,
+      "mean_flow_lpm": 4.7084666666666655,
+      "minimum_pressure_psi": 2.56,
+      "end_exclusive": "2026-11-24T22:22:02.379698+00:00",
+      "duration_seconds": 600.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-25T23:11:02.379698+00:00",
+      "last_sample": "2026-11-25T23:20:57.379698+00:00",
+      "reading_count": 120,
+      "peak_flow_lpm": 5.352,
+      "mean_flow_lpm": 4.907799999999999,
+      "minimum_pressure_psi": 2.46,
+      "end_exclusive": "2026-11-25T23:21:02.379698+00:00",
+      "duration_seconds": 600.0
+    },
+    {
+      "partition": "train",
+      "start": "2026-11-27T23:28:02.379698+00:00",
+      "last_sample": "2026-11-27T23:37:57.379698+00:00",
+      "reading_count": 120,
+      "peak_flow_lpm": 5.5,
+      "mean_flow_lpm": 5.023058333333334,
+      "minimum_pressure_psi": 2.38,
+      "end_exclusive": "2026-11-27T23:38:02.379698+00:00",
+      "duration_seconds": 600.0
+    }
+  ],
+  "active_flow_run_count": 57,
+  "potential_sensor_quality_event_count": 48,
+  "pressure_drops": {
+    "train": {
+      "5": {
+        "horizon_seconds": 5,
+        "valid_pairs": 243118,
+        "missing_pairs": 1,
+        "all_signed_differences_psi": {
+          "count": 243118,
+          "missing_count": 0,
+          "minimum": -5.04,
+          "maximum": 5.05,
+          "mean": -1.933217614491707e-06,
+          "median": 0.0,
+          "standard_deviation_sample": 0.2567004769162477,
+          "p95": 0.41000000000000014,
+          "p99": 0.5200000000000005,
+          "p99.9": 0.6200000000000001
+        },
+        "positive_drop_magnitudes_psi": {
+          "count": 119725,
+          "missing_count": 0,
+          "minimum": 0.009999999999999787,
+          "maximum": 5.05,
+          "mean": 0.20585090833159322,
+          "median": 0.17999999999999972,
+          "standard_deviation_sample": 0.15639318173134248,
+          "p50": 0.17999999999999972,
+          "p90": 0.41000000000000014,
+          "p95": 0.46999999999999975,
+          "p99": 0.5499999999999998,
+          "p99.9": 0.7999999999999998
+        },
+        "positive_drop_count": 119725
+      },
+      "15": {
+        "horizon_seconds": 15,
+        "valid_pairs": 243116,
+        "missing_pairs": 3,
+        "all_signed_differences_psi": {
+          "count": 243116,
+          "missing_count": 0,
+          "minimum": -5.24,
+          "maximum": 5.3100000000000005,
+          "mean": -1.9332335181559737e-06,
+          "median": 0.0,
+          "standard_deviation_sample": 0.2746525181273993,
+          "p95": 0.41000000000000014,
+          "p99": 0.5200000000000005,
+          "p99.9": 0.75
+        },
+        "positive_drop_magnitudes_psi": {
+          "count": 119856,
+          "missing_count": 0,
+          "minimum": 0.009999999999999787,
+          "maximum": 5.3100000000000005,
+          "mean": 0.20807869443331997,
+          "median": 0.17999999999999972,
+          "standard_deviation_sample": 0.18191233960694708,
+          "p50": 0.17999999999999972,
+          "p90": 0.41000000000000014,
+          "p95": 0.46999999999999975,
+          "p99": 0.5500000000000007,
+          "p99.9": 1.8629000000000817
+        },
+        "positive_drop_count": 119856
+      },
+      "30": {
+        "horizon_seconds": 30,
+        "valid_pairs": 243113,
+        "missing_pairs": 6,
+        "all_signed_differences_psi": {
+          "count": 243113,
+          "missing_count": 0,
+          "minimum": -5.359999999999999,
+          "maximum": 5.28,
+          "mean": -4.935976274407366e-06,
+          "median": 0.0,
+          "standard_deviation_sample": 0.2988995592757648,
+          "p95": 0.41000000000000014,
+          "p99": 0.5299999999999994,
+          "p99.9": 1.8677600000001258
+        },
+        "positive_drop_magnitudes_psi": {
+          "count": 119456,
+          "missing_count": 0,
+          "minimum": 0.009999999999999787,
+          "maximum": 5.28,
+          "mean": 0.21253448968657918,
+          "median": 0.17999999999999972,
+          "standard_deviation_sample": 0.21405549561754447,
+          "p50": 0.17999999999999972,
+          "p90": 0.41999999999999993,
+          "p95": 0.47000000000000064,
+          "p99": 0.5599999999999996,
+          "p99.9": 3.74
+        },
+        "positive_drop_count": 119456
+      },
+      "60": {
+        "horizon_seconds": 60,
+        "valid_pairs": 243107,
+        "missing_pairs": 12,
+        "all_signed_differences_psi": {
+          "count": 243107,
+          "missing_count": 0,
+          "minimum": -5.51,
+          "maximum": 5.510000000000001,
+          "mean": -6.0467201684855705e-06,
+          "median": 0.0,
+          "standard_deviation_sample": 0.3429428802832423,
+          "p95": 0.41999999999999993,
+          "p99": 0.5300000000000002,
+          "p99.9": 3.748940000000002
+        },
+        "positive_drop_magnitudes_psi": {
+          "count": 119675,
+          "missing_count": 0,
+          "minimum": 0.009999999999999787,
+          "maximum": 5.510000000000001,
+          "mean": 0.2191288907457698,
+          "median": 0.17999999999999972,
+          "standard_deviation_sample": 0.2664938315194464,
+          "p50": 0.17999999999999972,
+          "p90": 0.41999999999999993,
+          "p95": 0.47999999999999954,
+          "p99": 0.5700000000000003,
+          "p99.9": 4.279999999999999
+        },
+        "positive_drop_count": 119675
+      }
+    },
+    "validation": {
+      "5": {
+        "horizon_seconds": 5,
+        "valid_pairs": 52103,
+        "missing_pairs": 1,
+        "all_signed_differences_psi": {
+          "count": 52103,
+          "missing_count": 0,
+          "minimum": -4.960000000000001,
+          "maximum": 5.51,
+          "mean": -6.717463485787786e-06,
+          "median": 0.0,
+          "standard_deviation_sample": 0.25896935720851827,
+          "p95": 0.41000000000000014,
+          "p99": 0.5200000000000005,
+          "p99.9": 0.6100000000000003
+        },
+        "positive_drop_magnitudes_psi": {
+          "count": 25634,
+          "missing_count": 0,
+          "minimum": 0.009999999999999787,
+          "maximum": 5.51,
+          "mean": 0.20586252633221505,
+          "median": 0.17999999999999972,
+          "standard_deviation_sample": 0.16118925386178648,
+          "p50": 0.17999999999999972,
+          "p90": 0.41000000000000014,
+          "p95": 0.47000000000000064,
+          "p99": 0.5500000000000007,
+          "p99.9": 0.75
+        },
+        "positive_drop_count": 25634
+      },
+      "15": {
+        "horizon_seconds": 15,
+        "valid_pairs": 52101,
+        "missing_pairs": 3,
+        "all_signed_differences_psi": {
+          "count": 52101,
+          "missing_count": 0,
+          "minimum": -5.14,
+          "maximum": 5.430000000000001,
+          "mean": -3.0709583309342097e-06,
+          "median": 0.0,
+          "standard_deviation_sample": 0.2805406146334237,
+          "p95": 0.41000000000000014,
+          "p99": 0.5200000000000005,
+          "p99.9": 0.7270000000000436
+        },
+        "positive_drop_magnitudes_psi": {
+          "count": 25608,
+          "missing_count": 0,
+          "minimum": 0.009999999999999787,
+          "maximum": 5.430000000000001,
+          "mean": 0.20969931271477665,
+          "median": 0.17999999999999972,
+          "standard_deviation_sample": 0.19114416312431123,
+          "p50": 0.17999999999999972,
+          "p90": 0.41000000000000014,
+          "p95": 0.46999999999999975,
+          "p99": 0.55,
+          "p99.9": 2.2832300000000028
+        },
+        "positive_drop_count": 25608
+      },
+      "30": {
+        "horizon_seconds": 30,
+        "valid_pairs": 52098,
+        "missing_pairs": 6,
+        "all_signed_differences_psi": {
+          "count": 52098,
+          "missing_count": 0,
+          "minimum": -5.25,
+          "maximum": 5.68,
+          "mean": -1.1324810933241158e-05,
+          "median": 0.0,
+          "standard_deviation_sample": 0.30807736484755227,
+          "p95": 0.41000000000000014,
+          "p99": 0.5200000000000005,
+          "p99.9": 2.1770899999999536
+        },
+        "positive_drop_magnitudes_psi": {
+          "count": 25592,
+          "missing_count": 0,
+          "minimum": 0.009999999999999787,
+          "maximum": 5.68,
+          "mean": 0.21242185057830573,
+          "median": 0.17999999999999972,
+          "standard_deviation_sample": 0.22846598352276304,
+          "p50": 0.17999999999999972,
+          "p90": 0.41000000000000014,
+          "p95": 0.46999999999999975,
+          "p99": 0.5599999999999996,
+          "p99.9": 4.008629999999976
+        },
+        "positive_drop_count": 25592
+      },
+      "60": {
+        "horizon_seconds": 60,
+        "valid_pairs": 52092,
+        "missing_pairs": 12,
+        "all_signed_differences_psi": {
+          "count": 52092,
+          "missing_count": 0,
+          "minimum": -5.380000000000001,
+          "maximum": 5.57,
+          "mean": -3.109882515549435e-05,
+          "median": 0.0,
+          "standard_deviation_sample": 0.36025448989750486,
+          "p95": 0.41999999999999993,
+          "p99": 0.5300000000000002,
+          "p99.9": 3.89
+        },
+        "positive_drop_magnitudes_psi": {
+          "count": 25569,
+          "missing_count": 0,
+          "minimum": 0.009999999999999787,
+          "maximum": 5.57,
+          "mean": 0.22274121005905587,
+          "median": 0.1800000000000006,
+          "standard_deviation_sample": 0.2897666382690481,
+          "p50": 0.1800000000000006,
+          "p90": 0.41999999999999993,
+          "p95": 0.47000000000000064,
+          "p99": 0.5700000000000003,
+          "p99.9": 4.562960000000021
+        },
+        "positive_drop_count": 25569
+      }
+    }
+  },
+  "data_quality": {
+    "train": {
+      "reading_count": 243119,
+      "duplicate_timestamp_count": 0,
+      "interval_min_seconds": 5.0,
+      "interval_median_seconds": 5.0,
+      "interval_max_seconds": 5.0,
+      "gaps_over_continuity_limit": 0,
+      "estimated_missing_samples": 0,
+      "missing_pressure_count": 0,
+      "missing_flow_count": 0,
+      "nonfinite_flow_count": 0,
+      "nonfinite_pressure_count": 0,
+      "negative_flow_count": 0,
+      "pressure_below_firmware_nominal_min_count": 0,
+      "pressure_above_firmware_nominal_max_count": 0,
+      "exact_zero_pressure_count": 48,
+      "exact_zero_pressure_while_flow_active": 48,
+      "pressure_readings_with_missing_leak_label": 243119,
+      "sampling_interval_values_seconds": {
+        "5": 243119
+      }
+    },
+    "validation": {
+      "reading_count": 52104,
+      "duplicate_timestamp_count": 0,
+      "interval_min_seconds": 5.0,
+      "interval_median_seconds": 5.0,
+      "interval_max_seconds": 5.0,
+      "gaps_over_continuity_limit": 0,
+      "estimated_missing_samples": 0,
+      "missing_pressure_count": 0,
+      "missing_flow_count": 0,
+      "nonfinite_flow_count": 0,
+      "nonfinite_pressure_count": 0,
+      "negative_flow_count": 0,
+      "pressure_below_firmware_nominal_min_count": 0,
+      "pressure_above_firmware_nominal_max_count": 0,
+      "exact_zero_pressure_count": 0,
+      "exact_zero_pressure_while_flow_active": 0,
+      "pressure_readings_with_missing_leak_label": 52104,
+      "sampling_interval_values_seconds": {
+        "5": 52104
+      }
+    }
+  },
+  "candidate_thresholds": {
+    "derivation_partition": "train",
+    "assessment_partition": "validation",
+    "test_partition_used": false,
+    "flow_thresholds_lpm": {
+      "flow_p90": 6.065,
+      "flow_p95": 6.3715,
+      "flow_p99": 8.904
+    },
+    "flow_reference_reading_counts": {
+      "flow_p90": 455,
+      "flow_p95": 227,
+      "flow_p99": 47
+    },
+    "low_pressure_thresholds_psi": {
+      "flow_p90": 0.383,
+      "flow_p95": 0.148,
+      "flow_p99": 0.01
+    },
+    "low_pressure_reference_reading_counts": {
+      "flow_p90": 407,
+      "flow_p95": 179,
+      "flow_p99": 7
+    },
+    "low_pressure_quantile": 0.05,
+    "low_pressure_definition": "training pressure P5 among readings with flow >= its candidate flow threshold; exact-zero pressure excluded as potential clipped/fault reading",
+    "pressure_drop_thresholds_psi": {
+      "5": 0.5499999999999998,
+      "15": 0.5500000000000007,
+      "30": 0.5599999999999996,
+      "60": 0.5700000000000003
+    },
+    "pressure_drop_reference_positive_reading_counts": {
+      "5": 119725,
+      "15": 119856,
+      "30": 119456,
+      "60": 119675
+    },
+    "pressure_drop_definition": "training P99 of positive previous-minus-current pressure differences at the specified elapsed-time horizon",
+    "confirmation_durations_seconds": [
+      15,
+      30,
+      60
+    ],
+    "candidate_count": 45,
+    "status": "exploratory statistical candidates; not physically calibrated or validated",
+    "quantile_interpolation": "linear (pandas Series.quantile default)"
+  },
+  "candidate_event_count_by_partition": {
+    "train": 134,
+    "validation": 52
+  },
+  "output_directory": "C:\\Users\\levil\\OneDrive\\Desktop\\AT\\aquatrack\\aquatrack-backend\\experiments\\output\\phase2_actual\\critical_alert_analysis",
+  "outputs": [
+    "analysis_summary.json",
+    "candidate_thresholds.json",
+    "candidate_threshold_comparison.csv",
+    "candidate_alert_events.csv",
+    "active_flow_runs.csv",
+    "sensor_quality_events.csv",
+    "flow_pressure_distributions.png",
+    "pressure_drop_distributions.png",
+    "validation_candidate_events.png",
+    "analysis_report.md",
+    "verification.json",
+    "analyze_critical_alerts.py"
+  ]
+}

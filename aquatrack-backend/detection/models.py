@@ -106,3 +106,36 @@ class MLModelEvaluation(models.Model):
 
     class Meta:
         ordering = ["-evaluated_at"]
+
+
+class Phase2Prediction(models.Model):
+    class Status(models.TextChoices):
+        SCORED = "scored", "Scored"
+        INSUFFICIENT = "insufficient", "Insufficient window data"
+
+    class Mode(models.TextChoices):
+        SHADOW = "shadow", "Shadow"
+        ACTIVE = "active", "Active"
+
+    household = models.ForeignKey(
+        Household, on_delete=models.CASCADE, related_name="phase2_predictions")
+    model_version = models.CharField(max_length=80, default="phase2_actual_isolation_forest")
+    window_start = models.DateTimeField()
+    window_end = models.DateTimeField()
+    status = models.CharField(max_length=16, choices=Status.choices)
+    mode = models.CharField(max_length=8, choices=Mode.choices)
+    anomaly_score = models.FloatField(null=True, blank=True)
+    threshold = models.FloatField()
+    is_anomalous = models.BooleanField(null=True, blank=True)
+    insufficiency_reason = models.CharField(max_length=64, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-window_end"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["household", "model_version", "window_start"],
+                name="uniq_phase2_household_window",
+            )
+        ]
+        indexes = [models.Index(fields=["household", "-window_end"])]

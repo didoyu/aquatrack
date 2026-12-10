@@ -1,0 +1,48 @@
+{
+  "derivation_partition": "train",
+  "assessment_partition": "validation",
+  "test_partition_used": false,
+  "flow_thresholds_lpm": {
+    "flow_p90": 6.065,
+    "flow_p95": 6.3715,
+    "flow_p99": 8.904
+  },
+  "flow_reference_reading_counts": {
+    "flow_p90": 455,
+    "flow_p95": 227,
+    "flow_p99": 47
+  },
+  "low_pressure_thresholds_psi": {
+    "flow_p90": 0.383,
+    "flow_p95": 0.148,
+    "flow_p99": 0.01
+  },
+  "low_pressure_reference_reading_counts": {
+    "flow_p90": 407,
+    "flow_p95": 179,
+    "flow_p99": 7
+  },
+  "low_pressure_quantile": 0.05,
+  "low_pressure_definition": "training pressure P5 among readings with flow >= its candidate flow threshold; exact-zero pressure excluded as potential clipped/fault reading",
+  "pressure_drop_thresholds_psi": {
+    "5": 0.5499999999999998,
+    "15": 0.5500000000000007,
+    "30": 0.5599999999999996,
+    "60": 0.5700000000000003
+  },
+  "pressure_drop_reference_positive_reading_counts": {
+    "5": 119725,
+    "15": 119856,
+    "30": 119456,
+    "60": 119675
+  },
+  "pressure_drop_definition": "training P99 of positive previous-minus-current pressure differences at the specified elapsed-time horizon",
+  "confirmation_durations_seconds": [
+    15,
+    30,
+    60
+  ],
+  "candidate_count": 45,
+  "status": "exploratory statistical candidates; not physically calibrated or validated",
+  "quantile_interpolation": "linear (pandas Series.quantile default)"
+}

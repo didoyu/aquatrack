@@ -22,6 +22,7 @@ from .serializers import (ConsumptionSummarySerializer, DeviceSerializer, Heartb
                           SensorSerializer, SystemLogSerializer, WaterReadingSerializer)
 from .services.dashboard import build_dashboard
 from .services.aggregation import liters_between
+from .services.device_status import prefetch_sensor_status_data
 from .services.ingest import ingest_readings, touch_device
 from .utils import households_for
 from django.conf import settings
@@ -287,7 +288,7 @@ class DeviceViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return (Device.objects.filter(household__in=households_for(self.request.user))
-                .prefetch_related("sensors"))
+                .prefetch_related(prefetch_sensor_status_data()))
 
     def perform_create(self, serializer):
         device = Device(**serializer.validated_data)
