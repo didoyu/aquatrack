@@ -1,11 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { api, errorMessage } from '@/api/client';
 import { Card, Page, PageHeading, Pill, StatCard } from '@/components/ui';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
+import type { AppColors } from '@/constants/theme';
 import { useSessionStore } from '@/store/session';
 import { formatDate, formatMoney, formatNumber } from '@/utils/format';
 import type { AdminUser, DashboardData, Household, MonthlyMetrics, Paginated, Reading } from '@/models/types';
@@ -49,6 +50,8 @@ async function saveSelection(adminId: number, userId: number | null, householdId
 }
 
 function PickerSheet({ visible, title, options, selectedId: currentId, onSelect, onClose, footer }: PickerSheetProps) {
+  const colors = useColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
     <View style={styles.modalRoot}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close selector" style={StyleSheet.absoluteFill} onPress={onClose} />
@@ -86,6 +89,8 @@ function PickerSheet({ visible, title, options, selectedId: currentId, onSelect,
 }
 
 function SelectionField({ label, value, onPress }: { label: string; value: string; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   return <View style={{ gap: 6 }}>
     <Text style={styles.fieldLabel}>{label}</Text>
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.selectionField, pressed && { opacity: 0.8 }]}>
@@ -96,7 +101,7 @@ function SelectionField({ label, value, onPress }: { label: string; value: strin
 }
 
 function sensorTone(status: string): 'neutral' | 'positive' | 'warning' | 'critical' {
-  if (status === 'activity_detected') return 'positive';
+  if (status === 'online' || status === 'activity_detected') return 'positive';
   if (status === 'unverified' || status === 'degraded') return 'warning';
   if (status === 'faulty' || status === 'offline') return 'critical';
   return 'neutral';
@@ -108,6 +113,8 @@ function MonthlyMetricChart({
 }: {
   title: string; unit: string; valueKey: MonthlyMetricKey; metrics: MonthlyMetrics[]; digits: number; money?: boolean;
 }) {
+  const colors = useColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const values = metrics.map((item) => item[valueKey]);
   const max = Math.max(1, ...values.filter((value): value is number => value !== null));
   const formatValue = (value: number | null) => money ? formatMoney(value) : formatNumber(value, digits);
@@ -132,11 +139,12 @@ function MonthlyMetricChart({
 }
 
 export default function AdminDashboardScreen() {
+  const colors = useColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const adminId = useSessionStore((state) => state.user?.id ?? 0);
-  const clearSession = useSessionStore((state) => state.clearSession);
   const setHouseholdId = useSessionStore((state) => state.setHouseholdId);
-  const queryClient = useQueryClient();
   const [selectionReady, setSelectionReady] = useState(false);
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const [userPage, setUserPage] = useState(1);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedHouseholdId, setSelectedHouseholdId] = useState<number | null>(null);
@@ -218,13 +226,15 @@ export default function AdminDashboardScreen() {
     queryFn: async () => (await api.get<Paginated<Reading>>(`/readings/?household=${selectedHousehold?.id}&page_size=20&page=${readingPage}`)).data,
   });
 
-  const refreshing = users.isRefetching || dashboard.isRefetching || monthlyMetrics.isRefetching || readings.isRefetching;
-  const refresh = () => {
-    void users.refetch();
-    if (selectedHousehold) {
-      void dashboard.refetch();
-      void monthlyMetrics.refetch();
-      void readings.refetch();
+  const refresh = async () => {
+    setIsPullRefreshing(true);
+    try {
+      await Promise.all([
+        users.refetch(),
+        ...(selectedHousehold ? [dashboard.refetch(), monthlyMetrics.refetch(), readings.refetch()] : []),
+      ]);
+    } finally {
+      setIsPullRefreshing(false);
     }
   };
   const chooseUser = (id: number) => {
@@ -245,11 +255,6 @@ export default function AdminDashboardScreen() {
     setReadingPage(1);
     setUserPage(page);
   };
-  const logout = async () => {
-    queryClient.clear();
-    await clearSession();
-  };
-
   const userOptions = userList.map((user) => ({ id: user.id, label: displayName(user) }));
   const householdOptions: PickerOption[] = households.map((household: Household) => ({
     id: household.id,
@@ -261,12 +266,11 @@ export default function AdminDashboardScreen() {
     : '';
 
   return <>
-    <Page refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ocean} />}>
+    <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refresh()} tintColor={colors.oceanDeep} />}>
       <PageHeading
-        title="Admin dashboard"
+        title="Admin Dashboard"
         subtitle={selectedUser ? `Viewing ${displayName(selectedUser)}${selectedHousehold ? ` · ${selectedHousehold.name}` : ''}. Usage, leaks, alerts, and billing follow this selection.` : 'Select a household user to view their dashboard.'}
         eyebrow="AQUATRACK · ADMIN"
-        action={<Pressable accessibilityRole="button" onPress={() => void logout()}><Text style={styles.logout}>Log out</Text></Pressable>}
       />
       <Card style={{ gap: 12 }}>
         <Text style={styles.sectionTitle}>Household account</Text>
@@ -305,10 +309,10 @@ export default function AdminDashboardScreen() {
         {monthlyMetrics.isError && <Card><Text style={styles.error}>Could not load monthly metrics: {errorMessage(monthlyMetrics.error)}</Text></Card>}
         {monthlyMetrics.isLoading && <Card><Text style={styles.muted}>Loading monthly comparisons…</Text></Card>}
         {monthlyMetrics.data && <>
-          <MonthlyMetricChart title="Total water consumption" unit="L" valueKey="total_consumption_liters" metrics={monthlyMetrics.data} digits={0} />
-          <MonthlyMetricChart title="Average flow rate" unit="L/min" valueKey="average_flow_rate_lpm" metrics={monthlyMetrics.data} digits={2} />
-          <MonthlyMetricChart title="Average pipe pressure" unit="PSI" valueKey="average_pressure_psi" metrics={monthlyMetrics.data} digits={1} />
-          <MonthlyMetricChart title="Estimated monthly bill" unit="₱" valueKey="estimated_bill_php" metrics={monthlyMetrics.data} digits={2} money />
+          <MonthlyMetricChart title="Total Water Consumption" unit="L" valueKey="total_consumption_liters" metrics={monthlyMetrics.data} digits={0} />
+          <MonthlyMetricChart title="Average Flow Rate" unit="L/min" valueKey="average_flow_rate_lpm" metrics={monthlyMetrics.data} digits={2} />
+          <MonthlyMetricChart title="Average Pipe Pressure" unit="PSI" valueKey="average_pressure_psi" metrics={monthlyMetrics.data} digits={1} />
+          <MonthlyMetricChart title="Estimated Monthly Bill" unit="₱" valueKey="estimated_bill_php" metrics={monthlyMetrics.data} digits={2} money />
         </>}
 
         <Card style={{ gap: 9 }}>
@@ -339,7 +343,7 @@ export default function AdminDashboardScreen() {
     </Page>
     <PickerSheet
       visible={picker === 'users'}
-      title="Select household user"
+      title="Select Household User"
       options={userOptions}
       selectedId={selectedUser?.id ?? null}
       onSelect={chooseUser}
@@ -354,7 +358,7 @@ export default function AdminDashboardScreen() {
     />
     <PickerSheet
       visible={picker === 'households'}
-      title="Select household"
+      title="Select Household"
       options={householdOptions}
       selectedId={selectedHousehold?.id ?? null}
       onSelect={chooseHousehold}
@@ -364,6 +368,8 @@ export default function AdminDashboardScreen() {
 }
 
 function DashboardOverview({ data }: { data: DashboardData }) {
+  const colors = useColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const leak = data.active_leak;
   const billUsage = `Usage: ${formatNumber(data.month_to_date_consumption_cubic_meters, 2)} / ${formatNumber(data.minimum_charge_volume_cubic_meters, 0)} m³${data.month_to_date_consumption_cubic_meters <= data.minimum_charge_volume_cubic_meters ? ' · minimum charge applies' : ''}`;
   const projectedUsage = `Projected use: ${formatNumber(data.projected_consumption_cubic_meters, 2)} / ${formatNumber(data.minimum_charge_volume_cubic_meters, 0)} m³${data.projected_consumption_cubic_meters <= data.minimum_charge_volume_cubic_meters ? ' · minimum charge applies' : ''}`;
@@ -402,18 +408,18 @@ function DashboardOverview({ data }: { data: DashboardData }) {
           <Pill label={device.status} tone={device.status === 'online' ? 'positive' : 'critical'} />
         </View>)
         : <Text style={styles.muted}>No sensor unit is registered yet.</Text>}
-      <Text style={styles.muted}>ESP32 online only confirms the controller is reporting. Flow pulses require water movement; plausible pressure voltage alone does not prove sensor health.</Text>
+      <Text style={styles.muted}>Sensor online means fresh telemetry is arriving, not that wiring is proven healthy. Flow pulses require water movement; plausible pressure voltage alone does not prove sensor health.</Text>
     </Card>
   </>;
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: AppColors) {
+  return StyleSheet.create({
   sectionTitle: { color: colors.ink, fontSize: 15, fontWeight: '800' },
   muted: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   error: { color: colors.critical, fontSize: 12, lineHeight: 18 },
-  logout: { color: colors.ocean, fontSize: 13, fontWeight: '800' },
   fieldLabel: { color: colors.muted, fontSize: 11, fontWeight: '700' },
-  selectionField: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 13, borderRadius: 9, borderWidth: 1, borderColor: colors.line, backgroundColor: '#f7fbfc' },
+  selectionField: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 13, borderRadius: 9, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.input },
   selectionText: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: '700' },
   sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 2 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
@@ -442,4 +448,5 @@ const styles = StyleSheet.create({
   optionSubtitle: { color: colors.muted, fontSize: 11, marginTop: 3 },
   emptyOption: { color: colors.muted, paddingVertical: 18, textAlign: 'center' },
   sheetFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line },
-});
+  });
+}

@@ -1,26 +1,37 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { RefreshControl, Text, View } from 'react-native';
 import { api } from '@/api/client';
 import { Card, ErrorState, LoadingState, Page, PageHeading, StatCard } from '@/components/ui';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
 import { useHousehold } from '@/hooks/useHousehold';
 import { Forecast } from '@/models/types';
 import { formatMoney, formatNumber } from '@/utils/format';
 
 export default function BillingScreen() {
+  const colors = useColors();
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const { household, isLoading: householdsLoading } = useHousehold();
   const forecast = useQuery({
     queryKey: ['forecast', household?.id],
     enabled: !!household,
     queryFn: async () => (await api.get<Forecast>(`/billing/forecast/?household=${household?.id}`)).data,
   });
+  const refreshForecast = async () => {
+    setIsPullRefreshing(true);
+    try {
+      await forecast.refetch();
+    } finally {
+      setIsPullRefreshing(false);
+    }
+  };
 
   if (householdsLoading || forecast.isLoading) return <LoadingState label="Calculating your bill estimate" />;
   if (forecast.isError || !forecast.data) return <ErrorState message="Could not load your bill forecast." onRetry={() => void forecast.refetch()} />;
   const data = forecast.data;
 
-  return <Page refreshControl={<RefreshControl refreshing={forecast.isRefetching} onRefresh={() => void forecast.refetch()} tintColor={colors.ocean} />}>
-    <PageHeading title="Current bill & forecast" subtitle={data.schedule} eyebrow="COWD BILLING" />
+  return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refreshForecast()} tintColor={colors.oceanDeep} />}>
+    <PageHeading title="Current Bill & Forecast" subtitle={data.schedule} eyebrow="COWD BILLING" />
     <Card style={{ backgroundColor: colors.ocean, borderColor: colors.ocean }}>
       <Text style={{ color: '#d9f7fa', fontSize: 12, fontWeight: '700' }}>Current bill to date</Text>
       <Text style={{ color: '#fff', fontSize: 34, fontWeight: '900', marginTop: 8 }}>{formatMoney(data.current_bill)}</Text>
@@ -45,7 +56,7 @@ export default function BillingScreen() {
         <Text style={{ color: colors.ink, fontWeight: '800' }}>{formatMoney(item.amount)}</Text>
       </View>)}
     </Card>
-    {data.pressure_signal?.possible_leak && <Card style={{ backgroundColor: colors.warningLight, borderColor: '#efdfb8' }}>
+    {data.pressure_signal?.possible_leak && <Card style={{ backgroundColor: colors.warningLight, borderColor: colors.warningBorder }}>
       <Text style={{ color: colors.warning, fontWeight: '800' }}>Possible pressure-related leak risk</Text>
       <Text style={{ color: colors.ink, marginTop: 5, lineHeight: 20 }}>Pressure is {data.pressure_signal.drop_percent}% below its recent baseline. The projected bill uses measured water volume; a leak may increase future usage.</Text>
     </Card>}

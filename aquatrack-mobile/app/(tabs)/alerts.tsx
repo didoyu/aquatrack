@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert as NativeAlert, Linking, Pressable, RefreshControl, Switch, Text, View } from 'react-native';
 import { api, errorMessage } from '@/api/client';
 import { Card, ErrorState, LoadingState, Page, PageHeading, Pill } from '@/components/ui';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
 import { useHousehold } from '@/hooks/useHousehold';
 import { Alert, Paginated } from '@/models/types';
 import {
@@ -14,8 +14,10 @@ import {
 import { formatDate } from '@/utils/format';
 
 export default function AlertsScreen() {
+  const colors = useColors();
   const queryClient = useQueryClient();
   const [pushStatus, setPushStatus] = useState('');
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const { household, isLoading: householdsLoading } = useHousehold();
   const profile = useQuery({
     queryKey: ['profile'],
@@ -32,6 +34,14 @@ export default function AlertsScreen() {
     enabled: !!household,
     queryFn: async () => (await api.get<Paginated<Alert>>(`/alerts/?household=${household?.id}`)).data.results,
   });
+  const refreshAlerts = async () => {
+    setIsPullRefreshing(true);
+    try {
+      await alerts.refetch();
+    } finally {
+      setIsPullRefreshing(false);
+    }
+  };
   const markRead = useMutation({
     mutationFn: async (id: number) => api.post(`/alerts/${id}/read/`),
     onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['alerts', household?.id] }),
@@ -71,7 +81,7 @@ export default function AlertsScreen() {
   if (alerts.isError) return <ErrorState message="Could not load alerts." onRetry={() => void alerts.refetch()} />;
   const unread = alerts.data?.filter((alert) => !alert.is_read).length ?? 0;
 
-  return <Page refreshControl={<RefreshControl refreshing={alerts.isRefetching} onRefresh={() => void alerts.refetch()} tintColor={colors.ocean} />}>
+  return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refreshAlerts()} tintColor={colors.oceanDeep} />}>
     <PageHeading title="Alerts" subtitle={household?.name ?? 'Leak warnings and sensor notices'} eyebrow="NOTIFICATIONS" action={unread > 0 ? <Pill label={`${unread} new`} tone="warning" /> : undefined} />
     <Card>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>

@@ -89,7 +89,7 @@ export default function HouseholdDashboard({ household, adminView = false }) {
           <span className={`badge ${device.status}`}>{device.status}</span>
         </div>)}</div>
         : <p className="muted">No device registered yet.</p>}
-      <p className="muted sensor-health-note">ESP32 online only confirms the controller is reporting. Sensor hardware is unverified until tested: flow pulses require water movement, and an in-range pressure voltage alone cannot confirm the pressure sensor is connected.</p>
+      <p className="muted sensor-health-note">Sensor online means fresh telemetry is arriving, not that wiring is proven healthy. Flow pulses require water movement, and an in-range pressure voltage alone cannot confirm the pressure sensor is connected.</p>
     </div>
   </>;
 }

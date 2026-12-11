@@ -56,6 +56,17 @@ class AdminUsersApiTests(TestCase):
 
 
 class RegistrationAddressTests(TestCase):
+    def test_registration_rejects_short_passwords(self):
+        response = APIClient().post("/api/auth/register/", {
+            "email": "new-homeowner@example.com",
+            "password": "short-pass",
+            "first_name": "New",
+            "last_name": "Homeowner",
+        }, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("password", response.data)
+
     def test_registration_saves_separate_household_location_fields(self):
         response = APIClient().post("/api/auth/register/", {
             "email": "new-homeowner@example.com",
@@ -90,6 +101,22 @@ class RegistrationAddressTests(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data["user"]["first_name"], "Dave")
         self.assertEqual(response.data["user"]["last_name"], "Cailing")
+
+
+class PasswordPolicyTests(TestCase):
+    def test_password_change_rejects_short_passwords(self):
+        user = get_user_model().objects.create_user(
+            email="password-owner@example.com", password="Current-Strong-123!")
+        client = APIClient()
+        client.force_authenticate(user)
+
+        response = client.post("/api/auth/change-password/", {
+            "old_password": "Current-Strong-123!",
+            "new_password": "short-pass",
+        }, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("new_password", response.data)
 
 
 class AdminBrandingTests(TestCase):

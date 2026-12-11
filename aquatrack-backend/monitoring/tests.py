@@ -129,6 +129,9 @@ class DeviceStatusTests(TestCase):
         )
         flow_sensor = Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.FLOW)
         pressure_sensor = Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.PRESSURE)
+        self.assertEqual(flow_sensor.connection_status, Sensor.Status.FAULTY)
+        self.assertEqual(pressure_sensor.connection_status, Sensor.Status.FAULTY)
+
         now = timezone.now()
         for seconds_ago in range(3):
             WaterReading.objects.create(
@@ -140,7 +143,7 @@ class DeviceStatusTests(TestCase):
                 pressure_level=None,
             )
 
-        self.assertEqual(flow_sensor.connection_status, "unverified")
+        self.assertEqual(flow_sensor.connection_status, Device.Status.ONLINE)
         self.assertEqual(pressure_sensor.connection_status, Sensor.Status.FAULTY)
 
         device_response = self.client.get(f"/api/devices/?household={self.household.id}")
@@ -162,7 +165,7 @@ class DeviceStatusTests(TestCase):
         self.assertEqual(flow_sensor.connection_status, Device.Status.OFFLINE)
         self.assertEqual(pressure_sensor.connection_status, Device.Status.OFFLINE)
 
-    def test_recent_esp32_samples_do_not_claim_unverified_sensors_are_online(self):
+    def test_fresh_sensor_readings_are_online_even_when_flow_is_zero(self):
         device = Device.objects.create(
             household=self.household,
             device_name="ESP32 only",
@@ -183,16 +186,16 @@ class DeviceStatusTests(TestCase):
             sampling_interval=5,
         )
 
-        self.assertEqual(flow_sensor.connection_status, "unverified")
-        self.assertEqual(pressure_sensor.connection_status, "unverified")
+        self.assertEqual(flow_sensor.connection_status, Device.Status.ONLINE)
+        self.assertEqual(pressure_sensor.connection_status, Device.Status.ONLINE)
 
         response = self.client.get(f"/api/households/{self.household.id}/dashboard/")
         statuses = {
             sensor["sensor_type"]: sensor["connection_status"]
             for sensor in response.data["devices"][0]["sensors"]
         }
-        self.assertEqual(statuses[Sensor.SensorType.FLOW], "unverified")
-        self.assertEqual(statuses[Sensor.SensorType.PRESSURE], "unverified")
+        self.assertEqual(statuses[Sensor.SensorType.FLOW], Device.Status.ONLINE)
+        self.assertEqual(statuses[Sensor.SensorType.PRESSURE], Device.Status.ONLINE)
 
 
 class MonthlyMetricsTests(TestCase):
@@ -405,8 +408,8 @@ class ESP32IngestTests(TestCase):
         self.assertEqual(
             set(sensor_logs.values_list("message", flat=True)),
             {
-                "Flow (YF-S201) on ESP32-01 has pulse activity; verify it with a known-flow test.",
-                "Pressure (DFRobot Gravity) on ESP32-01 is reporting; physical sensor health is unverified.",
+                "Flow (YF-S201) on ESP32-01 is receiving fresh telemetry.",
+                "Pressure (DFRobot Gravity) on ESP32-01 is receiving fresh telemetry.",
             },
         )
 

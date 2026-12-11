@@ -1,10 +1,12 @@
 import { Redirect } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { RefreshControl, Text, View } from 'react-native';
 import { api, errorMessage } from '@/api/client';
 import { Card, LoadingState, Page, PageHeading, Pill } from '@/components/ui';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
+import type { AppColors } from '@/constants/theme';
 import { useSessionStore } from '@/store/session';
 import { formatDate, formatNumber } from '@/utils/format';
 import type { AdminDevice, Paginated, SystemLog } from '@/models/types';
@@ -32,6 +34,9 @@ function uptimeLabel(seconds: number | null) {
 }
 
 export default function AdminDevicesLogsScreen() {
+  const colors = useColors();
+  const styles = createStyles(colors);
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const isAdmin = useSessionStore((state) => state.user?.is_superuser === true);
   const devices = useQuery({
     queryKey: ['admin-devices'],
@@ -50,13 +55,13 @@ export default function AdminDevicesLogsScreen() {
   if (devices.isLoading && logs.isLoading) return <LoadingState label="Loading devices and system logs" />;
 
   const refresh = () => {
-    void devices.refetch();
-    void logs.refetch();
+    setIsPullRefreshing(true);
+    void Promise.all([devices.refetch(), logs.refetch()])
+      .finally(() => setIsPullRefreshing(false));
   };
-  const refreshing = devices.isRefetching || logs.isRefetching;
 
-  return <Page refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ocean} />}>
-    <PageHeading title="Devices & logs" subtitle="ESP32 connectivity, sensor status, latest diagnostics, and system events." eyebrow="AQUATRACK · ADMIN" />
+  return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={refresh} tintColor={colors.oceanDeep} />}>
+    <PageHeading title="Devices & Logs" subtitle="ESP32 connectivity, sensor status, latest diagnostics, and system events." eyebrow="AQUATRACK · ADMIN" />
     <Card style={{ gap: 11 }}>
       <View style={styles.sectionHeading}>
         <Text style={styles.sectionTitle}>Devices</Text>
@@ -99,7 +104,7 @@ export default function AdminDevicesLogsScreen() {
       })}
       <View style={styles.note}>
         <MaterialCommunityIcons name="information-outline" size={18} color={colors.ocean} />
-        <Text style={styles.noteText}>ESP32 online only confirms the controller is reporting. Flow pulses require water movement; plausible pressure voltage alone does not prove sensor health.</Text>
+        <Text style={styles.noteText}>Sensor online means fresh telemetry is arriving, not that wiring is proven healthy. Flow pulses require water movement; plausible pressure voltage alone does not prove sensor health.</Text>
       </View>
     </Card>
 
@@ -123,7 +128,8 @@ export default function AdminDevicesLogsScreen() {
   </Page>;
 }
 
-const styles = {
+function createStyles(colors: AppColors) {
+  return {
   sectionHeading: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: 8 },
   sectionTitle: { color: colors.ink, fontSize: 15, fontWeight: '800' as const },
   muted: { color: colors.muted, fontSize: 11, lineHeight: 17 },
@@ -132,7 +138,7 @@ const styles = {
   deviceHeading: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: 10 },
   deviceName: { color: colors.ink, fontSize: 14, fontWeight: '800' as const },
   pills: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 6 },
-  telemetry: { gap: 4, padding: 11, borderRadius: 8, backgroundColor: '#f4f9fa' },
+  telemetry: { gap: 4, padding: 11, borderRadius: 8, backgroundColor: colors.surfaceAlt },
   telemetryTitle: { color: colors.ink, fontSize: 12, fontWeight: '800' as const, marginBottom: 2 },
   deviceFooter: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, gap: 8 },
   note: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, gap: 8, paddingTop: 6 },
@@ -140,4 +146,5 @@ const styles = {
   logRow: { gap: 5, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.line },
   logTop: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: 8 },
   logMessage: { color: colors.ink, fontSize: 13, lineHeight: 18 },
-};
+  };
+}

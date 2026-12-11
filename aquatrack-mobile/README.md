@@ -13,12 +13,12 @@ React Native app for AquaTrack, built with Expo SDK 58 and Expo Router. It uses 
 
 ## Connect to the backend
 
-For a physical phone, set `EXPO_PUBLIC_API_URL` in `.env.local` to the computer's LAN IP and keep the phone and computer on the same Wi-Fi. Do not use `localhost` from Expo Go on a physical phone. This workspace currently uses `http://192.168.18.223:8000/api`; the LAN IP can change, so use the address printed by `start.mjs` if it differs.
+For a physical phone, set `EXPO_PUBLIC_API_URL` in `.env.local` to the computer's current LAN IP and keep the phone and computer on the same Wi-Fi. Do not use `localhost` from Expo Go on a physical phone. This computer currently uses `http://192.168.1.8:8000/api`; the LAN IP can change, so use the address printed by `start.mjs` if it differs. The app requires this variable rather than falling back to a stale IP.
 
 For this workspace, the current LAN URL is:
 
 ```text
-http://192.168.18.223:8000/api
+http://192.168.1.8:8000/api
 ```
 
 For the Android Studio emulator, use `http://10.0.2.2:8000/api` instead. `.env.local` is ignored by Git.
@@ -30,11 +30,11 @@ For the Android Studio emulator, use `http://10.0.2.2:8000/api` instead. `.env.l
 ```powershell
 cd aquatrack-backend
 .\.venv\Scripts\python.exe manage.py migrate
-$env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,192.168.18.223"
+$env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,192.168.1.8"
 .\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:8000
 ```
 
-If your `.env` sets `DJANGO_ALLOWED_HOSTS`, include the computer's LAN IP there too. Allow Python through Windows Firewall on the private network if the phone cannot connect.
+If your `.env` sets `DJANGO_ALLOWED_HOSTS`, include the computer's current LAN IP there too. Firewall restrictions are deferred until deployment; for local testing, keep both devices on the same trusted Wi-Fi.
 
 2. In another terminal, start Expo (restart it with `--clear` after changing `.env.local` so the new API URL is bundled):
 
@@ -50,7 +50,9 @@ Create a homeowner account in the app or sign in with an existing account. Publi
 ## Mobile features
 
 - Login and homeowner registration with show/hide password controls, capitalized name initials, an 8-character minimum password, and separate zone, barangay, municipality/city, and province fields
+- Top-left app menu with logout, a saved dark-mode preference, and an "Update app" link to the project's GitHub Releases page
 - Securely persisted JWT session and access-token refresh
+- Dashboard polling continues in the background without showing a refresh spinner; the spinner appears only during a manual pull-to-refresh
 - Household dashboard with 3-second refresh, current flow, cumulative meter volume, per-sensor status, and pull-to-refresh
 - Superuser admin dashboard with selectable household users, dashboard metrics, monthly comparisons, sensor readings, and a separate Devices & logs screen with live diagnostics
 - Monthly comparisons for water consumption and estimated bills (totals) plus average pressure and flow, with daily/weekly summaries and recent readings

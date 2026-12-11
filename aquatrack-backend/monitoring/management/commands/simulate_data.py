@@ -3,7 +3,7 @@
     python manage.py simulate_data --days 30
     python manage.py simulate_data --days 5 --leak-hours 60 --detect     # triggers Stage 1 + Stage 2
 
-Creates a demo homeowner account if missing: demo@aquatrack.local / demo12345
+Creates a demo homeowner account without a usable password.
 """
 import math
 import random
@@ -44,8 +44,8 @@ class Command(BaseCommand):
         rng = random.Random(o["seed"])
         owner, _ = User.objects.get_or_create(email="demo@aquatrack.local", defaults={
             "first_name": "Demo", "last_name": "Homeowner", "role": "homeowner"})
-        if not owner.has_usable_password():
-            owner.set_password("demo12345"); owner.save()
+        owner.set_unusable_password()
+        owner.save(update_fields=["password"])
         household, _ = Household.objects.get_or_create(owner=owner, name="Demo Home",
                                                        defaults={"address": "Cagayan de Oro City"})
         device = Device.objects.filter(household=household).first()
@@ -109,4 +109,4 @@ class Command(BaseCommand):
             for k in range(0, len(stored), 1440):
                 process_readings(household.pk, stored[k:k + 1440])
         self.stdout.write(self.style.SUCCESS(
-            f"Done: household id={household.pk}. Login demo@aquatrack.local / demo12345"))
+            f"Done: household id={household.pk}. Demo account login is disabled."))

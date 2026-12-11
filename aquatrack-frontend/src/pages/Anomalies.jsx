@@ -9,7 +9,7 @@ export default function Anomalies() {
   const act = (id, action) => api(`/leaks/${id}/${action}/`, { method: "POST", body: {} }).then(reload);
   const names = ["Monitoring", "Stage 1 warning", "Stage 2 critical"];
 
-  return <><h1>Leak detection</h1><p className="sub">Stage 1 alerts after 24 hours of abnormal flow. Stage 2 after 48 hours.</p>{error && <p className="err">{error}</p>}
+  return <><h1>Leak Detection</h1><p className="sub">Stage 1 alerts after 24 hours of abnormal flow. Stage 2 after 48 hours.</p>{error && <p className="err">{error}</p>}
     {data?.results?.length === 0 && <p className="muted">No anomalies recorded. Good news.</p>}
     {data?.results?.map((leak) => <div className="card" key={leak.id} style={{ marginBottom: 14 }}>
       <h2><span className={`badge s${leak.stage}`}>{names[leak.stage]}</span> {leak.classification} <span className="muted">· {leak.status}</span></h2>

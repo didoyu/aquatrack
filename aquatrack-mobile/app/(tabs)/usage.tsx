@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { api } from '@/api/client';
 import { Card, ErrorState, LoadingState, Page, PageHeading } from '@/components/ui';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
 import { useHousehold } from '@/hooks/useHousehold';
 import { MonthlyMetrics, Reading, UsageSummary, Paginated } from '@/models/types';
 import { formatDate, formatMoney, formatNumber } from '@/utils/format';
@@ -11,10 +11,10 @@ import { formatDate, formatMoney, formatNumber } from '@/utils/format';
 const periods = ['daily', 'weekly', 'monthly'] as const;
 type Period = typeof periods[number];
 const monthlyMetricOptions = [
-  { key: 'consumption', label: 'Consumption', title: 'Water consumption', unit: 'L', digits: 0 },
-  { key: 'billing', label: 'Bill', title: 'Estimated bill', unit: '₱', digits: 2 },
-  { key: 'pressure', label: 'Pressure', title: 'Average pressure', unit: 'PSI', digits: 1 },
-  { key: 'flow', label: 'Flow', title: 'Average flow rate', unit: 'L/min', digits: 2 },
+  { key: 'consumption', label: 'Consumption', title: 'Water Consumption', unit: 'L', digits: 0 },
+  { key: 'billing', label: 'Bill', title: 'Estimated Bill', unit: '₱', digits: 2 },
+  { key: 'pressure', label: 'Pressure', title: 'Average Pressure', unit: 'PSI', digits: 1 },
+  { key: 'flow', label: 'Flow', title: 'Average Flow Rate', unit: 'L/min', digits: 2 },
 ] as const;
 type MonthlyMetricKey = typeof monthlyMetricOptions[number]['key'];
 
@@ -32,9 +32,11 @@ function formatMonthlyValue(value: number | null, metric: MonthlyMetricKey, digi
 }
 
 export default function UsageScreen() {
+  const colors = useColors();
   const [period, setPeriod] = useState<Period>('daily');
   const [monthlyMetric, setMonthlyMetric] = useState<MonthlyMetricKey>('consumption');
   const [selectedMonth, setSelectedMonth] = useState('');
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const { household, isLoading: householdsLoading } = useHousehold();
   const monthlyMetrics = useQuery({
     queryKey: ['monthly-metrics', household?.id],
@@ -52,6 +54,14 @@ export default function UsageScreen() {
     enabled: !!household,
     queryFn: async () => (await api.get<Paginated<Reading>>(`/readings/?household=${household?.id}&page_size=12`)).data.results,
   });
+  const refreshUsage = async () => {
+    setIsPullRefreshing(true);
+    try {
+      await Promise.all([usage.refetch(), readings.refetch(), monthlyMetrics.refetch()]);
+    } finally {
+      setIsPullRefreshing(false);
+    }
+  };
 
   if (householdsLoading || usage.isLoading) return <LoadingState label="Loading water usage" />;
   if (usage.isError) return <ErrorState message="Could not load water usage." onRetry={() => void usage.refetch()} />;
@@ -66,8 +76,8 @@ export default function UsageScreen() {
     ? new Date(`${selectedMonthlyData.month}T12:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
     : '';
 
-  return <Page refreshControl={<RefreshControl refreshing={usage.isRefetching || readings.isRefetching || monthlyMetrics.isRefetching} onRefresh={() => { void usage.refetch(); void readings.refetch(); void monthlyMetrics.refetch(); }} tintColor={colors.ocean} />}>
-    <PageHeading title="Usage history" subtitle={household?.name ?? 'Water consumption over time'} eyebrow="MONTHLY COMPARISONS" />
+  return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refreshUsage()} tintColor={colors.oceanDeep} />}>
+    <PageHeading title="Usage History" subtitle={household?.name ?? 'Water consumption over time'} eyebrow="MONTHLY COMPARISONS" />
     <Card>
       <Text style={{ color: colors.ink, fontWeight: '800', fontSize: 15 }}>Compare monthly metrics</Text>
       <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 5 }}>Consumption and bills are monthly totals. Pressure and flow show monthly averages.</Text>
@@ -79,7 +89,7 @@ export default function UsageScreen() {
             accessibilityRole="button"
             accessibilityState={{ selected }}
             onPress={() => setMonthlyMetric(option.key)}
-            style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 7, backgroundColor: selected ? colors.ocean : '#e7f1f3' }}
+            style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 7, backgroundColor: selected ? colors.ocean : colors.surfaceAlt }}
           >
             <Text style={{ color: selected ? '#fff' : colors.muted, fontWeight: '700', fontSize: 12 }}>{option.label}</Text>
           </Pressable>;
@@ -116,7 +126,7 @@ export default function UsageScreen() {
       {selectedMonthlyData && <View style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12, marginTop: 4 }}>
         <Text style={{ color: colors.ink, fontWeight: '800', fontSize: 13, marginBottom: 8 }}>{selectedMonthLabel} summary</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {monthlyMetricOptions.map((option) => <View key={option.key} style={{ width: '48%', padding: 9, borderRadius: 7, backgroundColor: '#f3f8f9' }}>
+          {monthlyMetricOptions.map((option) => <View key={option.key} style={{ width: '48%', padding: 9, borderRadius: 7, backgroundColor: colors.surfaceAlt }}>
             <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '700' }}>{option.label}</Text>
             <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '800', marginTop: 3 }}>
               {formatMonthlyValue(monthlyMetricValue(selectedMonthlyData, option.key), option.key, option.digits)}{option.key === 'billing' ? '' : ` ${option.unit}`}
@@ -127,7 +137,7 @@ export default function UsageScreen() {
     </Card>
     <Card>
       <Text style={{ color: colors.ink, fontWeight: '800', fontSize: 15 }}>Water consumption summaries</Text>
-    <View style={{ flexDirection: 'row', padding: 4, borderRadius: 9, backgroundColor: '#e7f1f3', gap: 4 }}>
+    <View style={{ flexDirection: 'row', padding: 4, borderRadius: 9, backgroundColor: colors.surfaceAlt, gap: 4 }}>
       {periods.map((value) => <Pressable key={value} onPress={() => setPeriod(value)} style={{ flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 7, backgroundColor: period === value ? colors.surface : 'transparent' }}><Text style={{ color: period === value ? colors.ocean : colors.muted, fontWeight: '700', textTransform: 'capitalize' }}>{value}</Text></Pressable>)}
     </View>
       <Text style={{ color: colors.ink, fontWeight: '800', fontSize: 15 }}>Liters used · {period}</Text>

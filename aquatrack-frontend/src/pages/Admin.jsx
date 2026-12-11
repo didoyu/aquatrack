@@ -15,7 +15,7 @@ export default function Admin() {
   const logs = useLoad(() => api("/logs/?page_size=20"), [], 5000);
 
   return <>
-    <h1>Devices &amp; logs</h1>
+    <h1>Devices &amp; Logs</h1>
     <p className="sub">Review ESP32 connectivity, sensor status, live diagnostics, and system events. Select a household user from Dashboard to view their water usage and readings.</p>
     <div className="card">
       <div className="card-title-row"><h2>Devices</h2><span className="muted">Live diagnostics refresh every 5 seconds</span></div>
@@ -36,7 +36,7 @@ export default function Admin() {
           </tr>;
         })}</tbody>
       </table>
-      <p className="sub">ESP32 online only confirms the controller is reporting. Sensor states stay unverified unless activity is observed: test flow with water running, and do not treat an in-range pressure voltage alone as proof that the pressure sensor is connected. Values are from the latest sample, not a live meter read.</p>
+      <p className="sub">Sensor online means fresh telemetry is arriving, not that wiring is proven healthy. Test flow with water running; an in-range pressure voltage alone does not prove the sensor is connected. Values are from the latest sample, not a live meter read.</p>
     </div>
     <div className="card" style={{ marginTop: 16 }}>
       <div className="card-title-row"><h2>System logs</h2><span className="muted">Refreshes every 5 seconds</span></div>

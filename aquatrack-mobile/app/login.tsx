@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -6,12 +6,15 @@ import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, errorMessage } from '@/api/client';
 import { PrimaryButton } from '@/components/ui';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
+import type { AppColors } from '@/constants/theme';
 import { useSessionStore, User } from '@/store/session';
 
 type AuthResponse = { access: string; refresh: string; user: User };
 
 export default function LoginScreen() {
+  const colors = useColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const hydrated = useSessionStore((state) => state.hydrated);
   const user = useSessionStore((state) => state.user);
   const setSession = useSessionStore((state) => state.setSession);
@@ -93,7 +96,8 @@ export default function LoginScreen() {
   </KeyboardAvoidingView></SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: AppColors) {
+  return StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas },
   content: { flexGrow: 1, justifyContent: 'center', padding: 22 },
   logo: { width: 58, height: 64, marginBottom: 13 },
@@ -102,12 +106,13 @@ const styles = StyleSheet.create({
   form: { gap: 12, padding: 18, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   title: { color: colors.ink, fontSize: 21, fontWeight: '800' },
   helper: { color: colors.muted, fontSize: 13, marginTop: -7, marginBottom: 4 },
-  input: { minHeight: 48, paddingHorizontal: 13, borderWidth: 1, borderColor: colors.line, borderRadius: 8, backgroundColor: '#fbfefe', color: colors.ink, fontSize: 15 },
-  passwordRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.line, borderRadius: 8, backgroundColor: '#fbfefe' },
+  input: { minHeight: 48, paddingHorizontal: 13, borderWidth: 1, borderColor: colors.line, borderRadius: 8, backgroundColor: colors.input, color: colors.ink, fontSize: 15 },
+  passwordRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.line, borderRadius: 8, backgroundColor: colors.input },
   passwordInput: { minWidth: 0, minHeight: 46, flex: 1, paddingHorizontal: 13, color: colors.ink, fontSize: 15 },
   passwordToggle: { minHeight: 46, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 13 },
   error: { color: colors.critical, fontSize: 13 },
   switchMode: { alignItems: 'center', paddingVertical: 7 },
   switchText: { color: colors.muted, fontSize: 13 },
   footer: { marginTop: 22, color: colors.muted, textAlign: 'center', fontSize: 11 },
-});
+  });
+}

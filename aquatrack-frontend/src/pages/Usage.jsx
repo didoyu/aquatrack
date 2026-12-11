@@ -53,25 +53,25 @@ const metricDetails = {
 
 const monthlyMetricDetails = {
   consumption: {
-    title: "Monthly water consumption (L)",
+    title: "Monthly Water Consumption (L)",
     description: "Total water consumed during each month.",
     field: "total_consumption_liters",
     digits: 0,
   },
   billing: {
-    title: "Estimated monthly bill (₱)",
+    title: "Estimated Monthly Bill (₱)",
     description: "Estimated monthly charge using the active water rates.",
     field: "estimated_bill_php",
     digits: 2,
   },
   pressure: {
-    title: "Average monthly pipe pressure (PSI)",
+    title: "Average Monthly Pipe Pressure (PSI)",
     description: "Average of the valid pressure readings recorded each month.",
     field: "average_pressure_psi",
     digits: 1,
   },
   flow: {
-    title: "Average monthly flow rate (L/min)",
+    title: "Average Monthly Flow Rate (L/min)",
     description: "Average sensor flow rate recorded each month.",
     field: "average_flow_rate_lpm",
     digits: 2,
@@ -189,7 +189,7 @@ export default function Usage() {
     setSelectedDay("");
   };
 
-  return <><h1>Usage history</h1><p className="sub">Compare monthly consumption, estimated bills, pressure and flow, then inspect a selected month by day and hour.</p>
+  return <><h1>Usage History</h1><p className="sub">Compare monthly consumption, estimated bills, pressure and flow, then inspect a selected month by day and hour.</p>
     <div className="card chart-section">
       <div className="card-title-row"><h2>{monthlyMetricDetailsForChart.title}</h2><div className="chart-filters">
         <label className="month-picker">Compare metric <select value={monthlyMetric} onChange={(event) => setMonthlyMetric(event.target.value)}>

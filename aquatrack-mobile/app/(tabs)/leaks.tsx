@@ -3,15 +3,17 @@ import { useState } from 'react';
 import { Alert as NativeAlert, Pressable, RefreshControl, Text, View } from 'react-native';
 import { api, errorMessage } from '@/api/client';
 import { Card, ErrorState, LoadingState, Page, PageHeading, Pill } from '@/components/ui';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
 import { useHousehold } from '@/hooks/useHousehold';
 import { Leak, Paginated } from '@/models/types';
 import { formatDate, formatNumber } from '@/utils/format';
 
 export default function LeaksScreen() {
+  const colors = useColors();
   const queryClient = useQueryClient();
   const { household, isLoading: householdsLoading } = useHousehold();
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const leaks = useQuery({
     queryKey: ['leaks', household?.id],
     enabled: !!household,
@@ -23,12 +25,20 @@ export default function LeaksScreen() {
     onError: (error) => NativeAlert.alert('Could not update leak status', errorMessage(error)),
     onSettled: () => setBusyId(null),
   });
+  const refreshLeaks = async () => {
+    setIsPullRefreshing(true);
+    try {
+      await leaks.refetch();
+    } finally {
+      setIsPullRefreshing(false);
+    }
+  };
 
   if (householdsLoading || leaks.isLoading) return <LoadingState label="Loading leak history" />;
   if (leaks.isError) return <ErrorState message="Could not load leak detections." onRetry={() => void leaks.refetch()} />;
 
-  return <Page refreshControl={<RefreshControl refreshing={leaks.isRefetching} onRefresh={() => void leaks.refetch()} tintColor={colors.ocean} />}>
-    <PageHeading title="Leak detection" subtitle="Sensor-detected anomalies and suggested next steps." eyebrow="WATER SAFETY" />
+  return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refreshLeaks()} tintColor={colors.oceanDeep} />}>
+    <PageHeading title="Leak Detection" subtitle="Sensor-detected anomalies and suggested next steps." eyebrow="WATER SAFETY" />
     {!leaks.data?.length && <Card><Text style={{ color: colors.positive, fontWeight: '800', fontSize: 15 }}>No anomalies recorded</Text><Text style={{ color: colors.muted, marginTop: 5, lineHeight: 20 }}>Your household has no recorded leak events.</Text></Card>}
     {leaks.data?.map((leak) => {
       const tone = leak.stage >= 2 ? 'critical' : leak.stage === 1 ? 'warning' : 'neutral';

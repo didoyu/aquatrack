@@ -1,16 +1,17 @@
 import { Link, Stack } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
 
 export default function NotFoundScreen() {
+  const colors = useColors();
   return (
     <>
       <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn&apos;t exist.</Text>
+      <View style={[styles.container, { backgroundColor: colors.canvas }]}>
+        <Text style={[styles.title, { color: colors.ink }]}>This screen doesn&apos;t exist.</Text>
 
         <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
+          <Text style={[styles.linkText, { color: colors.oceanDeep }]}>Go to home screen!</Text>
         </Link>
       </View>
     </>
@@ -23,10 +24,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
-    backgroundColor: colors.canvas,
   },
   title: {
-    color: colors.ink,
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -36,6 +35,5 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: 14,
-    color: colors.ocean,
   },
 });

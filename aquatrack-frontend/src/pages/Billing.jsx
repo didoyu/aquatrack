@@ -10,7 +10,7 @@ export default function Billing() {
   if (error) return <p className="err">{error}</p>;
   if (!forecast) return <p className="muted">Calculating…</p>;
 
-  return <><h1>Current bill &amp; forecast</h1><p className="sub">Based on the COWD tiered residential rate ({forecast.schedule}).</p>
+  return <><h1>Current Bill &amp; Forecast</h1><p className="sub">Based on the COWD tiered residential rate ({forecast.schedule}).</p>
     <div className="grid"><div className="card hero stat"><small>Current bill to date</small><b>{peso(forecast.current_bill)}</b></div>
       <div className="card stat"><small>Projected bill at month end</small><b>{peso(forecast.predicted_bill)}</b><small>Projected use: {fmt(forecast.predicted_consumption, 2)} / {fmt(forecast.minimum_charge_volume, 0)} cu.m{forecast.predicted_consumption <= forecast.minimum_charge_volume ? " - minimum charge applies" : ""}</small></div>
       <div className="card stat"><small>Used so far</small><b>{fmt(forecast.consumed_to_date, 2)} cu.m</b></div>

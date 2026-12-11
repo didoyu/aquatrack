@@ -1,7 +1,11 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useSessionStore } from '@/store/session';
 
-const baseURL = process.env.EXPO_PUBLIC_API_URL || 'http://192.168.18.223:8000/api';
+const baseURL = process.env.EXPO_PUBLIC_API_URL?.trim();
+
+if (!baseURL) {
+  throw new Error('Set EXPO_PUBLIC_API_URL in aquatrack-mobile/.env.local to the backend LAN URL.');
+}
 
 export const api = axios.create({ baseURL, timeout: 15_000, headers: { Accept: 'application/json' } });
 

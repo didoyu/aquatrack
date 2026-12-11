@@ -7,8 +7,9 @@ import { ActivityIndicator, View } from 'react-native';
 import 'react-native-reanimated';
 
 import { AnimatedSplash } from '@/components/AnimatedSplash';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
 import { useSessionStore } from '@/store/session';
+import { useThemeStore } from '@/store/theme';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -22,20 +23,25 @@ const queryClient = new QueryClient({
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const colors = useColors();
   const hydrate = useSessionStore((state) => state.hydrate);
   const hydrated = useSessionStore((state) => state.hydrated);
+  const hydrateTheme = useThemeStore((state) => state.hydrate);
+  const themeHydrated = useThemeStore((state) => state.hydrated);
+  const darkMode = useThemeStore((state) => state.darkMode);
   const [introFinished, setIntroFinished] = useState(false);
 
   useEffect(() => { void hydrate(); }, [hydrate]);
+  useEffect(() => { void hydrateTheme(); }, [hydrateTheme]);
   useEffect(() => {
-    if (hydrated) void SplashScreen.hideAsync();
-  }, [hydrated]);
+    if (hydrated && themeHydrated) void SplashScreen.hideAsync();
+  }, [hydrated, themeHydrated]);
   const finishIntro = useCallback(() => setIntroFinished(true), []);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style="dark" />
-      {!hydrated ? (
+      <StatusBar style={darkMode ? 'light' : 'dark'} />
+      {(!hydrated || !themeHydrated) ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}>
           <ActivityIndicator color={colors.ocean} size="large" />
         </View>

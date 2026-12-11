@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
+import type { AppColors } from '@/constants/theme';
 
 type AnimatedSplashProps = {
   onFinish: () => void;
@@ -26,6 +27,8 @@ function createRipple(value: Animated.Value, delay: number) {
 }
 
 export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
+  const colors = useColors();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const entrance = useRef(new Animated.Value(0)).current;
   const firstRipple = useRef(new Animated.Value(0)).current;
   const secondRipple = useRef(new Animated.Value(0)).current;
@@ -125,7 +128,8 @@ export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors: AppColors) {
+  return StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
@@ -216,4 +220,5 @@ const styles = StyleSheet.create({
     opacity: 0.22,
     transform: [{ rotate: '5deg' }],
   },
-});
+  });
+}

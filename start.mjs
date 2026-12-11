@@ -65,13 +65,11 @@ while ($true) {
   try {
     $sp.Open()
     $warnedBusy = $false
-    Write-Output "Connected to ESP32 on $portName (USB Serial bridge active)"
-    try {
-      Invoke-RestMethod -Uri "$base/heartbeat/" -Method Post -Headers $headers -Body '{"firmware_version":"1.0.0-usb"}' -TimeoutSec 3 | Out-Null
-      Write-Output "Heartbeat sent -> ESP32-01 is now ONLINE"
-    } catch {}
+    Write-Output "Listening on $portName for ESP32 readings (USB Serial bridge active)"
 
     $sumFlow = 0.0; $count = 0; $lastVol = 0.0; $wifiOk = $false
+    $pressureLevel = $null; $pressurePinVoltage = $null; $pressureSensorVoltage = $null
+    $lastDiagnosticPulseCount = $null
     while ($sp.IsOpen) {
       try {
         $line = $sp.ReadLine().Trim()
@@ -79,19 +77,55 @@ while ($true) {
       if (-not $line) { continue }
       Write-Output $line
       if ($line -match 'HTTP 201') { $wifiOk = $true }
+      if ($line -match '^\\[WiFi\\] Disconnected!') { $wifiOk = $false }
+      if ($line -match '^\\[Pressure\\] Pin:\\s*([0-9.]+)\\s*V\\s+\\|\\s+Sensor:\\s*([0-9.]+)\\s*V') {
+        $pressurePinVoltage = [double]$Matches[1]
+        $pressureSensorVoltage = [double]$Matches[2]
+        if ($line -match '\\|\\s*[0-9.]+\\s*MPa\\s*\\|\\s*([0-9.]+)\\s*PSI') {
+          $pressureLevel = [double]$Matches[1]
+        } else {
+          $pressureLevel = $null
+        }
+      }
       if ($line -match 'Flow rate:\\s*([0-9.]+)\\s*L/min\\s*\\|\\s*Total:\\s*([0-9.]+)\\s*L') {
         $sumFlow += [double]$Matches[1]
         $lastVol = [double]$Matches[2]
         $count++
-        if (-not $wifiOk -and $count -ge 3) {
+      }
+      if ($line -match '^\\[Diagnostics\\]\\s+Flow pulses:\\s*(\\d+)\\s+\\|\\s+Wi-Fi RSSI:\\s*(-?\\d+)\\s*dBm\\s+\\|\\s+Uptime:\\s*(\\d+)\\s*s') {
+        $reportedPulseCount = [long]$Matches[1]
+        $wifiRssi = [int]$Matches[2]
+        $uptimeSeconds = [long]$Matches[3]
+        if ($null -eq $lastDiagnosticPulseCount -or $reportedPulseCount -lt $lastDiagnosticPulseCount) {
+          $samplePulseCount = $reportedPulseCount
+        } else {
+          $samplePulseCount = $reportedPulseCount - $lastDiagnosticPulseCount
+        }
+        $lastDiagnosticPulseCount = $reportedPulseCount
+
+        if (-not $wifiOk -and $count -gt 0) {
           $avg = [math]::Round($sumFlow / $count, 3)
-          $body = (@{ flow_rate = $avg; water_volume = $lastVol; sampling_interval = $count; edge_flag = $false } | ConvertTo-Json -Compress)
+          $body = (@{
+            flow_rate = $avg
+            water_volume = $lastVol
+            pressure_level = $pressureLevel
+            pressure_pin_voltage_v = $pressurePinVoltage
+            pressure_sensor_voltage_v = $pressureSensorVoltage
+            flow_pulse_count = $samplePulseCount
+            wifi_rssi_dbm = $wifiRssi
+            uptime_seconds = $uptimeSeconds
+            sampling_interval = $count
+            edge_flag = $false
+          } | ConvertTo-Json -Compress)
           try {
             Invoke-RestMethod -Uri "$base/readings/" -Method Post -Headers $headers -Body $body -TimeoutSec 3 | Out-Null
-            Write-Output "Forwarded to AquaTrack -> flow=$avg L/min, total=$lastVol L"
-          } catch {}
-          $sumFlow = 0.0; $count = 0
+            Write-Output "Forwarded to AquaTrack -> flow=$avg L/min, pulses=$samplePulseCount, total=$lastVol L"
+          } catch {
+            Write-Output "USB serial reading upload failed: $($_.Exception.Message)"
+          }
         }
+        $sumFlow = 0.0; $count = 0
+        $pressureLevel = $null; $pressurePinVoltage = $null; $pressureSensorVoltage = $null
       }
     }
   } catch {
@@ -128,6 +162,7 @@ const lanIps = Object.values(os.networkInterfaces()).flat()
   .filter((n) => n && n.family === "IPv4" && !n.internal && !n.address.startsWith("169.254."))
   .map((n) => n.address);
 console.log("Starting AquaTrack backend (0.0.0.0:8000) and frontend (http://localhost:5173)...");
+console.log("LOCAL-ONLY: do not expose port 8000 via public tunnels or router port forwarding.");
 if (lanIps.length) console.log(`ESP32 SERVER_URL candidates: ${lanIps.map((ip) => `http://${ip}:8000`).join(", ")}`);
 const backend = launch("backend", python, ["manage.py", "runserver", "0.0.0.0:8000"], backendDir);
 const frontend = launch("frontend", npmCmd, ["run", "dev"], frontendDir);

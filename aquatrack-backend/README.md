@@ -7,6 +7,9 @@ alerts, device administration, and storage of the ML model comparison results.
 > Status: the existing Django workflows and the Phase 2 actual-data anomaly pipeline have been run
 > and tested. Phase 2 Isolation Forest is the configurable default and runs in shadow mode.
 
+For Raspberry Pi OS installation, LAN configuration, and boot-time startup, see
+[RASPBERRY_PI_SETUP.md](./RASPBERRY_PI_SETUP.md).
+
 ## 1. Install (Windows / macOS / Linux)
 
 Install: **Python 3.11+**, **Git**, **VS Code**, and **PostgreSQL**.
@@ -25,7 +28,10 @@ pip install -r requirements.txt
 ```bash
 copy .env.example .env      # Windows   (macOS/Linux: cp .env.example .env)
 ```
-Edit `.env` and set a real `DJANGO_SECRET_KEY` and the password for your PostgreSQL user.
+Generate a unique Django key with
+`python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`
+and paste it into `DJANGO_SECRET_KEY` in `.env`. Keep `DJANGO_DEBUG=False`; Django refuses to start
+without a key of at least 50 characters. Also set the PostgreSQL password if using PostgreSQL.
 
 ## 3. Create the database tables
 
@@ -52,14 +58,19 @@ python manage.py runserver
 
 - API docs (Swagger, try requests in the browser): http://127.0.0.1:8000/api/docs/
 - Django admin: http://127.0.0.1:8000/admin/
-- Demo login created by `simulate_data`: `demo@aquatrack.local / demo12345` (homeowner)
+
+`simulate_data` creates a demo homeowner without a usable password. Use it only with a disposable
+development database; it is not a production account.
 
 Only Django superusers can create, update, or delete administrative records and access system logs
 or ML evaluations. A user's role label does not grant administrative permissions.
+Sign-in is email-based; there is no separate username field. Use an email-format identifier for an
+admin account.
 
 `--leak-hours 60` makes each simulated leak last 60 h so you can see Stage 1 (>=24 h) and Stage 2 (>=48 h).
 Public registration capitalizes the first letter of first and last names. Passwords require at least
-8 characters and have no maximum length.
+12 characters and have no maximum length. Change an existing admin password interactively with
+`python manage.py changepassword <admin-email>`.
 
 ## 6. Run the tests
 
@@ -79,14 +90,14 @@ The dashboard and device API report a device as offline after one minute without
 sensor report. The periodic job persists the offline state and creates the offline alert, so keep it
 scheduled for alert delivery.
 
-The device and sensor APIs distinguish ESP32 connectivity from sensor health. A recently reporting
-ESP32 does not prove that either sensor is connected: flow sensors show pulse activity only when
-pulses are observed, otherwise they remain unverified; pressure values in range are also unverified
-because a floating ADC input can look plausible. Three consecutive missing pressure values are
-marked faulty, and intermittent missing values are degraded. Confirm flow by running water; reliable
-open-circuit detection needs suitable hardware diagnostics. System logs record device reconnect/
-offline events, sensor activity/fault observations, and new homeowner registrations; the admin page
-refreshes logs every five seconds.
+Sensor status is based on fresh telemetry: sensors show online when recent readings arrive, including
+zero-flow readings, and faulty when the ESP32 is online but no recent sensor readings arrive. A stale
+ESP32 is offline. Three consecutive missing pressure values are marked faulty, while intermittent
+missing pressure values are degraded. Online means data is arriving, not that wiring is proven
+healthy: flow pulses occur only when water moves, and a disconnected pressure input can look
+plausible. Confirm flow with a known-flow test; reliable open-circuit detection needs suitable
+hardware diagnostics. System logs record device reconnect/offline events, sensor telemetry/fault
+observations, and new homeowner registrations; the admin page refreshes logs every five seconds.
 
 ## Local communication and SQL injection protection
 
@@ -97,12 +108,21 @@ implemented. For the local deployment, run the API on the project computer or Ra
 connect the frontend and ESP32 over the local network. This provides periodic updates, not
 instantaneous push updates.
 
-Database reads and writes use Django's ORM, which sends user-provided values as query parameters
-rather than building SQL by concatenating input. There are no handwritten raw SQL queries in the
-backend. Keep using ORM filters and validated serializer/filter fields when adding endpoints; do
-not interpolate user input into raw SQL. A regression test checks that SQL-like input in a
-household filter is rejected. This reduces SQL injection risk, but is not a guarantee against
-every security issue.
+Database reads and writes primarily use Django's ORM, which parameterizes user-provided values.
+The aggregation service also uses a parameterized raw SQL query; user values are passed separately
+from the SQL text. Keep using ORM filters or bound parameters and allow-list any dynamic SQL
+identifiers. Never concatenate request values into SQL. A regression test checks that SQL-like input
+in a household filter is rejected. No additional SQL-injection package is needed.
+
+## Local-only security
+
+The launcher binds the backend to the LAN so the ESP32 can reach it. Run it only on a trusted
+network; do not expose port 8000 through ngrok, another public tunnel, or router port forwarding.
+The launcher does not modify Windows firewall rules. Firewall changes are deferred while testing at
+another house and until deployment. Before deployment, allow inbound port 8000 only on the trusted
+private network/profile needed by the ESP32; this is a scoped rule, not a blanket firewall shutdown.
+Keep `DJANGO_DEBUG=False`, use a unique generated `DJANGO_SECRET_KEY`, and use a unique admin
+password of at least 12 characters. The Windows firewall is not configured by this project.
 
 ## API overview
 

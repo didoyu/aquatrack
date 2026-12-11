@@ -1,11 +1,12 @@
 import { Redirect, Tabs } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, View } from 'react-native';
-import { colors } from '@/constants/theme';
+import { useColors } from '@/constants/theme';
 import { PushRegistration } from '@/components/PushRegistration';
 import { useSessionStore } from '@/store/session';
 
 export default function TabLayout() {
+  const colors = useColors();
   const hydrated = useSessionStore((state) => state.hydrated);
   const user = useSessionStore((state) => state.user);
   if (!hydrated) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.ocean} /></View>;
@@ -16,7 +17,7 @@ export default function TabLayout() {
     <PushRegistration />
     <Tabs screenOptions={{
     headerShown: false,
-    tabBarActiveTintColor: colors.ocean,
+    tabBarActiveTintColor: colors.oceanDeep,
     tabBarInactiveTintColor: colors.muted,
     tabBarStyle: { height: 68, paddingTop: 7, paddingBottom: 8, borderTopColor: colors.line, backgroundColor: colors.surface },
     tabBarLabelStyle: { fontSize: isAdmin ? 9 : 10, fontWeight: '600' },

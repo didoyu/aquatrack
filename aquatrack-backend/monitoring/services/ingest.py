@@ -29,16 +29,11 @@ def log_sensor_status_changes(device, previous_statuses):
         previous = previous_statuses.get(sensor.id)
         if status == previous:
             continue
-        if status == "activity_detected" and previous in (
-                None, Device.Status.OFFLINE, Sensor.Status.INACTIVE, Sensor.Status.FAULTY, "degraded"):
+        if status == Device.Status.ONLINE and previous in (
+                None, Device.Status.OFFLINE, Sensor.Status.INACTIVE, Sensor.Status.FAULTY,
+                "degraded", "unverified", "activity_detected"):
             level = SystemLog.Level.INFO
-            message = (f"{sensor.get_sensor_type_display()} on {device.device_name} has pulse activity; "
-                       "verify it with a known-flow test.")
-        elif status == "unverified" and previous in (
-                None, Device.Status.OFFLINE, Sensor.Status.INACTIVE, Sensor.Status.FAULTY, "degraded"):
-            level = SystemLog.Level.INFO
-            message = (f"{sensor.get_sensor_type_display()} on {device.device_name} is reporting; "
-                       "physical sensor health is unverified.")
+            message = f"{sensor.get_sensor_type_display()} on {device.device_name} is receiving fresh telemetry."
         elif status == Sensor.Status.FAULTY:
             level = SystemLog.Level.WARNING
             message = f"{sensor.get_sensor_type_display()} sensor on {device.device_name} is reporting a fault."

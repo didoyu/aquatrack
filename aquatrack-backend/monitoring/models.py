@@ -105,22 +105,15 @@ class Sensor(models.Model):
         if self.sensor_type == self.SensorType.FLOW:
             if hasattr(self, "_recent_status_readings"):
                 sample = self._recent_status_readings[0] if self._recent_status_readings else None
-                flow_rate = sample.flow_rate if sample else None
-                flow_pulse_count = sample.flow_pulse_count if sample else None
             else:
                 cutoff = timezone.now() - timedelta(
                     minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"])
                 sample = (WaterReading.objects.filter(
                     sensor_id=self.id, timestamp__gte=cutoff
-                ).order_by("-timestamp")
-                    .values("flow_rate", "flow_pulse_count").first())
-                flow_rate = sample["flow_rate"] if sample else None
-                flow_pulse_count = sample["flow_pulse_count"] if sample else None
+                ).order_by("-timestamp").only("id").first())
             if sample is None:
-                return Device.Status.OFFLINE
-            if (flow_pulse_count or 0) > 0 or flow_rate > 0:
-                return "activity_detected"
-            return "unverified"
+                return self.Status.FAULTY
+            return Device.Status.ONLINE
 
         # Pressure samples are currently included in the ESP32 flow-reading rows.
         prefetched_sensors = getattr(
@@ -143,12 +136,12 @@ class Sensor(models.Model):
             pressure_values = list(
                 recent_readings.order_by("-timestamp").values_list("pressure_level", flat=True)[:3])
         if not pressure_values:
-            return Device.Status.OFFLINE
+            return self.Status.FAULTY
         if all(value is None for value in pressure_values):
             return self.Status.FAULTY if len(pressure_values) == 3 else "degraded"
         if pressure_values[0] is None:
             return "degraded"
-        return "unverified"
+        return Device.Status.ONLINE
 
 
 class WaterReading(models.Model):
