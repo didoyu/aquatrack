@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AquaTrack Wi-Fi
+Comment=Join a trusted household network
+Exec=/usr/local/bin/aquatrack-wifi
+Icon=network-wireless
+Terminal=true
+Categories=Settings;Network;
+

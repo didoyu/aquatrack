@@ -1,4 +1,4 @@
-import { Redirect } from 'expo-router';
+import { Redirect, useIsFocused } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -34,19 +34,20 @@ function uptimeLabel(seconds: number | null) {
 }
 
 export default function AdminDevicesLogsScreen() {
+  const focused = useIsFocused();
   const colors = useColors();
   const styles = createStyles(colors);
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const isAdmin = useSessionStore((state) => state.user?.is_superuser === true);
   const devices = useQuery({
     queryKey: ['admin-devices'],
-    enabled: isAdmin,
+    enabled: focused && isAdmin,
     refetchInterval: 5000,
     queryFn: async () => (await api.get<Paginated<AdminDevice>>('/devices/?page_size=50')).data,
   });
   const logs = useQuery({
     queryKey: ['admin-system-logs'],
-    enabled: isAdmin,
+    enabled: focused && isAdmin,
     refetchInterval: 5000,
     queryFn: async () => (await api.get<Paginated<SystemLog>>('/logs/?page_size=20')).data,
   });

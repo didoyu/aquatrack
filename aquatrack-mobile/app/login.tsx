@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, errorMessage } from '@/api/client';
+import { editConnection, useConnection } from '@/store/connection';
 import { PrimaryButton } from '@/components/ui';
 import { useColors } from '@/constants/theme';
 import type { AppColors } from '@/constants/theme';
@@ -38,6 +39,7 @@ export default function LoginScreen() {
   async function submit() {
     setError('');
     setBusy(true);
+    const generation = useConnection.getState().generation;
     try {
       const response = await api.post<AuthResponse>(register ? '/auth/register/' : '/auth/login/', register
         ? {
@@ -47,9 +49,10 @@ export default function LoginScreen() {
           municipality: municipality.trim(), province: province.trim(),
         }
         : { email: email.trim(), password });
+      if (generation !== useConnection.getState().generation) return;
       queryClient.clear();
       await setSession(response.data.access, response.data.refresh, response.data.user);
-      router.replace('/(tabs)');
+      if (generation === useConnection.getState().generation) router.replace('/(tabs)');
     } catch (requestError) {
       setError(errorMessage(requestError));
     } finally {
@@ -76,7 +79,7 @@ export default function LoginScreen() {
         </>}
         <TextInput style={styles.input} placeholder="Email address" placeholderTextColor={colors.muted} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
         <View style={styles.passwordRow}>
-          <TextInput style={styles.passwordInput} placeholder="Password" placeholderTextColor={colors.muted} value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoComplete={register ? 'new-password' : 'current-password'} />
+          <TextInput style={styles.passwordInput} placeholder={register ? 'Password (12+ characters)' : 'Password'} placeholderTextColor={colors.muted} value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoComplete={register ? 'new-password' : 'current-password'} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
@@ -88,9 +91,12 @@ export default function LoginScreen() {
           </Pressable>
         </View>
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-        <PrimaryButton label={busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'} onPress={() => void submit()} disabled={busy || !email || !password || (register && (!firstName || !lastName))} />
+        <PrimaryButton label={busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'} onPress={() => void submit()} disabled={busy || !email.trim() || !password || (register && (!firstName.trim() || !lastName.trim()))} />
         <Pressable onPress={() => { setRegister(!register); setError(''); }} style={styles.switchMode}><Text style={styles.switchText}>{register ? 'Already have an account? ' : 'New to AquaTrack? '}<Text style={{ color: colors.ocean, fontWeight: '800' }}>{register ? 'Sign in' : 'Create account'}</Text></Text></Pressable>
       </View>
+      <Pressable disabled={busy} onPress={editConnection} style={styles.switchMode}>
+        <Text style={{ color: colors.ocean, fontWeight: '700' }}>Connection settings</Text>
+      </Pressable>
       <Text style={styles.footer}>AquaTrack · Water monitoring for your household</Text>
     </ScrollView>
   </KeyboardAvoidingView></SafeAreaView>;

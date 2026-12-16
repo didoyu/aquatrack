@@ -8,10 +8,15 @@
     "scheme": "aquatrackmobile",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "AquaTrack connects to your water monitoring hub on home Wi-Fi."
+      }
     },
     "android": {
       "package": "com.didoyu.aquatrack",
+      "versionCode": 1,
+      "permissions": ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"],
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
@@ -27,6 +32,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "./plugins/withLanRelease",
       "expo-router",
       [
         "expo-splash-screen",

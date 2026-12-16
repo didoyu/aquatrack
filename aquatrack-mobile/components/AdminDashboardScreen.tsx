@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useIsFocused } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -139,6 +140,7 @@ function MonthlyMetricChart({
 }
 
 export default function AdminDashboardScreen() {
+  const focused = useIsFocused();
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const adminId = useSessionStore((state) => state.user?.id ?? 0);
@@ -192,16 +194,14 @@ export default function AdminDashboardScreen() {
     setHouseholdId(selectedHousehold?.id ?? null);
   }, [selectedHousehold?.id, setHouseholdId]);
 
-  useEffect(() => {
-    if (!users.data || !userList.length) return;
-    const user = userList.find((item) => item.id === selectedUserId) ?? userList[0];
-    const household = user.households.find((item) => item.id === selectedHouseholdId) ?? user.households[0] ?? null;
-    if (user.id !== selectedUserId) setSelectedUserId(user.id);
-    if ((household?.id ?? null) !== selectedHouseholdId) setSelectedHouseholdId(household?.id ?? null);
-  }, [users.data, userList, selectedUserId, selectedHouseholdId]);
+  // Reconcile a saved selection with the current page before rendering its queries.
+  if (selectedUser && selectedUser.id !== selectedUserId) setSelectedUserId(selectedUser.id);
+  if (selectedUser && (selectedHousehold?.id ?? null) !== selectedHouseholdId) {
+    setSelectedHouseholdId(selectedHousehold?.id ?? null);
+  }
 
   useEffect(() => {
-    if (!selectionReady || !selectedUser) return;
+    if (!selectionReady || selectedUser?.id == null) return;
     void saveSelection(adminId, selectedUser.id, selectedHousehold?.id ?? null, userPage)
       .then(() => setStorageError(''))
       .catch(() => setStorageError('Could not save your selected household on this device.'));
@@ -209,19 +209,21 @@ export default function AdminDashboardScreen() {
 
   const dashboard = useQuery({
     queryKey: ['admin-dashboard', selectedHousehold?.id],
-    enabled: !!selectedHousehold,
-    refetchInterval: 3000,
+    enabled: focused && !!selectedHousehold,
+    refetchInterval: 10_000,
+    retry: false,
     queryFn: async () => (await api.get<DashboardData>(`/households/${selectedHousehold?.id}/dashboard/`)).data,
   });
   const monthlyMetrics = useQuery({
     queryKey: ['admin-monthly-metrics', selectedHousehold?.id],
-    enabled: !!selectedHousehold,
-    refetchInterval: 30_000,
+    enabled: focused && !!selectedHousehold,
+    refetchInterval: 120_000,
+    retry: false,
     queryFn: async () => (await api.get<MonthlyMetrics[]>(`/households/${selectedHousehold?.id}/monthly-metrics/`)).data,
   });
   const readings = useQuery({
     queryKey: ['admin-readings', selectedHousehold?.id, readingPage],
-    enabled: !!selectedHousehold,
+    enabled: focused && !!selectedHousehold,
     refetchInterval: readingPage === 1 ? 5000 : false,
     queryFn: async () => (await api.get<Paginated<Reading>>(`/readings/?household=${selectedHousehold?.id}&page_size=20&page=${readingPage}`)).data,
   });

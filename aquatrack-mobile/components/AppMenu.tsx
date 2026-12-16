@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Alert as NativeAlert, Linking, Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { errorMessage } from '@/api/client';
+import { editConnection } from '@/store/connection';
 import { useColors } from '@/constants/theme';
 import { useSessionStore } from '@/store/session';
 import { useThemeStore } from '@/store/theme';
@@ -82,6 +83,12 @@ export function AppMenuButton() {
             </Pressable>
           </View>
           <View style={[styles.divider, { backgroundColor: colors.line }]} />
+          <Pressable style={styles.menuRow} onPress={() => { setVisible(false); editConnection(); }}>
+            <View style={styles.rowLabel}>
+              <MaterialCommunityIcons name="wifi" size={20} color={colors.ocean} />
+              <Text style={[styles.rowText, { color: colors.ink }]}>Connection settings</Text>
+            </View>
+          </Pressable>
           <View style={styles.menuRow}>
             <View style={styles.rowLabel}>
               <MaterialCommunityIcons name={darkMode ? 'weather-night' : 'white-balance-sunny'} size={19} color={colors.oceanDeep} />

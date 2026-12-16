@@ -1,5 +1,5 @@
 """Data for the Dashboard screen (Fig. 14): flow rate, daily consumption, max daily, avg hourly."""
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.db.models import Max
 from django.utils import timezone
@@ -7,7 +7,7 @@ from django.utils import timezone
 from detection.models import AlertNotification, LeakDetection
 from detection.services import open_event
 from monitoring.models import ConsumptionSummary, WaterReading
-from monitoring.services.aggregation import liters_between
+from monitoring.services.aggregation import liters_since
 from monitoring.services.device_status import prefetch_sensor_status_data
 
 
@@ -20,7 +20,8 @@ def build_dashboard(household):
     month_start = day_start.replace(day=1)
 
     latest = WaterReading.objects.filter(household=household).order_by("-timestamp").first()
-    today_liters = liters_between(household, day_start, now)
+    today_liters, month_liters, recent_liters = liters_since(
+        household, (day_start, month_start, now - timedelta(days=7)), now)
     max_daily = (ConsumptionSummary.objects.filter(household=household, period_type="daily",
                                                    period_start__gte=month_start)
                  .aggregate(m=Max("total_consumption"))["m"] or 0.0)
@@ -39,7 +40,8 @@ def build_dashboard(household):
             "connection_status": sensor.connection_status,
         } for sensor in device.sensors.all()],
     } for device in household.devices.prefetch_related(prefetch_sensor_status_data())]
-    projection = forecast_month(household, persist=False)
+    projection = forecast_month(household, persist=False, now=now,
+                                consumption=(month_liters, recent_liters))
 
     return {
         "household": {"id": household.id, "name": household.name},

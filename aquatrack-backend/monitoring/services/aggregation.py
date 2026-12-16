@@ -9,83 +9,46 @@ from monitoring.models import ConsumptionSummary, WaterReading
 
 
 def liters_between(household, start, end):
-    db = connections[household._state.db or DEFAULT_DB_ALIAS]
-    quote = db.ops.quote_name
-    table = quote(WaterReading._meta.db_table)
-    household_column = quote(WaterReading._meta.get_field("household").column)
-    sensor_column = quote(WaterReading._meta.get_field("sensor").column)
-    timestamp_column = quote(WaterReading._meta.get_field("timestamp").column)
-    flow_column = quote(WaterReading._meta.get_field("flow_rate").column)
-    interval_column = quote(WaterReading._meta.get_field("sampling_interval").column)
-    volume_column = quote(WaterReading._meta.get_field("water_volume").column)
-    start_value = db.ops.adapt_datetimefield_value(start)
-    end_value = db.ops.adapt_datetimefield_value(end)
+    return liters_since(household, (start,), end)[0]
 
-    query = f"""
-        WITH interval_readings AS (
-            SELECT {sensor_column} AS sensor_id,
-                   {timestamp_column} AS timestamp,
-                   {flow_column} AS flow_rate,
-                   {interval_column} AS sampling_interval,
-                   {volume_column} AS water_volume
-            FROM {table}
-            WHERE {household_column} = %s
-              AND {timestamp_column} >= %s
-              AND {timestamp_column} < %s
-        ),
-        prior_timestamps AS (
-            SELECT {sensor_column} AS sensor_id, MAX({timestamp_column}) AS timestamp
-            FROM {table}
-            WHERE {household_column} = %s
-              AND {timestamp_column} < %s
-            GROUP BY {sensor_column}
-        ),
-        prior_readings AS (
-            SELECT r.{sensor_column} AS sensor_id,
-                   r.{timestamp_column} AS timestamp,
-                   r.{flow_column} AS flow_rate,
-                   r.{interval_column} AS sampling_interval,
-                   r.{volume_column} AS water_volume
-            FROM {table} AS r
-            INNER JOIN prior_timestamps AS p
-                ON r.{sensor_column} = p.sensor_id
-               AND r.{timestamp_column} = p.timestamp
-            WHERE r.{household_column} = %s
-        ),
-        selected_readings AS (
-            SELECT sensor_id, timestamp, flow_rate, sampling_interval, water_volume
-            FROM prior_readings
-            UNION ALL
-            SELECT sensor_id, timestamp, flow_rate, sampling_interval, water_volume
-            FROM interval_readings
-        ),
-        deltas AS (
-            SELECT timestamp, flow_rate, sampling_interval, water_volume,
-                   LAG(water_volume) OVER (
-                       PARTITION BY sensor_id ORDER BY timestamp
+
+def liters_since(household, starts, end):
+    """Compute overlapping [start, end) totals with one window over their union."""
+    db = connections[household._state.db or DEFAULT_DB_ALIAS]
+    table = db.ops.quote_name(WaterReading._meta.db_table)
+    adapt = db.ops.adapt_datetimefield_value
+    earliest = adapt(min(starts))
+    # water_volume is NOT NULL and (sensor_id, timestamp) is unique. COALESCE
+    # evaluates the indexed boundary lookup only for each partition's first row.
+    # Keep it in the window SELECT so the CASE cannot repeat that lookup.
+    sums = ", ".join(
+        "COALESCE(SUM(liters) FILTER (WHERE timestamp >= %s), 0.0)" for _ in starts
+    )
+    sql = f"""
+        WITH samples AS (
+            SELECT r.timestamp, r.flow_rate, r.sampling_interval, r.water_volume,
+                   COALESCE(
+                       LAG(r.water_volume) OVER (PARTITION BY r.sensor_id ORDER BY r.timestamp),
+                       (SELECT p.water_volume FROM {table} p
+                        WHERE p.household_id = %s AND p.sensor_id = r.sensor_id
+                          AND p.timestamp < %s
+                        ORDER BY p.timestamp DESC LIMIT 1)
                    ) AS previous_volume
-            FROM selected_readings
-        )
-        SELECT COALESCE(SUM(
-            CASE
-                WHEN previous_volume IS NULL
-                    THEN flow_rate * sampling_interval / 60.0
-                WHEN water_volume - previous_volume > 0
-                    THEN water_volume - previous_volume
+            FROM {table} r
+            WHERE r.household_id = %s AND r.timestamp >= %s AND r.timestamp < %s
+        ), deltas AS (
+            SELECT timestamp, CASE
+                WHEN water_volume - previous_volume > 0 THEN water_volume - previous_volume
                 ELSE flow_rate * sampling_interval / 60.0
-            END
-        ), 0.0)
-        FROM deltas
-        WHERE timestamp >= %s AND timestamp < %s
+            END AS liters
+            FROM samples
+        )
+        SELECT {sums} FROM deltas
     """
-    params = [
-        household.pk, start_value, end_value,
-        household.pk, start_value, household.pk,
-        start_value, end_value,
-    ]
+    params = [household.pk, earliest, household.pk, earliest, adapt(end), *map(adapt, starts)]
     with db.cursor() as cursor:
-        cursor.execute(query, params)
-        return cursor.fetchone()[0] or 0.0
+        cursor.execute(sql, params)
+        return cursor.fetchone()
 
 
 def period_bounds(period_type, day):

@@ -3,7 +3,7 @@
 #include "aquatrack_config.h"
 
 // --- Wi-Fi & AquaTrack Backend Config ---
-const char* FIRMWARE_VER  = "1.1.0";
+const char* FIRMWARE_VER  = "1.2.0";
 
 #define FLOW_SENSOR_PIN 27
 #define PRESSURE_SENSOR_PIN 34
@@ -27,7 +27,7 @@ portMUX_TYPE pulseMux = portMUX_INITIALIZER_UNLOCKED;
 unsigned long oldTime = 0;
 unsigned long lastSuccessfulSendTime = 0;
 unsigned long lastAttemptTime = 0;
-unsigned long lastWifiAttempt = 0;
+#include "PortableNetwork.h"
 
 // Calibration factor for YF-S201 (typically 4.5 to 7.5 depending on exact model)
 // Formula: Pulse frequency (Hz) = 7.5 * Flow rate (L/min)
@@ -37,9 +37,7 @@ float flowRate = 0.0f;
 float totalLitres = 0.0f;
 float windowLitres = 0.0f;
 uint32_t windowPulseCount = 0;
-bool heartbeatSent = false;
-bool wasWifiConnected = false; // Tracks state change for debug logging
-
+aqua::Snapshot upload;
 // Interrupt Service Routine (ISR) - must be in IRAM on ESP32
 void IRAM_ATTR pulseCounter() {
   portENTER_CRITICAL_ISR(&pulseMux);
@@ -47,21 +45,6 @@ void IRAM_ATTR pulseCounter() {
   portEXIT_CRITICAL_ISR(&pulseMux);
 }
 
-void sendHeartbeat() {
-  if (WiFi.status() != WL_CONNECTED) return;
-  WiFiClient client;
-  HTTPClient http;
-  http.setTimeout(3000);
-  http.begin(client, String(SERVER_URL) + "/api/ingest/heartbeat/");
-  http.addHeader("Content-Type", "application/json");
-  http.addHeader("X-Device-Key", DEVICE_KEY);
-  String body = String("{\"firmware_version\":\"") + FIRMWARE_VER + "\"}";
-  int code = http.POST(body);
-  String err = (code > 0) ? http.getString() : http.errorToString(code);
-  Serial.printf("[AquaTrack] Heartbeat -> HTTP %d (%s)\n", code, err.c_str());
-  if (code >= 200 && code < 300) heartbeatSent = true;
-  http.end();
-}
 
 bool readPressure(float& pressurePsi, float& pinVoltage, float& sensorVoltage,
                   float& pressureMPa) {
@@ -91,17 +74,12 @@ bool readPressure(float& pressurePsi, float& pinVoltage, float& sensorVoltage,
 bool postReading(float avgFlowRate, float cumulativeLitres, float pressurePsi,
                  bool pressureValid, float pressurePinVoltage, float pressureSensorVoltage,
                  uint32_t flowPulses, int wifiRssi, uint32_t uptimeSeconds, int intervalSec) {
-  if (WiFi.status() != WL_CONNECTED) return false;
-  WiFiClient client;
-  HTTPClient http;
-  http.setTimeout(3000);
-  http.begin(client, String(SERVER_URL) + "/api/ingest/readings/");
-  http.addHeader("Content-Type", "application/json");
-  http.addHeader("X-Device-Key", DEVICE_KEY);
-
-  char payload[384];
+  if (!aqua::outbound || !aqua::ready.load()) return false;
+  aqua::Reading item{};
+  auto& payload = item.json;
+  int length;
   if (pressureValid) {
-    snprintf(payload, sizeof(payload),
+    length = snprintf(payload, sizeof(payload),
              "{\"flow_rate\":%.3f,\"water_volume\":%.3f,\"pressure_level\":%.2f,"
              "\"pressure_pin_voltage_v\":%.3f,\"pressure_sensor_voltage_v\":%.3f,"
              "\"flow_pulse_count\":%u,\"wifi_rssi_dbm\":%d,\"uptime_seconds\":%u,"
@@ -110,7 +88,7 @@ bool postReading(float avgFlowRate, float cumulativeLitres, float pressurePsi,
              pressureSensorVoltage, static_cast<unsigned int>(flowPulses), wifiRssi,
              static_cast<unsigned int>(uptimeSeconds), intervalSec);
   } else {
-    snprintf(payload, sizeof(payload),
+    length = snprintf(payload, sizeof(payload),
              "{\"flow_rate\":%.3f,\"water_volume\":%.3f,\"pressure_level\":null,"
              "\"pressure_pin_voltage_v\":%.3f,\"pressure_sensor_voltage_v\":%.3f,"
              "\"flow_pulse_count\":%u,\"wifi_rssi_dbm\":%d,\"uptime_seconds\":%u,"
@@ -120,44 +98,7 @@ bool postReading(float avgFlowRate, float cumulativeLitres, float pressurePsi,
              static_cast<unsigned int>(uptimeSeconds), intervalSec);
   }
 
-  int code = http.POST(payload);
-  String resp = (code > 0) ? http.getString() : http.errorToString(code);
-  Serial.printf("[AquaTrack] POST %s -> HTTP %d (%s)\n", payload, code, resp.c_str());
-  http.end();
-  return code >= 200 && code < 300;
-}
-
-void ensureWifi(unsigned long now) {
-  if (WiFi.status() == WL_CONNECTED) {
-    if (!wasWifiConnected) {
-      wasWifiConnected = true;
-      lastWifiAttempt = now;
-      digitalWrite(WIFI_LED_PIN, HIGH); // Turn ON onboard blue LED
-      Serial.printf("[WiFi] Connected! IP: %s | Gateway: %s | RSSI: %d dBm\n",
-                    WiFi.localIP().toString().c_str(),
-                    WiFi.gatewayIP().toString().c_str(),
-                    WiFi.RSSI());
-    }
-    if (!heartbeatSent) sendHeartbeat();
-    return;
-  }
-
-  // Handle disconnection state
-  if (wasWifiConnected) {
-    wasWifiConnected = false;
-    lastWifiAttempt = now;
-    digitalWrite(WIFI_LED_PIN, LOW); // Turn OFF onboard blue LED
-    Serial.println("[WiFi] Disconnected! Auto-reconnecting...");
-  }
-
-  heartbeatSent = false;
-  // ponytail: rely on ESP-IDF auto-reconnect; only nudge WiFi.reconnect() every 20s
-  // (calling WiFi.begin() while STA is already connecting causes `E wifi:sta is connecting, cannot set config`)
-  if (now - lastWifiAttempt >= 20000) {
-    lastWifiAttempt = now;
-    Serial.printf("[WiFi] Still waiting for %s (status=%d)...\n", WIFI_SSID, (int)WiFi.status());
-    WiFi.reconnect();
-  }
+  return length > 0 && length < sizeof(payload) && xQueueSend(aqua::outbound, &item, 0) == pdTRUE;
 }
 
 void setup() {
@@ -174,20 +115,18 @@ void setup() {
   analogReadResolution(12);
   analogSetPinAttenuation(PRESSURE_SENSOR_PIN, ADC_11db);
 
-  WiFi.mode(WIFI_STA);
-  WiFi.setSleep(false);         // Keep radio awake so phone hotspots don't drop the ESP32
-  WiFi.setAutoReconnect(true);  // Let ESP-IDF handle background reconnects
-  Serial.printf("\n[AquaTrack] Connecting WiFi '%s' -> %s\n", WIFI_SSID, SERVER_URL);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
+  aqua::begin();
   oldTime = millis();
   lastSuccessfulSendTime = oldTime;
   lastAttemptTime = oldTime;
-  lastWifiAttempt = oldTime;
+
 }
 
 void loop() {
-  ensureWifi(millis());
+  bool sent;
+  if (upload.pending && xQueueReceive(aqua::results, &sent, 0) == pdTRUE) {
+    upload.finish(sent, windowLitres, windowPulseCount, lastSuccessfulSendTime);
+  }
   unsigned long currentTime = millis();
 
   // Calculate flow every 1000 milliseconds (1 second)
@@ -240,17 +179,11 @@ void loop() {
                   static_cast<unsigned long>(windowPulseCount), WiFi.RSSI(),
                   currentTime / 1000UL);
 
-    if (postReading(avgFlowRate, totalLitres, pressurePsi, pressureValid,
+    if (!upload.pending && postReading(avgFlowRate, totalLitres, pressurePsi, pressureValid,
                     pressurePinVoltage, pressureSensorVoltage, windowPulseCount,
                     WiFi.RSSI(), static_cast<uint32_t>(currentTime / 1000UL), intervalSec)) {
-      windowLitres = 0.0f;
-      windowPulseCount = 0;
-      lastSuccessfulSendTime = currentTime;
-      lastAttemptTime = currentTime;
-    } else if (WiFi.status() != WL_CONNECTED) {
-      lastAttemptTime = currentTime - SEND_MS + 2000;
-    } else {
-      lastAttemptTime = currentTime;
+      upload.start(windowLitres, windowPulseCount, currentTime);
     }
+    lastAttemptTime = currentTime;
   }
 }

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useIsFocused } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { api } from '@/api/client';
@@ -32,6 +33,7 @@ function formatMonthlyValue(value: number | null, metric: MonthlyMetricKey, digi
 }
 
 export default function UsageScreen() {
+  const focused = useIsFocused();
   const colors = useColors();
   const [period, setPeriod] = useState<Period>('daily');
   const [monthlyMetric, setMonthlyMetric] = useState<MonthlyMetricKey>('consumption');
@@ -40,18 +42,19 @@ export default function UsageScreen() {
   const { household, isLoading: householdsLoading } = useHousehold();
   const monthlyMetrics = useQuery({
     queryKey: ['monthly-metrics', household?.id],
-    enabled: !!household,
-    refetchInterval: 30_000,
+    enabled: focused && !!household,
+    refetchInterval: 120_000,
+    retry: false,
     queryFn: async () => (await api.get<MonthlyMetrics[]>(`/households/${household?.id}/monthly-metrics/`)).data,
   });
   const usage = useQuery({
     queryKey: ['usage', household?.id, period],
-    enabled: !!household,
+    enabled: focused && !!household,
     queryFn: async () => (await api.get<UsageSummary[]>(`/households/${household?.id}/usage/?period=${period}`)).data,
   });
   const readings = useQuery({
     queryKey: ['readings', household?.id],
-    enabled: !!household,
+    enabled: focused && !!household,
     queryFn: async () => (await api.get<Paginated<Reading>>(`/readings/?household=${household?.id}&page_size=12`)).data.results,
   });
   const refreshUsage = async () => {

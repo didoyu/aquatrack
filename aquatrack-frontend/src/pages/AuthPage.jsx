@@ -37,7 +37,7 @@ export default function AuthPage({ register = false }) {
       </>}
       <input type="email" placeholder="Email" value={form.email} onChange={onChange("email")} required />
       <div className="password-field">
-        <input type={showPassword ? "text" : "password"} placeholder="Password (8+ characters)" value={form.password} onChange={onChange("password")} required autoComplete={register ? "new-password" : "current-password"} />
+        <input type={showPassword ? "text" : "password"} placeholder={register ? "Password (12+ characters)" : "Password"} value={form.password} onChange={onChange("password")} required autoComplete={register ? "new-password" : "current-password"} />
         <button type="button" className="password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? "Hide" : "Show"}</button>
       </div>
       {error && <div className="err" role="alert">{error}</div>}

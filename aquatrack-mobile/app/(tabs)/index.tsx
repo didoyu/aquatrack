@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { RefreshControl, Text, View } from 'react-native';
 import { useState } from 'react';
@@ -26,6 +26,7 @@ export default function HomeScreen() {
 }
 
 function HouseholdHomeScreen() {
+  const focused = useIsFocused();
   const colors = useColors();
   const selectedId = useSessionStore((state) => state.householdId);
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
@@ -33,8 +34,9 @@ function HouseholdHomeScreen() {
   const household = households.data?.find((item) => item.id === selectedId) ?? households.data?.[0];
   const dashboard = useQuery({
     queryKey: ['dashboard', household?.id],
-    enabled: !!household,
-    refetchInterval: 3_000,
+    enabled: focused && !!household,
+    refetchInterval: 10_000,
+    retry: false,
     queryFn: async () => (await api.get(`/households/${household?.id}/dashboard/`)).data as DashboardData,
   });
   const refreshDashboard = async () => {

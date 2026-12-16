@@ -27,6 +27,14 @@ const ACCESS_KEY = 'aquatrack.access';
 const REFRESH_KEY = 'aquatrack.refresh';
 const USER_KEY = 'aquatrack.user';
 
+// Order credential writes so a switch always clears any pending login or refresh.
+let pending = Promise.resolve();
+function serialize(operation: () => Promise<void>) {
+  const result = pending.then(operation);
+  pending = result.catch(() => undefined);
+  return result;
+}
+
 export const useSessionStore = create<SessionState>((set, get) => ({
   accessToken: null,
   refreshToken: null,
@@ -47,29 +55,29 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       set({ hydrated: true });
     }
   },
-  setSession: async (accessToken, refreshToken, user) => {
+  setSession: (accessToken, refreshToken, user) => serialize(async () => {
     await Promise.all([
       SecureStore.setItemAsync(ACCESS_KEY, accessToken),
       SecureStore.setItemAsync(REFRESH_KEY, refreshToken),
       SecureStore.setItemAsync(USER_KEY, JSON.stringify(user)),
     ]);
     set({ accessToken, refreshToken, user });
-  },
-  updateTokens: async (accessToken, refreshToken) => {
+  }),
+  updateTokens: (accessToken, refreshToken) => serialize(async () => {
     const currentRefresh = refreshToken ?? get().refreshToken;
     await Promise.all([
       SecureStore.setItemAsync(ACCESS_KEY, accessToken),
       ...(currentRefresh ? [SecureStore.setItemAsync(REFRESH_KEY, currentRefresh)] : []),
     ]);
     set({ accessToken, refreshToken: currentRefresh });
-  },
+  }),
   setHouseholdId: (householdId) => set({ householdId }),
-  clearSession: async () => {
+  clearSession: () => serialize(async () => {
     await Promise.all([
       SecureStore.deleteItemAsync(ACCESS_KEY),
       SecureStore.deleteItemAsync(REFRESH_KEY),
       SecureStore.deleteItemAsync(USER_KEY),
     ]);
     set({ accessToken: null, refreshToken: null, user: null, householdId: null });
-  },
+  }),
 }));

@@ -66,6 +66,20 @@ class RegistrationAddressTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertIn("password", response.data)
+        self.assertIn("12 characters", response.data["detail"])
+
+    def test_registration_validation_errors_include_detail_message(self):
+        response = APIClient().post("/api/auth/register/", {
+            "email": "similar-owner@example.com",
+            "password": "SimilarOwner12",
+            "first_name": "SimilarOwner",
+            "last_name": "Account",
+        }, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("non_field_errors", response.data)
+        self.assertIsInstance(response.data.get("detail"), str)
+        self.assertIn("similar", response.data["detail"].lower())
 
     def test_registration_saves_separate_household_location_fields(self):
         response = APIClient().post("/api/auth/register/", {

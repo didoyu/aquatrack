@@ -123,7 +123,7 @@ def pressure_leak_signal(household, now):
     }
 
 
-def forecast_month(household, persist=True, now=None):
+def forecast_month(household, persist=True, now=None, *, consumption=None):
     """Project this month's consumption and bill.
 
     Default method ('run_rate'): consumption so far + average daily use of the last 7 days
@@ -131,14 +131,16 @@ def forecast_month(household, persist=True, now=None):
     now = now or timezone.now()
     today = timezone.localdate(now)
     start, end, days_in_month = month_bounds(today)
-    consumed_cum = liters_between(household, start, now) / 1000.0
+    # The dashboard supplies both totals from its window ending at this same instant.
+    consumed_cum = (consumption[0] if consumption is not None else liters_between(household, start, now)) / 1000.0
 
     model_pred = predict_monthly_with_model(household)
     if model_pred is not None:
         method, projected = "ml_model", model_pred
     else:
         method = "run_rate"
-        recent_liters = liters_between(household, now - timedelta(days=7), now)
+        recent_liters = (consumption[1] if consumption is not None
+                         else liters_between(household, now - timedelta(days=7), now))
         first_seen = (WaterReading.objects.filter(household=household).order_by("timestamp")
                       .values_list("timestamp", flat=True).first())
         span_days = 7.0

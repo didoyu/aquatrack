@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/constants/theme';
 import type { AppColors } from '@/constants/theme';
@@ -29,9 +29,9 @@ function createRipple(value: Animated.Value, delay: number) {
 export function AnimatedSplash({ onFinish }: AnimatedSplashProps) {
   const colors = useColors();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const entrance = useRef(new Animated.Value(0)).current;
-  const firstRipple = useRef(new Animated.Value(0)).current;
-  const secondRipple = useRef(new Animated.Value(0)).current;
+  const [entrance] = useState(() => new Animated.Value(0));
+  const [firstRipple] = useState(() => new Animated.Value(0));
+  const [secondRipple] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     const entranceAnimation = Animated.timing(entrance, {

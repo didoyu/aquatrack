@@ -129,7 +129,7 @@ User=pi
 WorkingDirectory=/home/pi/aquatrack/aquatrack-backend
 EnvironmentFile=/home/pi/aquatrack/aquatrack-backend/.env
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/home/pi/aquatrack/aquatrack-backend/.venv/bin/gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 1 --timeout 120 --access-logfile - --error-logfile -
+ExecStart=/home/pi/aquatrack/aquatrack-backend/.venv/bin/gunicorn config.wsgi:pi_application --bind 0.0.0.0:8000 --workers 1 --worker-class gthread --threads 2 --timeout 120 --access-logfile - --error-logfile -
 Restart=on-failure
 RestartSec=5
 
@@ -151,7 +151,13 @@ View logs with:
 sudo journalctl -u aquatrack.service -f
 ```
 
-The single Gunicorn worker is a conservative starting point for Pi memory use. Measure performance on the actual Pi before increasing workers.
+One process shares the loaded models. The Pi WSGI entry point serializes application work while allowing a second thread to answer health probes. Both threads can still be occupied during bursts. Verify the active unit and query version after deployment:
+
+```bash
+systemctl show aquatrack -p WorkingDirectory -p ExecStart
+.venv/bin/python manage.py shell -c "from monitoring.services import aggregation as a; print(a.__file__, hasattr(a, 'liters_since'))"
+curl -fsS --max-time 5 http://127.0.0.1:8000/api/health/
+```
 
 ## 6. Schedule the periodic backend tasks
 

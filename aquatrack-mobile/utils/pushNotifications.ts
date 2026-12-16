@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { api } from '@/api/client';
@@ -51,7 +52,7 @@ export async function registerPushToken() {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(ANDROID_ALERT_CHANNEL_ID, {
       name: 'AquaTrack alerts',
-      importance: Notifications.AndroidImportance.HIGH,
+      importance: AndroidImportance.HIGH,
     });
   }
 
