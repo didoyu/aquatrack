@@ -298,7 +298,7 @@ export default function AdminDashboardScreen() {
       {selectedHousehold && <>
         <View style={styles.sectionHeading}>
           <Text style={styles.sectionTitle}>Household dashboard</Text>
-          <Text style={styles.muted}>Live refresh · 3 sec</Text>
+          <Text style={styles.muted}>Live refresh · 10 sec</Text>
         </View>
         {dashboard.isLoading && <Card><Text style={styles.muted}>Loading household dashboard…</Text></Card>}
         {dashboard.isError && <Card><Text style={styles.error}>Could not load the dashboard: {errorMessage(dashboard.error)}</Text></Card>}
@@ -314,7 +314,7 @@ export default function AdminDashboardScreen() {
           <MonthlyMetricChart title="Total Water Consumption" unit="L" valueKey="total_consumption_liters" metrics={monthlyMetrics.data} digits={0} />
           <MonthlyMetricChart title="Average Flow Rate" unit="L/min" valueKey="average_flow_rate_lpm" metrics={monthlyMetrics.data} digits={2} />
           <MonthlyMetricChart title="Average Pipe Pressure" unit="PSI" valueKey="average_pressure_psi" metrics={monthlyMetrics.data} digits={1} />
-          <MonthlyMetricChart title="Estimated Monthly Bill" unit="₱" valueKey="estimated_bill_php" metrics={monthlyMetrics.data} digits={2} money />
+          <MonthlyMetricChart title="Actual Monthly Bill" unit="₱" valueKey="estimated_bill_php" metrics={monthlyMetrics.data} digits={2} money />
         </>}
 
         <Card style={{ gap: 9 }}>

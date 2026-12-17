@@ -44,10 +44,10 @@ const metricDetails = {
     digits: 1,
   },
   billing: {
-    dailyTitle: "Estimated bill to date (₱)",
-    dailyDescription: "Estimated bill accumulated through each date using current rates.",
-    hourlyTitle: "Estimated bill to date by hour (₱)",
-    hourlyDescription: "Estimated bill accumulated through each hour using current rates.",
+    dailyTitle: "Actual bill to date (₱)",
+    dailyDescription: "Actual bill accumulated through each date using active COWD rates.",
+    hourlyTitle: "Actual bill to date by hour (₱)",
+    hourlyDescription: "Actual bill accumulated through each hour using active COWD rates.",
     digits: 2,
   },
 };
