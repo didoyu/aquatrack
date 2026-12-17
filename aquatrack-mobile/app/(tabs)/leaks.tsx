@@ -38,7 +38,7 @@ export default function LeaksScreen() {
   if (leaks.isError) return <ErrorState message="Could not load leak detections." onRetry={() => void leaks.refetch()} />;
 
   return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refreshLeaks()} tintColor={colors.oceanDeep} />}>
-    <PageHeading title="Leak Detection" subtitle="Sensor-detected anomalies and suggested next steps." eyebrow="WATER SAFETY" />
+    <PageHeading title="Leak Detection" subtitle="Sensor-detected anomalies and suggested next steps." eyebrow="AQUATRACK · LEAKS" />
     {!leaks.data?.length && <Card><Text style={{ color: colors.positive, fontWeight: '800', fontSize: 15 }}>No anomalies recorded</Text><Text style={{ color: colors.muted, marginTop: 5, lineHeight: 20 }}>Your household has no recorded leak events.</Text></Card>}
     {leaks.data?.map((leak) => {
       const tone = leak.stage >= 2 ? 'critical' : leak.stage === 1 ? 'warning' : 'neutral';

@@ -26,7 +26,7 @@ export default function TabLayout() {
     <Tabs.Screen name="usage" options={{ title: 'Usage', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="chart-bar" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
     <Tabs.Screen name="leaks" options={{ title: 'Leaks', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="water-alert-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
     <Tabs.Screen name="alerts" options={{ title: 'Alerts', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="bell-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
-    <Tabs.Screen name="billing" options={{ title: 'Bill', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="receipt-text-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
+    <Tabs.Screen name="billing" options={{ title: 'Billing', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="receipt-text-outline" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
     <Tabs.Screen name="devices" options={{ href: isAdmin ? undefined : null, title: 'Devices', tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="access-point-network" color={typeof color === 'number' ? undefined : color ?? undefined} size={size} /> }} />
     </Tabs>
   </>;

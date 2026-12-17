@@ -90,3 +90,11 @@ export type Forecast = {
   current_bill_breakdown: { label: string; cubic_meters: number; rate: number | null; amount: number }[];
   breakdown: { label: string; cubic_meters: number; rate: number | null; amount: number }[];
 };
+export type BillCalculation = {
+  cubic_meters: number;
+  minimum_volume: number;
+  total: number;
+  cost_per_cubic_meter: number | null;
+  schedule: string;
+  breakdown: { label: string; cubic_meters: number; rate: number | null; amount: number }[];
+};

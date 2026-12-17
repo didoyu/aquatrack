@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { RefreshControl, Text, View } from 'react-native';
 import { api } from '@/api/client';
+import { BillCalculatorCard } from '@/components/BillCalculatorCard';
 import { Card, ErrorState, LoadingState, Page, PageHeading, StatCard } from '@/components/ui';
 import { useColors } from '@/constants/theme';
 import { useHousehold } from '@/hooks/useHousehold';
@@ -31,7 +32,7 @@ export default function BillingScreen() {
   const data = forecast.data;
 
   return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refreshForecast()} tintColor={colors.oceanDeep} />}>
-    <PageHeading title="Current Bill & Forecast" subtitle={data.schedule} eyebrow="COWD BILLING" />
+    <PageHeading title="Current Bill & Forecast" subtitle={data.schedule} eyebrow="AQUATRACK · BILLING" />
     <Card style={{ backgroundColor: colors.ocean, borderColor: colors.ocean }}>
       <Text style={{ color: '#d9f7fa', fontSize: 12, fontWeight: '700' }}>Current bill to date</Text>
       <Text style={{ color: '#fff', fontSize: 34, fontWeight: '900', marginTop: 8 }}>{formatMoney(data.current_bill)}</Text>
@@ -56,6 +57,10 @@ export default function BillingScreen() {
         <Text style={{ color: colors.ink, fontWeight: '800' }}>{formatMoney(item.amount)}</Text>
       </View>)}
     </Card>
+    <BillCalculatorCard
+      deviceCubicMeters={data.consumed_to_date}
+      deviceCurrentBill={data.current_bill}
+    />
     {data.pressure_signal?.possible_leak && <Card style={{ backgroundColor: colors.warningLight, borderColor: colors.warningBorder }}>
       <Text style={{ color: colors.warning, fontWeight: '800' }}>Possible pressure-related leak risk</Text>
       <Text style={{ color: colors.ink, marginTop: 5, lineHeight: 20 }}>Pressure is {data.pressure_signal.drop_percent}% below its recent baseline. The projected bill uses measured water volume; a leak may increase future usage.</Text>

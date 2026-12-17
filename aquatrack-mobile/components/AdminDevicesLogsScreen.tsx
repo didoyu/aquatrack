@@ -62,7 +62,7 @@ export default function AdminDevicesLogsScreen() {
   };
 
   return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={refresh} tintColor={colors.oceanDeep} />}>
-    <PageHeading title="Devices & Logs" subtitle="ESP32 connectivity, sensor status, latest diagnostics, and system events." eyebrow="AQUATRACK · ADMIN" />
+    <PageHeading title="Devices & Logs" subtitle="ESP32 connectivity, sensor status, latest diagnostics, and system events." eyebrow="AQUATRACK · ADMIN · DEVICES" />
     <Card style={{ gap: 11 }}>
       <View style={styles.sectionHeading}>
         <Text style={styles.sectionTitle}>Devices</Text>

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, RefreshControlProps, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, RefreshControlProps, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppMenuButton } from '@/components/AppMenu';
@@ -7,13 +7,17 @@ import { useColors } from '@/constants/theme';
 
 export function Page({ children, refreshControl }: { children: ReactNode; refreshControl?: React.ReactElement<RefreshControlProps> }) {
   const colors = useColors();
-  return <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]} edges={['top']}><ScrollView contentContainerStyle={styles.page} refreshControl={refreshControl} keyboardShouldPersistTaps="handled">{children}</ScrollView></SafeAreaView>;
+  return <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]} edges={['top']}>
+    <KeyboardAvoidingView style={styles.safe} behavior="padding">
+      <ScrollView contentContainerStyle={styles.page} refreshControl={refreshControl} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView>
+    </KeyboardAvoidingView>
+  </SafeAreaView>;
 }
 
 export function PageHeading({ title, subtitle, eyebrow, action }: { title: string; subtitle?: string; eyebrow?: string; action?: ReactNode }) {
   const colors = useColors();
   return <View style={styles.heading}>
-    <AppMenuButton />
+    <View style={styles.menuWrap}><AppMenuButton /></View>
     <View style={{ flex: 1 }}>
       {eyebrow && <Text style={[styles.eyebrow, { color: colors.oceanDeep }]}>{eyebrow}</Text>}
       <Text style={[styles.title, { color: colors.ink }]}>{title}</Text>
@@ -62,8 +66,9 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   page: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 28, gap: 14 },
-  heading: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 3 },
-  eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.1, marginBottom: 6 },
+  heading: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 3 },
+  menuWrap: { marginTop: 2 },
+  eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.1, marginBottom: 4 },
   title: { fontSize: 25, fontWeight: '800' },
   subtitle: { fontSize: 13, lineHeight: 19, marginTop: 4 },
   card: { padding: 16, borderRadius: 10, borderWidth: 1 },

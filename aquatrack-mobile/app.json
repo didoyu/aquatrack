@@ -2,7 +2,7 @@
   "expo": {
     "name": "AquaTrack",
     "slug": "aquatrack-mobile",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "aquatrackmobile",
@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "com.didoyu.aquatrack",
-      "versionCode": 2,
+      "versionCode": 3,
       "permissions": ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"],
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {

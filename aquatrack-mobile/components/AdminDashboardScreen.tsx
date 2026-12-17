@@ -272,7 +272,7 @@ export default function AdminDashboardScreen() {
       <PageHeading
         title="Admin Dashboard"
         subtitle={selectedUser ? `Viewing ${displayName(selectedUser)}${selectedHousehold ? ` · ${selectedHousehold.name}` : ''}. Usage, leaks, alerts, and billing follow this selection.` : 'Select a household user to view their dashboard.'}
-        eyebrow="AQUATRACK · ADMIN"
+        eyebrow="AQUATRACK · ADMIN · DASHBOARD"
       />
       <Card style={{ gap: 12 }}>
         <Text style={styles.sectionTitle}>Household account</Text>

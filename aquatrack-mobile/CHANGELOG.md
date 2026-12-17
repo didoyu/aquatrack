@@ -3,6 +3,14 @@
 All notable changes to the AquaTrack mobile app are recorded here.
 APK builds use the version from `app.json` (`release-output/AquaTrack-<version>.apk`).
 
+## [1.2.0] - 2026-12-17 (Android versionCode 3)
+
+### Added
+- **Manual COWD Bill Calculator & Consistency Check:** Consumers can now manually enter water usage (`cu.m` or `Liters`), prefill from the device's current month total, compare against an optional paper COWD bill (`₱`), and preview an optional COWD rate increase (`%`) with full tier breakdown via `/api/billing/calculate/`.
+
+### Improved
+- **Consistent breadcrumbs & page headers:** Standardized every tab's breadcrumb (`AQUATRACK · HOME`, `USAGE`, `LEAKS`, `ALERTS`, `BILLING`, `ADMIN · DASHBOARD`, `ADMIN · DEVICES`), fixed menu button vertical alignment across screens, and added keyboard avoidance to `Page`.
+
 ## [1.1.0] - 2026-12-17 (Android versionCode 2)
 
 ### Added

@@ -82,7 +82,7 @@ export default function AlertsScreen() {
   const unread = alerts.data?.filter((alert) => !alert.is_read).length ?? 0;
 
   return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refreshAlerts()} tintColor={colors.oceanDeep} />}>
-    <PageHeading title="Alerts" subtitle={household?.name ?? 'Leak warnings and sensor notices'} eyebrow="NOTIFICATIONS" action={unread > 0 ? <Pill label={`${unread} new`} tone="warning" /> : undefined} />
+    <PageHeading title="Alerts" subtitle={household?.name ?? 'Leak warnings and sensor notices'} eyebrow="AQUATRACK · ALERTS" action={unread > 0 ? <Pill label={`${unread} new`} tone="warning" /> : undefined} />
     <Card>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}>

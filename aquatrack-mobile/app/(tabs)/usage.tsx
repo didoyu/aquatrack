@@ -80,7 +80,7 @@ export default function UsageScreen() {
     : '';
 
   return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refreshUsage()} tintColor={colors.oceanDeep} />}>
-    <PageHeading title="Usage History" subtitle={household?.name ?? 'Water consumption over time'} eyebrow="MONTHLY COMPARISONS" />
+    <PageHeading title="Usage History" subtitle={household?.name ?? 'Water consumption over time'} eyebrow="AQUATRACK · USAGE" />
     <Card>
       <Text style={{ color: colors.ink, fontWeight: '800', fontSize: 15 }}>Compare monthly metrics</Text>
       <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 5 }}>Consumption and bills are monthly totals. Pressure and flow show monthly averages.</Text>

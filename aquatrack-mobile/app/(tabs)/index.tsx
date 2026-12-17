@@ -50,14 +50,14 @@ function HouseholdHomeScreen() {
 
   if (households.isLoading) return <LoadingState label="Loading your water overview" />;
   if (households.isError) return <ErrorState message="Could not load your household." onRetry={() => void households.refetch()} />;
-  if (!household) return <Page><PageHeading title="Welcome To AquaTrack" subtitle="Your household is not linked to this account yet." /><Card><Text style={{ color: colors.muted, lineHeight: 22 }}>Ask your AquaTrack administrator to set up your household and connect its sensor.</Text></Card></Page>;
+  if (!household) return <Page><PageHeading title="Welcome To AquaTrack" subtitle="Your household is not linked to this account yet." eyebrow="AQUATRACK · HOME" /><Card><Text style={{ color: colors.muted, lineHeight: 22 }}>Ask your AquaTrack administrator to set up your household and connect its sensor.</Text></Card></Page>;
   if (dashboard.isLoading) return <LoadingState label="Loading your water overview" />;
   if (dashboard.isError || !dashboard.data) return <ErrorState message="Could not load your latest readings." onRetry={() => void dashboard.refetch()} />;
 
   const data = dashboard.data;
   const leak = data.active_leak;
   return <Page refreshControl={<RefreshControl refreshing={isPullRefreshing} onRefresh={() => void refreshDashboard()} tintColor={colors.ocean} />}>
-    <PageHeading title={data.household.name} subtitle={`Last sensor update ${formatDate(data.last_reading_at)}`} eyebrow="AQUATRACK · WATER OVERVIEW" />
+    <PageHeading title={data.household.name} subtitle={`Last sensor update ${formatDate(data.last_reading_at)}`} eyebrow="AQUATRACK · HOME" />
     <Card style={{ backgroundColor: leak ? (leak.stage >= 2 ? colors.criticalLight : colors.warningLight) : colors.positiveLight, borderColor: leak ? (leak.stage >= 2 ? colors.criticalBorder : colors.warningBorder) : colors.positiveBorder }}>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
         <MaterialCommunityIcons name={leak ? 'water-alert' : 'check-circle-outline'} size={25} color={leak ? (leak.stage >= 2 ? colors.critical : colors.warning) : colors.positive} />
