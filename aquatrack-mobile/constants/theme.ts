@@ -48,9 +48,59 @@ export const darkColors: typeof lightColors = {
   criticalBorder: '#6b3f42',
 };
 
+export const christmasLightColors: typeof lightColors = {
+  ocean: '#186a43',
+  oceanDeep: '#b82934',
+  aqua: '#c8343f',
+  aquaLight: '#fae9eb',
+  canvas: '#faf6f3',
+  surface: '#ffffff',
+  surfaceAlt: '#f6f1ed',
+  input: '#fffdfb',
+  neutralLight: '#efe7e1',
+  ink: '#1d3328',
+  muted: '#6d7771',
+  line: '#e3d8d1',
+  positive: '#186a43',
+  positiveLight: '#e5f4ec',
+  positiveBorder: '#c5e4d2',
+  warning: '#a16207',
+  warningLight: '#fef3c7',
+  warningBorder: '#f2d98b',
+  critical: '#b82934',
+  criticalLight: '#fdecee',
+  criticalBorder: '#f1c7cb',
+};
+
+export const christmasDarkColors: typeof lightColors = {
+  ocean: '#238254',
+  oceanDeep: '#f28b92',
+  aqua: '#e04f5a',
+  aquaLight: '#3c1e22',
+  canvas: '#0a1712',
+  surface: '#13251e',
+  surfaceAlt: '#1b3228',
+  input: '#162b22',
+  neutralLight: '#243c32',
+  ink: '#edf4f0',
+  muted: '#9eb5aa',
+  line: '#2a4539',
+  positive: '#7adba8',
+  positiveLight: '#183829',
+  positiveBorder: '#2b5e46',
+  warning: '#f4c76b',
+  warningLight: '#42351b',
+  warningBorder: '#6b5528',
+  critical: '#ff9096',
+  criticalLight: '#452226',
+  criticalBorder: '#6e343b',
+};
+
 export type AppColors = typeof lightColors;
 
 export function useColors(): AppColors {
   const darkMode = useThemeStore((state) => state.darkMode);
+  const christmasMode = useThemeStore((state) => state.christmasMode);
+  if (christmasMode) return darkMode ? christmasDarkColors : christmasLightColors;
   return darkMode ? darkColors : lightColors;
 }

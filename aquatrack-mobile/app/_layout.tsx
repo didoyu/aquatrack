@@ -9,6 +9,8 @@ import 'react-native-reanimated';
 import { ConnectionScreen } from '@/components/ConnectionScreen';
 import { checkConnection, connect, useConnection } from '@/store/connection';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
+import { SnowfallOverlay } from '@/components/SnowfallOverlay';
+import { ThemeTransitionOverlay } from '@/components/ThemeTransitionOverlay';
 import { useColors } from '@/constants/theme';
 import { useSessionStore } from '@/store/session';
 import { useThemeStore } from '@/store/theme';
@@ -87,6 +89,8 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack>
       )}
+      <SnowfallOverlay />
+      <ThemeTransitionOverlay />
     </QueryClientProvider>
   );
 }

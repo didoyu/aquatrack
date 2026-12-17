@@ -1,5 +1,6 @@
-import { ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, RefreshControlProps, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { type ComponentRef, ReactNode, useEffect, useRef } from 'react';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, RefreshControlProps, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { useIsFocused, useNavigation } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppMenuButton } from '@/components/AppMenu';
@@ -7,9 +8,27 @@ import { useColors } from '@/constants/theme';
 
 export function Page({ children, refreshControl }: { children: ReactNode; refreshControl?: React.ReactElement<RefreshControlProps> }) {
   const colors = useColors();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const focused = useIsFocused();
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    if (focused) {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    }
+  }, [focused]);
+
+  useEffect(() => {
+    const unsubscribe = (navigation as { addListener?: (event: string, cb: () => void) => () => void })
+      .addListener?.('tabPress', () => {
+        scrollRef.current?.scrollTo({ y: 0, animated: true });
+      });
+    return () => { unsubscribe?.(); };
+  }, [navigation]);
+
   return <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]} edges={['top']}>
     <KeyboardAvoidingView style={styles.safe} behavior="padding">
-      <ScrollView contentContainerStyle={styles.page} refreshControl={refreshControl} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.page} refreshControl={refreshControl} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView>
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
@@ -19,7 +38,12 @@ export function PageHeading({ title, subtitle, eyebrow, action }: { title: strin
   return <View style={styles.heading}>
     <View style={styles.menuWrap}><AppMenuButton /></View>
     <View style={{ flex: 1 }}>
-      {eyebrow && <Text style={[styles.eyebrow, { color: colors.oceanDeep }]}>{eyebrow}</Text>}
+      {eyebrow && (
+        <View style={styles.eyebrowRow}>
+          <Image source={require('../assets/images/aquatrack-logo.png')} style={styles.eyebrowLogo} resizeMode="contain" accessibilityIgnoresInvertColors />
+          <Text style={[styles.eyebrow, { color: colors.oceanDeep }]}>{eyebrow}</Text>
+        </View>
+      )}
       <Text style={[styles.title, { color: colors.ink }]}>{title}</Text>
       {subtitle && <Text style={[styles.subtitle, { color: colors.muted }]}>{subtitle}</Text>}
     </View>
@@ -68,7 +92,9 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 28, gap: 14 },
   heading: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 3 },
   menuWrap: { marginTop: 2 },
-  eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.1, marginBottom: 4 },
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 4 },
+  eyebrowLogo: { width: 15, height: 15 },
+  eyebrow: { fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
   title: { fontSize: 25, fontWeight: '800' },
   subtitle: { fontSize: 13, lineHeight: 19, marginTop: 4 },
   card: { padding: 16, borderRadius: 10, borderWidth: 1 },

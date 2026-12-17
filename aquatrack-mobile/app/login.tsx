@@ -189,27 +189,6 @@ export default function LoginScreen() {
             style={styles.form}
             onLayout={(event) => { formYRef.current = event.nativeEvent.layout.y; }}
           >
-            <View style={styles.modeTabs} accessibilityRole="tablist">
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityState={{ selected: !register }}
-                disabled={busy}
-                onPress={() => switchMode(false)}
-                style={[styles.modeTab, !register && styles.modeTabActive]}
-              >
-                <Text style={[styles.modeTabText, !register && styles.modeTabTextActive]}>Sign in</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityState={{ selected: register }}
-                disabled={busy}
-                onPress={() => switchMode(true)}
-                style={[styles.modeTab, register && styles.modeTabActive]}
-              >
-                <Text style={[styles.modeTabText, register && styles.modeTabTextActive]}>Create account</Text>
-              </Pressable>
-            </View>
-
             <View style={styles.formHeader}>
               <Text style={styles.title}>{register ? 'Create your account' : 'Welcome back'}</Text>
               <Text style={styles.helper}>
@@ -447,12 +426,31 @@ export default function LoginScreen() {
               />
             </View>
 
-            <Pressable disabled={busy} onPress={() => switchMode(!register)} style={styles.switchMode}>
+            <View style={styles.modeFooter}>
               <Text style={styles.switchText}>
-                {register ? 'Already have an account? ' : 'New to AquaTrack? '}
-                <Text style={styles.switchLink}>{register ? 'Sign in' : 'Create account'}</Text>
+                {register ? 'Already have an account?' : 'New to AquaTrack?'}
               </Text>
-            </Pressable>
+              <View style={styles.modeTabs} accessibilityRole="tablist">
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: !register }}
+                  disabled={busy}
+                  onPress={() => switchMode(false)}
+                  style={[styles.modeTab, !register && styles.modeTabActive]}
+                >
+                  <Text style={[styles.modeTabText, !register && styles.modeTabTextActive]}>Sign in</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: register }}
+                  disabled={busy}
+                  onPress={() => switchMode(true)}
+                  style={[styles.modeTab, register && styles.modeTabActive]}
+                >
+                  <Text style={[styles.modeTabText, register && styles.modeTabTextActive]}>Create account</Text>
+                </Pressable>
+              </View>
+            </View>
           </View>
 
           <Pressable disabled={busy} onPress={editConnection} style={styles.connectionButton}>
@@ -577,9 +575,8 @@ function createStyles(colors: AppColors) {
     },
     error: { flex: 1, color: colors.critical, fontSize: 13, lineHeight: 18 },
     submitWrap: { marginTop: 4 },
-    switchMode: { alignItems: 'center', paddingVertical: 6 },
-    switchText: { color: colors.muted, fontSize: 13 },
-    switchLink: { color: colors.ocean, fontWeight: '800' },
+    modeFooter: { gap: 8, marginTop: 6, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line },
+    switchText: { color: colors.muted, fontSize: 13, fontWeight: '600', textAlign: 'center' },
     connectionButton: {
       flexDirection: 'row',
       alignItems: 'center',

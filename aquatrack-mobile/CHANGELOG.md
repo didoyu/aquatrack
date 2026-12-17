@@ -3,6 +3,18 @@
 All notable changes to the AquaTrack mobile app are recorded here.
 APK builds use the version from `app.json` (`release-output/AquaTrack-<version>.apk`).
 
+## [1.3.0] - 2026-12-17 (Android versionCode 4)
+
+### Added
+- **Christmas theme:** Added festive Light & Dark Christmas palettes with gentle animated snowfall (`Christmas theme` toggle in the AquaTrack menu).
+- **Theme switch animation:** Smooth crossfade and icon transition animation when switching between Light Mode, Dark Mode, and Christmas Theme.
+- **Admin household badges on Alerts & Leaks:** Admin users now see which household (and owner) each alert or leak belongs to, with an **All households / Selected house** filter.
+
+### Improved
+- **Transparent AquaTrack logo in breadcrumbs & dark mode:** Removed the opaque white background from `aquatrack-logo.png` so it blends seamlessly in Dark Mode and Christmas Theme, and added the logo on the left of every screen's breadcrumb.
+- **Auto-scroll to top on tab switch:** Switching to a tab (or tapping the active tab again) now resets scroll position to the top.
+- **Streamlined Login & Registration toggle:** Replaced redundant top+bottom switchers with a single clean bottom switcher paired with the `New to AquaTrack?` / `Already have an account?` prompt.
+
 ## [1.2.0] - 2026-12-17 (Android versionCode 3)
 
 ### Added

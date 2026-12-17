@@ -21,6 +21,8 @@ export function AppMenuButton() {
   const clearSession = useSessionStore((state) => state.clearSession);
   const darkMode = useThemeStore((state) => state.darkMode);
   const setDarkMode = useThemeStore((state) => state.setDarkMode);
+  const christmasMode = useThemeStore((state) => state.christmasMode);
+  const setChristmasMode = useThemeStore((state) => state.setChristmasMode);
   const queryClient = useQueryClient();
 
   const logout = async () => {
@@ -42,6 +44,12 @@ export function AppMenuButton() {
   const changeTheme = (value: boolean) => {
     void setDarkMode(value).catch((error: unknown) => {
       NativeAlert.alert('Could not save appearance', errorMessage(error));
+    });
+  };
+
+  const changeChristmas = (value: boolean) => {
+    void setChristmasMode(value).catch((error: unknown) => {
+      NativeAlert.alert('Could not save Christmas theme', errorMessage(error));
     });
   };
 
@@ -106,6 +114,19 @@ export function AppMenuButton() {
               value={darkMode}
               onValueChange={changeTheme}
               trackColor={{ false: colors.neutralLight, true: colors.ocean }}
+              thumbColor={colors.surface}
+            />
+          </View>
+          <View style={styles.menuRow}>
+            <View style={styles.rowLabel}>
+              <MaterialCommunityIcons name="pine-tree" size={19} color={christmasMode ? colors.aqua : colors.oceanDeep} />
+              <Text style={[styles.rowText, { color: colors.ink }]}>Christmas theme</Text>
+            </View>
+            <Switch
+              accessibilityLabel="Christmas theme"
+              value={christmasMode}
+              onValueChange={changeChristmas}
+              trackColor={{ false: colors.neutralLight, true: colors.aqua }}
               thumbColor={colors.surface}
             />
           </View>

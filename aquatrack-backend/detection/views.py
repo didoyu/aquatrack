@@ -21,7 +21,9 @@ class LeakViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["detected_at", "stage"]
 
     def get_queryset(self):
-        return LeakDetection.objects.filter(household__in=households_for(self.request.user))
+        return (LeakDetection.objects
+                .select_related("household__owner")
+                .filter(household__in=households_for(self.request.user)))
 
     def _transition(self, request, status_value, stamp_field):
         leak = self.get_object()
@@ -58,7 +60,9 @@ class AlertViewSet(viewsets.ReadOnlyModelViewSet):
     filterset_fields = ["household", "alert_type", "severity", "is_read"]
 
     def get_queryset(self):
-        return AlertNotification.objects.filter(household__in=households_for(self.request.user))
+        return (AlertNotification.objects
+                .select_related("household__owner")
+                .filter(household__in=households_for(self.request.user)))
 
     @extend_schema(request=None, responses=AlertSerializer)
     @action(detail=True, methods=["post"])

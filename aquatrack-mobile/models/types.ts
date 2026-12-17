@@ -78,11 +78,15 @@ export type SystemLog = {
   created_at: string;
 };
 export type Leak = {
-  id: number; detected_at: string; resolved_at: string | null; status: string; stage: number;
+  id: number; household?: number; household_name?: string; household_owner?: string;
+  detected_at: string; resolved_at: string | null; status: string; stage: number;
   classification: string; duration_hours: number; avg_flow_rate: number; avg_pressure: number | null;
   recommended_steps: { urgency: string; message: string; checklist: { priority: number; item: string; how: string }[] } | null;
 };
-export type Alert = { id: number; alert_type: string; severity: string; message: string; sent_at: string; is_read: boolean };
+export type Alert = {
+  id: number; household?: number; household_name?: string; household_owner?: string;
+  alert_type: string; severity: string; message: string; sent_at: string; is_read: boolean;
+};
 export type Forecast = {
   forecast_month: string; consumed_to_date: number; current_bill: number; predicted_consumption: number; predicted_bill: number;
   average_flow_rate: number; method: string; cost_per_cubic_meter: number | null; schedule: string;
