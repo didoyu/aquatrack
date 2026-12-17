@@ -3,6 +3,16 @@
 All notable changes to the AquaTrack mobile app are recorded here.
 APK builds use the version from `app.json` (`release-output/AquaTrack-<version>.apk`).
 
+## [1.3.1] - 2026-12-17 (Android versionCode 5)
+
+### Added
+- **Admin COWD tariff rate editor:** Admin accounts can now update the active COWD schedule name, minimum volume/charge, and commodity tier prices directly from the Billing screen (`PUT /api/billing/rates/`).
+- **Manual bill calculator feedback animation:** Added a pop/fade confirmation animation and `Calculated at HH:MM:SS` indicator so every calculation gives clear feedback even when re-running the same input.
+- **Usage readings pagination:** Added `Previous / Page X of Y / Next` pagination and total reading count to Sensor readings on the Usage screen.
+
+### Fixed
+- **Usage History actual monthly bill:** Clamped current-month metrics on the backend to `now` and clarified the summary label as **Actual Monthly Bill** so it matches Billing's current bill to date.
+
 ## [1.3.0] - 2026-12-17 (Android versionCode 4)
 
 ### Added

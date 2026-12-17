@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import HouseholdDashboard from "../components/HouseholdDashboard.jsx";
+import PageBreadcrumb from "../components/PageBreadcrumb.jsx";
 import useLoad from "../hooks/useLoad.js";
 import { fmt, when } from "../utils/format.js";
 
@@ -67,6 +68,7 @@ export default function AdminDashboard() {
   };
 
   return <>
+    <PageBreadcrumb section="ADMIN · DASHBOARD" />
     <h1>Dashboard</h1>
     <p className="sub">Choose a household user to view the same water dashboard they see. Sensor health diagnostics and system logs are under Devices &amp; logs.</p>
     <div className="card">

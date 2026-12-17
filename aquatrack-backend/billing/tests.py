@@ -156,3 +156,32 @@ class CowdBillTests(TestCase):
             with self.subTest(volume=volume):
                 actual = calculate_bill(volume)["total"]
                 self.assertEqual(actual, expected)
+
+    def test_admin_can_update_cowd_rates_and_non_admin_is_forbidden(self):
+        from rest_framework.test import APIClient
+
+        User = get_user_model()
+        homeowner = User.objects.create_user(email="user@example.com", password="password123456")
+        admin = User.objects.create_superuser(email="admin@example.com", password="password123456")
+
+        payload = {
+            "name": "COWD 2027 Residential (1/2 inch)",
+            "minimum_volume": "10.00",
+            "minimum_charge": "230.00",
+            "tiers": [
+                {"lower_bound": "10.00", "upper_bound": "20.00", "rate_per_cubic_meter": "32.00"},
+                {"lower_bound": "20.00", "upper_bound": None, "rate_per_cubic_meter": "35.00"},
+            ],
+        }
+
+        client = APIClient()
+        client.force_authenticate(user=homeowner)
+        forbidden = client.put("/api/billing/rates/", payload, format="json")
+        self.assertEqual(forbidden.status_code, 403)
+
+        client.force_authenticate(user=admin)
+        updated = client.put("/api/billing/rates/", payload, format="json")
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(updated.data["minimum_charge"], "230.00")
+        self.assertEqual(calculate_bill(10)["total"], Decimal("230.00"))
+        self.assertEqual(calculate_bill(15)["total"], Decimal("390.00"))

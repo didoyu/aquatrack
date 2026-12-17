@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import PageBreadcrumb from "../components/PageBreadcrumb.jsx";
 import useLoad from "../hooks/useLoad.js";
 import { fmt, when } from "../utils/format.js";
 
@@ -15,6 +16,7 @@ export default function Admin() {
   const logs = useLoad(() => api("/logs/?page_size=20"), [], 5000);
 
   return <>
+    <PageBreadcrumb section="ADMIN · DEVICES" />
     <h1>Devices &amp; Logs</h1>
     <p className="sub">Review ESP32 connectivity, sensor status, live diagnostics, and system events. Select a household user from Dashboard to view their water usage and readings.</p>
     <div className="card">

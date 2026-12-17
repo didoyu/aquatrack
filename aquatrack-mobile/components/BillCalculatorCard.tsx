@@ -1,6 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { api, errorMessage } from '@/api/client';
 import { Card, Pill, PrimaryButton } from '@/components/ui';
 import { useColors } from '@/constants/theme';
@@ -36,6 +43,27 @@ export function BillCalculatorCard({ deviceCubicMeters, deviceCurrentBill }: Pro
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<BillCalculation | null>(null);
+  const [calcRunId, setCalcRunId] = useState(0);
+  const [calculatedAt, setCalculatedAt] = useState('');
+
+  const resultScale = useSharedValue(1);
+  const resultOpacity = useSharedValue(1);
+
+  useEffect(() => {
+    if (calcRunId === 0) return;
+    resultScale.value = 0.96;
+    resultOpacity.value = 0.55;
+    resultScale.value = withSequence(
+      withTiming(1.02, { duration: 150, easing: Easing.out(Easing.cubic) }),
+      withTiming(1, { duration: 180, easing: Easing.inOut(Easing.cubic) }),
+    );
+    resultOpacity.value = withTiming(1, { duration: 220, easing: Easing.out(Easing.cubic) });
+  }, [calcRunId, resultScale, resultOpacity]);
+
+  const animatedResultStyle = useAnimatedStyle(() => ({
+    opacity: resultOpacity.value,
+    transform: [{ scale: resultScale.value }],
+  }));
 
   const fillFromDevice = () => {
     setError('');
@@ -82,6 +110,8 @@ export function BillCalculatorCard({ deviceCubicMeters, deviceCurrentBill }: Pro
     try {
       const response = await api.get<BillCalculation>(`/billing/calculate/?cubic_meters=${encodeURIComponent(cubicMeters.toFixed(4))}`);
       setResult(response.data);
+      setCalculatedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      setCalcRunId((id) => id + 1);
     } catch (requestError) {
       setError(errorMessage(requestError));
     } finally {
@@ -196,7 +226,13 @@ export function BillCalculatorCard({ deviceCubicMeters, deviceCurrentBill }: Pro
       />
 
       {result && baseTotal !== null && adjustedTotal !== null && (
-        <View style={styles.resultBox}>
+        <Animated.View style={[styles.resultBox, animatedResultStyle]}>
+          {!!calculatedAt && (
+            <View style={styles.updatedRow}>
+              <MaterialCommunityIcons name="check-circle-outline" size={14} color={colors.positive} />
+              <Text style={styles.updatedText}>Calculated at {calculatedAt}</Text>
+            </View>
+          )}
           <View style={styles.resultHeader}>
             <View style={{ flex: 1 }}>
               <Text style={styles.resultCaption}>
@@ -256,7 +292,7 @@ export function BillCalculatorCard({ deviceCubicMeters, deviceCurrentBill }: Pro
               </View>
             ))}
           </View>
-        </View>
+        </Animated.View>
       )}
     </Card>
   );
@@ -315,10 +351,12 @@ function createStyles(colors: AppColors) {
       gap: 10,
       padding: 13,
       borderRadius: 10,
-      borderWidth: 1,
-      borderColor: colors.line,
+      borderWidth: 1.5,
+      borderColor: colors.ocean,
       backgroundColor: colors.surfaceAlt,
     },
+    updatedRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    updatedText: { color: colors.positive, fontSize: 11, fontWeight: '700' },
     resultHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
     resultCaption: { color: colors.muted, fontSize: 12, fontWeight: '600' },
     resultTotal: { color: colors.ink, fontSize: 24, fontWeight: '900', marginTop: 2 },

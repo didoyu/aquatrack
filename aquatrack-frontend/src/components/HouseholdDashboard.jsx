@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import BarChart from "./BarChart.jsx";
+import PageBreadcrumb from "./PageBreadcrumb.jsx";
 import useLoad from "../hooks/useLoad.js";
 import { fmt, monthYear, peso, when } from "../utils/format.js";
 
@@ -34,7 +35,7 @@ export default function HouseholdDashboard({ household, adminView = false }) {
   return <>
     <header className="page-heading">
       <div>
-        <p className="eyebrow">Household water profile</p>
+        {!adminView && <PageBreadcrumb section="HOME" />}
         <Heading>{data.household.name}</Heading>
         <p className="sub">Sensor readings and consumption at a glance. Last reading: {when(data.last_reading_at)}</p>
       </div>

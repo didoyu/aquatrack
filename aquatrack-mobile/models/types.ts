@@ -102,3 +102,17 @@ export type BillCalculation = {
   schedule: string;
   breakdown: { label: string; cubic_meters: number; rate: number | null; amount: number }[];
 };
+export type RateTier = {
+  lower_bound: string | number;
+  upper_bound: string | number | null;
+  rate_per_cubic_meter: string | number;
+};
+export type RateSchedule = {
+  id: number;
+  name: string;
+  meter_size: string;
+  minimum_volume: string | number;
+  minimum_charge: string | number;
+  effective_from: string | null;
+  tiers: RateTier[];
+};

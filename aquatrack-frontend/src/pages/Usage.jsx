@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import BarChart from "../components/BarChart.jsx";
+import PageBreadcrumb from "../components/PageBreadcrumb.jsx";
 import useHousehold from "../hooks/useHousehold.js";
 import useLoad from "../hooks/useLoad.js";
 import { fmt, monthYear, when } from "../utils/format.js";
@@ -59,8 +60,8 @@ const monthlyMetricDetails = {
     digits: 0,
   },
   billing: {
-    title: "Estimated Monthly Bill (₱)",
-    description: "Estimated monthly charge using the active water rates.",
+    title: "Actual Monthly Bill (₱)",
+    description: "Actual monthly charge calculated from recorded consumption using active COWD rates.",
     field: "estimated_bill_php",
     digits: 2,
   },
@@ -99,6 +100,12 @@ export default function Usage() {
   const [endDate, setEndDate] = useState("");
   const [dateRange, setDateRange] = useState({ start: "", end: "" });
   const [dateError, setDateError] = useState("");
+  const [readingPage, setReadingPage] = useState(1);
+  const READINGS_PAGE_SIZE = 25;
+
+  useEffect(() => {
+    setReadingPage(1);
+  }, [household?.id, selectedDay, dateRange.start, dateRange.end]);
 
   const monthlyUsage = useLoad(() => {
     if (!household) return Promise.resolve([]);
@@ -133,13 +140,17 @@ export default function Usage() {
 
   const logs = useLoad(() => {
     if (!household) return Promise.resolve(null);
-    const params = new URLSearchParams({ household: household.id, page_size: "100" });
+    const params = new URLSearchParams({
+      household: household.id,
+      page_size: String(READINGS_PAGE_SIZE),
+      page: String(readingPage),
+    });
     const logStart = selectedDay || dateRange.start;
     const logEnd = selectedDay || dateRange.end;
     if (logStart) params.set("start", `${logStart}T00:00:00`);
     if (logEnd) params.set("end", `${logEnd}T23:59:59`);
     return api(`/readings/?${params}`);
-  }, [household?.id, selectedDay, dateRange.start, dateRange.end], 15000);
+  }, [household?.id, selectedDay, dateRange.start, dateRange.end, readingPage], readingPage === 1 ? 15000 : 0);
 
   const monthlyMetricDetailsForChart = monthlyMetricDetails[monthlyMetric];
   const monthlyMetricItems = (monthlyMetrics.data || []).map((reading) => ({
@@ -189,7 +200,7 @@ export default function Usage() {
     setSelectedDay("");
   };
 
-  return <><h1>Usage History</h1><p className="sub">Compare monthly consumption, estimated bills, pressure and flow, then inspect a selected month by day and hour.</p>
+  return <><PageBreadcrumb section="USAGE" /><h1>Usage History</h1><p className="sub">Compare monthly consumption, estimated bills, pressure and flow, then inspect a selected month by day and hour.</p>
     <div className="card chart-section">
       <div className="card-title-row"><h2>{monthlyMetricDetailsForChart.title}</h2><div className="chart-filters">
         <label className="month-picker">Compare metric <select value={monthlyMetric} onChange={(event) => setMonthlyMetric(event.target.value)}>
@@ -238,11 +249,23 @@ export default function Usage() {
     </div>}
 
     <div className="card chart-section">
-      <h2>{selectedDay ? `Sensor readings — ${dateLabel(selectedDay)}` : dateRange.start || dateRange.end ? "Readings for selected date range" : "Recent readings"}</h2>
+      <div className="card-title-row">
+        <h2>{selectedDay ? `Sensor readings — ${dateLabel(selectedDay)}` : dateRange.start || dateRange.end ? "Readings for selected date range" : "Sensor readings"}</h2>
+        {logs.data?.count != null && <span className="muted">{fmt(logs.data.count, 0)} total readings</span>}
+      </div>
       {logs.error && <p className="err">{logs.error}</p>}
       <table><thead><tr><th>Time</th><th>Flow (L/min)</th><th>Pressure (PSI)</th><th>Status</th></tr></thead>
         <tbody>{logs.data?.results?.length ? logs.data.results.map((reading) => <tr key={reading.id}><td>{when(reading.timestamp)}</td><td>{fmt(reading.flow_rate, 2)}</td><td>{fmt(reading.pressure_level)}</td><td className={reading.is_anomalous ? "flag" : ""}>{reading.is_anomalous ? "Abnormal" : "Normal"}</td></tr>)
-          : <tr><td colSpan="4" className="muted">No readings to show.</td></tr>}</tbody></table>
+          : <tr><td colSpan="4" className="muted">{logs.loading ? "Loading readings…" : "No readings to show."}</td></tr>}</tbody></table>
+      {(logs.data?.count ?? 0) > READINGS_PAGE_SIZE && (
+        <div className="pagination-bar">
+          <span className="muted">Page {readingPage} of {Math.max(1, Math.ceil((logs.data?.count ?? 0) / READINGS_PAGE_SIZE))}</span>
+          <div className="pagination-actions">
+            <button type="button" className="ghost" disabled={!logs.data?.previous || logs.loading} onClick={() => setReadingPage((page) => Math.max(1, page - 1))}>Previous</button>
+            <button type="button" className="ghost" disabled={!logs.data?.next || logs.loading} onClick={() => setReadingPage((page) => page + 1)}>Next</button>
+          </div>
+        </div>
+      )}
     </div>
   </>;
 }

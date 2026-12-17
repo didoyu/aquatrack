@@ -2,15 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { RefreshControl, Text, View } from 'react-native';
 import { api } from '@/api/client';
+import { AdminRateEditorCard } from '@/components/AdminRateEditorCard';
 import { BillCalculatorCard } from '@/components/BillCalculatorCard';
 import { Card, ErrorState, LoadingState, Page, PageHeading, StatCard } from '@/components/ui';
 import { useColors } from '@/constants/theme';
 import { useHousehold } from '@/hooks/useHousehold';
 import { Forecast } from '@/models/types';
+import { useSessionStore } from '@/store/session';
 import { formatMoney, formatNumber } from '@/utils/format';
 
 export default function BillingScreen() {
   const colors = useColors();
+  const isAdmin = useSessionStore((state) => state.user?.is_superuser === true);
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const { household, isLoading: householdsLoading } = useHousehold();
   const forecast = useQuery({
@@ -61,6 +64,7 @@ export default function BillingScreen() {
       deviceCubicMeters={data.consumed_to_date}
       deviceCurrentBill={data.current_bill}
     />
+    {isAdmin && <AdminRateEditorCard />}
     {data.pressure_signal?.possible_leak && <Card style={{ backgroundColor: colors.warningLight, borderColor: colors.warningBorder }}>
       <Text style={{ color: colors.warning, fontWeight: '800' }}>Possible pressure-related leak risk</Text>
       <Text style={{ color: colors.ink, marginTop: 5, lineHeight: 20 }}>Pressure is {data.pressure_signal.drop_percent}% below its recent baseline. The projected bill uses measured water volume; a leak may increase future usage.</Text>

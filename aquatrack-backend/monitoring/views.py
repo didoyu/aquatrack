@@ -50,7 +50,8 @@ class HouseholdViewSet(viewsets.ModelViewSet):
         from billing.services import calculate_bill, get_active_schedule
 
         household = self.get_object()
-        today = timezone.localdate()
+        now = timezone.now()
+        today = timezone.localdate(now)
         start_value = request.query_params.get("start_date")
         end_value = request.query_params.get("end_date")
         start_date = parse_date(start_value) if start_value else None
@@ -74,6 +75,8 @@ class HouseholdViewSet(viewsets.ModelViewSet):
                       if last_month.month == 12 else last_month.replace(month=last_month.month + 1))
         start = timezone.make_aware(datetime.combine(first_month, time.min))
         end = timezone.make_aware(datetime.combine(next_month, time.min))
+        if not end_date and end > now:
+            end = now
 
         rows = (WaterReading.objects.filter(household=household, timestamp__gte=start, timestamp__lt=end)
                 .annotate(month=TruncMonth("timestamp", tzinfo=timezone.get_current_timezone()))
@@ -89,6 +92,8 @@ class HouseholdViewSet(viewsets.ModelViewSet):
                           if month.month == 12 else month.replace(month=month.month + 1))
             month_start = timezone.make_aware(datetime.combine(month.replace(day=1), time.min))
             month_end = timezone.make_aware(datetime.combine(next_month, time.min))
+            if not end_date and month_end > now:
+                month_end = now
             total_liters = liters_between(household, month_start, month_end)
             metrics.append({
                 "month": month,
