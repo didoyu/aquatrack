@@ -43,7 +43,8 @@ api.interceptors.response.use(response => {
   if (!original || !active(original)) throw error;
   if (!error.response && !isCancel(error)) checkConnection();
   const token = useSessionStore.getState().refreshToken;
-  if (error.response?.status !== 401 || original._retried || !token || original.url?.includes('/auth/')) throw error;
+  const skipRefresh = ['/auth/login/', '/auth/register/', '/auth/refresh/'].some((path) => original.url?.includes(path));
+  if (error.response?.status !== 401 || original._retried || !token || skipRefresh) throw error;
 
   original._retried = true;
   if (!refreshing || refreshing.generation !== original.generation || refreshing.token !== token) {

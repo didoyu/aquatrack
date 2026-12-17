@@ -1,9 +1,9 @@
 """Leak detection engine implementing business rules 4 and 5."""
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Avg, Max
+from django.db.models import Avg, Count, Max, Min
 from django.utils import timezone
 
 from monitoring.models import Household, WaterReading
@@ -120,6 +120,160 @@ def close_event(event, at, auto=True):
                      {"duration_hours": event.duration_hours})
 
 
+def _pressure_mismatch_in_cooldown(household, kind, now, cooldown_minutes):
+    recent = (AlertNotification.objects
+              .filter(household=household, alert_type=AlertNotification.AlertType.PRESSURE_MISMATCH)
+              .order_by("-sent_at")[:10])
+    cutoff = timedelta(minutes=cooldown_minutes)
+    for alert in recent:
+        if not isinstance(alert.data, dict) or alert.data.get("kind") != kind:
+            continue
+        window_end = alert.data.get("window_end")
+        if isinstance(window_end, str):
+            try:
+                previous_end = datetime.fromisoformat(window_end)
+                if abs((now - previous_end).total_seconds()) < cutoff.total_seconds():
+                    return True
+                continue
+            except ValueError:
+                pass
+        if (timezone.now() - alert.sent_at) < cutoff:
+            return True
+    return False
+
+
+def _baseline_pressure(household, start, end, min_baseline, min_readings, extra_filter=None):
+    base_qs = WaterReading.objects.filter(
+        household=household,
+        timestamp__gte=start,
+        timestamp__lt=end,
+        is_anomalous=False,
+        pressure_level__gte=min_baseline,
+    )
+    if extra_filter:
+        preferred = base_qs.filter(**extra_filter).aggregate(avg_p=Avg("pressure_level"), count=Count("id"))
+        if preferred["count"] >= min_readings and preferred["avg_p"] and preferred["avg_p"] >= min_baseline:
+            return preferred["avg_p"], preferred["count"]
+    fallback = base_qs.aggregate(avg_p=Avg("pressure_level"), count=Count("id"))
+    if fallback["count"] >= min_readings and fallback["avg_p"] and fallback["avg_p"] >= min_baseline:
+        return fallback["avg_p"], fallback["count"]
+    return None, 0
+
+
+def check_pressure_flow_consistency(household, now):
+    """Rule-based pressure-flow mismatch detector complementing ML leak detection.
+
+    Raises a WARNING AlertNotification (with cooldown) when sustained readings show:
+      1. No water flow (~0 L/min) while pipe pressure drops >=25% below household baseline.
+      2. Active water flow (>=1 L/min) while pipe pressure rises >=25% above household baseline.
+    """
+    c = cfg()
+    if not c.get("PRESSURE_MISMATCH_ENABLED", True):
+        return None
+
+    window_minutes = c.get("PRESSURE_MISMATCH_WINDOW_MINUTES", 10)
+    min_readings = c.get("PRESSURE_MISMATCH_MIN_READINGS", 3)
+    min_baseline = c.get("PRESSURE_MISMATCH_MIN_BASELINE", 1.0)
+    zero_flow = c.get("ZERO_FLOW_THRESHOLD", 0.05)
+    min_flow = c.get("PRESSURE_MISMATCH_MIN_FLOW", 1.0)
+    cooldown_minutes = c.get("PRESSURE_MISMATCH_COOLDOWN_MINUTES", 60)
+
+    recent_start = now - timedelta(minutes=window_minutes)
+    baseline_start = recent_start - timedelta(days=7)
+
+    recent = WaterReading.objects.filter(
+        household=household,
+        timestamp__gte=recent_start,
+        timestamp__lte=now,
+        pressure_level__isnull=False,
+    ).aggregate(
+        count=Count("id"),
+        avg_p=Avg("pressure_level"),
+        avg_flow=Avg("flow_rate"),
+        max_flow=Max("flow_rate"),
+        min_ts=Min("timestamp"),
+        max_ts=Max("timestamp"),
+    )
+
+    if recent["count"] < min_readings or recent["avg_p"] is None or recent["min_ts"] is None:
+        return None
+
+    min_span = timedelta(seconds=max((window_minutes - 1) * 60, 60))
+    if (recent["max_ts"] - recent["min_ts"]) < min_span:
+        return None
+
+    recent_p = float(recent["avg_p"])
+    avg_flow = float(recent["avg_flow"] or 0.0)
+    max_flow = float(recent["max_flow"] or 0.0)
+
+    # Case 1: No water flow, yet pressure dropped significantly below normal static baseline.
+    if max_flow <= zero_flow:
+        baseline_p, _ = _baseline_pressure(
+            household, baseline_start, recent_start, min_baseline, min_readings,
+            extra_filter={"flow_rate__lte": zero_flow},
+        )
+        if baseline_p is not None:
+            drop_ratio = (baseline_p - recent_p) / baseline_p
+            if drop_ratio >= c.get("PRESSURE_LOW_DROP_RATIO", 0.25):
+                kind = "no_flow_low_pressure"
+                if _pressure_mismatch_in_cooldown(household, kind, now, cooldown_minutes):
+                    return None
+                drop_pct = round(drop_ratio * 100, 1)
+                return create_alert(
+                    household,
+                    open_event(household),
+                    AlertNotification.AlertType.PRESSURE_MISMATCH,
+                    AlertNotification.Severity.WARNING,
+                    f"Pressure-flow mismatch: no water flow was detected for {window_minutes} minutes, "
+                    f"but pipe pressure dropped {drop_pct:.0f}% below normal "
+                    f"({recent_p:.1f} vs {baseline_p:.1f} PSI). Check for a supply outage, upstream leak, "
+                    "or stuck flow sensor.",
+                    {
+                        "kind": kind,
+                        "recent_pressure": round(recent_p, 2),
+                        "baseline_pressure": round(baseline_p, 2),
+                        "drop_percent": drop_pct,
+                        "avg_flow_rate": round(avg_flow, 3),
+                        "window_minutes": window_minutes,
+                        "window_end": now.isoformat(),
+                    },
+                )
+
+    # Case 2: Active water flow, yet pressure spiked significantly above normal baseline.
+    if avg_flow >= min_flow:
+        baseline_p, _ = _baseline_pressure(
+            household, baseline_start, recent_start, min_baseline, min_readings,
+            extra_filter={"flow_rate__gte": min_flow},
+        )
+        if baseline_p is not None:
+            rise_ratio = (recent_p - baseline_p) / baseline_p
+            if rise_ratio >= c.get("PRESSURE_HIGH_RISE_RATIO", 0.25):
+                kind = "high_pressure_with_flow"
+                if _pressure_mismatch_in_cooldown(household, kind, now, cooldown_minutes):
+                    return None
+                rise_pct = round(rise_ratio * 100, 1)
+                return create_alert(
+                    household,
+                    open_event(household),
+                    AlertNotification.AlertType.PRESSURE_MISMATCH,
+                    AlertNotification.Severity.WARNING,
+                    f"Pressure-flow mismatch: water is flowing ({avg_flow:.1f} L/min) while pipe pressure "
+                    f"is {rise_pct:.0f}% above normal ({recent_p:.1f} vs {baseline_p:.1f} PSI). "
+                    "Check for a pressure surge, regulator issue, or flow/pressure sensor fault.",
+                    {
+                        "kind": kind,
+                        "recent_pressure": round(recent_p, 2),
+                        "baseline_pressure": round(baseline_p, 2),
+                        "rise_percent": rise_pct,
+                        "avg_flow_rate": round(avg_flow, 3),
+                        "window_minutes": window_minutes,
+                        "window_end": now.isoformat(),
+                    },
+                )
+
+    return None
+
+
 @transaction.atomic
 def process_readings(household_id, readings):
     """Run the detector over newly stored readings (any order; sorted here).
@@ -234,3 +388,5 @@ def process_readings(household_id, readings):
     household.save(update_fields=["flow_run_started_at"])
     if event is not None:
         evaluate_stage(event)
+    latest_ts = max(r.timestamp for r in readings)
+    check_pressure_flow_consistency(household, latest_ts)

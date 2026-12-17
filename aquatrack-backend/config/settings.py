@@ -209,6 +209,17 @@ AQUATRACK = {
     # Business rule 5: leak category heuristics (passive leak vs active breach)
     "ACTIVE_BREACH_FLOW": 6.0,         # L/min
     "ACTIVE_BREACH_PRESSURE_DROP": 0.15,  # 15% below baseline
+    # Rule-based pressure-flow consistency alerts (complements Phase 2 ML leak detection)
+    "PRESSURE_MISMATCH_ENABLED": os.getenv(
+        "AQUATRACK_PRESSURE_MISMATCH_ENABLED", "True").lower() == "true",
+    "PRESSURE_MISMATCH_WINDOW_MINUTES": int(os.getenv(
+        "AQUATRACK_PRESSURE_MISMATCH_WINDOW_MINUTES", "10")),
+    "PRESSURE_MISMATCH_MIN_READINGS": 3,
+    "PRESSURE_LOW_DROP_RATIO": 0.25,       # >=25% below baseline while flow is ~0
+    "PRESSURE_HIGH_RISE_RATIO": 0.25,      # >=25% above baseline while water is flowing
+    "PRESSURE_MISMATCH_MIN_FLOW": 1.0,     # L/min considered active flow for high-pressure check
+    "PRESSURE_MISMATCH_MIN_BASELINE": 1.0, # PSI floor so unattached/0-PSI sensors don't false-alert
+    "PRESSURE_MISMATCH_COOLDOWN_MINUTES": 60,
     # Sensor reports every 5 seconds; tolerate up to a minute without contact.
     "DEVICE_OFFLINE_MINUTES": 1,
     # Ingest safety

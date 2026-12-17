@@ -12,15 +12,18 @@ $private = Join-Path $env:LOCALAPPDATA 'AquaTrackSigning'
 $key = Join-Path $private 'release.p12'
 $vault = Join-Path $private 'release.dpapi'
 $out = Join-Path $mobile 'release-output'
-$version = (Get-Content (Join-Path $mobile 'app.json') -Raw | ConvertFrom-Json).expo.version
+$appExpo = (Get-Content (Join-Path $mobile 'app.json') -Raw | ConvertFrom-Json).expo
+$version = [string]$appExpo.version
+$versionCode = [int]$appExpo.android.versionCode
 $apk = Join-Path $out "AquaTrack-$version.apk"
 foreach ($file in $unsigned,$signer,$keytool) {
     if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing $file" }
 }
 $info = & (Join-Path $tools 'aapt.exe') dump badging $unsigned
 if ($LASTEXITCODE -or !($info -match "^package: name='com\.didoyu\.aquatrack'") -or
+    !($info -match "versionCode='$versionCode'") -or !($info -match "versionName='$([regex]::Escape($version))'") -or
     ($info -match '^application-debuggable') -or !($info -match "^application-label:'AquaTrack'")) {
-    throw 'Wrong package, branding or debuggable APK'
+    throw "Wrong package, version ($version / $versionCode), branding or debuggable APK"
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::OpenRead($unsigned)

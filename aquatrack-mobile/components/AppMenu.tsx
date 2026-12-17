@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Alert as NativeAlert, Linking, Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert as NativeAlert, Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { errorMessage } from '@/api/client';
+import { ChangePasswordModal } from '@/components/ChangePasswordModal';
+import { UpdateModal } from '@/components/UpdateModal';
 import { editConnection } from '@/store/connection';
 import { useColors } from '@/constants/theme';
+import { APP_VERSION_LABEL } from '@/constants/version';
 import { useSessionStore } from '@/store/session';
 import { useThemeStore } from '@/store/theme';
 import { unregisterPushToken } from '@/utils/pushNotifications';
@@ -12,6 +15,8 @@ import { unregisterPushToken } from '@/utils/pushNotifications';
 export function AppMenuButton() {
   const colors = useColors();
   const [visible, setVisible] = useState(false);
+  const [changePasswordVisible, setChangePasswordVisible] = useState(false);
+  const [updateVisible, setUpdateVisible] = useState(false);
   const user = useSessionStore((state) => state.user);
   const clearSession = useSessionStore((state) => state.clearSession);
   const darkMode = useThemeStore((state) => state.darkMode);
@@ -38,15 +43,6 @@ export function AppMenuButton() {
     void setDarkMode(value).catch((error: unknown) => {
       NativeAlert.alert('Could not save appearance', errorMessage(error));
     });
-  };
-
-  const openReleases = async () => {
-    try {
-      await Linking.openURL('https://github.com/didoyu/aquatrack/releases');
-      setVisible(false);
-    } catch (error) {
-      NativeAlert.alert('Could not open GitHub Releases', errorMessage(error));
-    }
   };
 
   return <>
@@ -89,6 +85,17 @@ export function AppMenuButton() {
               <Text style={[styles.rowText, { color: colors.ink }]}>Connection settings</Text>
             </View>
           </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.65 }]}
+            onPress={() => { setVisible(false); setChangePasswordVisible(true); }}
+          >
+            <View style={styles.rowLabel}>
+              <MaterialCommunityIcons name="lock-reset" size={20} color={colors.oceanDeep} />
+              <Text style={[styles.rowText, { color: colors.ink }]}>Change password</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={18} color={colors.muted} />
+          </Pressable>
           <View style={styles.menuRow}>
             <View style={styles.rowLabel}>
               <MaterialCommunityIcons name={darkMode ? 'weather-night' : 'white-balance-sunny'} size={19} color={colors.oceanDeep} />
@@ -103,16 +110,16 @@ export function AppMenuButton() {
             />
           </View>
           <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Update app. Open GitHub releases."
-            onPress={() => void openReleases()}
+            accessibilityRole="button"
+            accessibilityLabel="Update app. Check for newer AquaTrack releases."
+            onPress={() => { setVisible(false); setUpdateVisible(true); }}
             style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.65 }]}
           >
             <View style={styles.rowLabel}>
               <MaterialCommunityIcons name="cellphone-arrow-down" size={19} color={colors.oceanDeep} />
               <Text style={[styles.rowText, { color: colors.ink }]}>Update app</Text>
             </View>
-            <MaterialCommunityIcons name="open-in-new" size={17} color={colors.muted} />
+            <MaterialCommunityIcons name="chevron-right" size={18} color={colors.muted} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -122,9 +129,18 @@ export function AppMenuButton() {
             <MaterialCommunityIcons name="logout" size={19} color={colors.critical} />
             <Text style={[styles.logoutText, { color: colors.critical }]}>Log out</Text>
           </Pressable>
+          <Text style={[styles.version, { color: colors.muted }]}>AquaTrack {APP_VERSION_LABEL}</Text>
         </View>
       </View>
     </Modal>
+    <ChangePasswordModal
+      visible={changePasswordVisible}
+      onClose={() => setChangePasswordVisible(false)}
+    />
+    <UpdateModal
+      visible={updateVisible}
+      onClose={() => setUpdateVisible(false)}
+    />
   </>;
 }
 
@@ -166,4 +182,5 @@ const styles = StyleSheet.create({
   rowText: { fontSize: 14, fontWeight: '700' },
   logout: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, marginTop: 8, borderRadius: 10 },
   logoutText: { fontSize: 13, fontWeight: '800' },
+  version: { fontSize: 11, textAlign: 'center', marginTop: 10 },
 });

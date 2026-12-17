@@ -105,3 +105,92 @@ class TwoStageDetectionTests(TestCase):
                           "sampling_interval": 60, "edge_flag": False})
         result = ingest_readings(self.device, items)
         self.assertGreaterEqual(result["stored"], 59)
+
+
+class PressureFlowConsistencyTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(email="pf@example.com", password="x12345678901")
+        self.household = Household.objects.create(owner=user, name="PF Test")
+        self.device = Device(household=self.household, device_name="esp-pf")
+        self.device.generate_key()
+        self.device.save()
+        Sensor.objects.create(device=self.device, sensor_type="flow")
+
+    def _seed_baseline(self, base_time, flow=0.0, pressure=40.0, count=6):
+        items = [
+            {"timestamp": base_time - timedelta(hours=3) + timedelta(minutes=m * 5),
+             "flow_rate": flow, "pressure_level": pressure, "sampling_interval": 60}
+            for m in range(count)
+        ]
+        ingest_readings(self.device, items)
+
+    def test_no_flow_with_low_pressure_raises_warning_and_respects_cooldown(self):
+        now = timezone.now() - timedelta(minutes=20)
+        self._seed_baseline(now, flow=0.0, pressure=40.0)
+
+        low_items = [
+            {"timestamp": now - timedelta(minutes=10 - m * 2),
+             "flow_rate": 0.0, "pressure_level": 24.0, "sampling_interval": 60}
+            for m in range(6)
+        ]
+        ingest_readings(self.device, low_items)
+
+        alerts = list(AlertNotification.objects.filter(
+            household=self.household, alert_type=AlertNotification.AlertType.PRESSURE_MISMATCH))
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0].severity, AlertNotification.Severity.WARNING)
+        self.assertEqual(alerts[0].data["kind"], "no_flow_low_pressure")
+        self.assertGreaterEqual(alerts[0].data["drop_percent"], 39.0)
+
+        # Sending another batch 15 minutes later (within 60m cooldown) should not spam a duplicate.
+        later = now + timedelta(minutes=15)
+        more_items = [
+            {"timestamp": later - timedelta(minutes=10 - m * 2),
+             "flow_rate": 0.0, "pressure_level": 24.0, "sampling_interval": 60}
+            for m in range(6)
+        ]
+        ingest_readings(self.device, more_items)
+        self.assertEqual(
+            AlertNotification.objects.filter(
+                household=self.household, alert_type=AlertNotification.AlertType.PRESSURE_MISMATCH
+            ).count(),
+            1,
+        )
+
+    def test_high_pressure_with_active_flow_raises_warning(self):
+        now = timezone.now() - timedelta(minutes=5)
+        self._seed_baseline(now, flow=2.5, pressure=30.0)
+
+        high_items = [
+            {"timestamp": now - timedelta(minutes=10 - m * 2),
+             "flow_rate": 3.5, "pressure_level": 44.0, "sampling_interval": 60}
+            for m in range(6)
+        ]
+        ingest_readings(self.device, high_items)
+
+        alert = AlertNotification.objects.get(
+            household=self.household, alert_type=AlertNotification.AlertType.PRESSURE_MISMATCH)
+        self.assertEqual(alert.severity, AlertNotification.Severity.WARNING)
+        self.assertEqual(alert.data["kind"], "high_pressure_with_flow")
+        self.assertGreaterEqual(alert.data["rise_percent"], 45.0)
+
+    def test_transient_dip_and_zero_baseline_do_not_false_alert(self):
+        now = timezone.now() - timedelta(minutes=5)
+        self._seed_baseline(now, flow=0.0, pressure=0.0)
+        ingest_readings(self.device, [
+            {"timestamp": now - timedelta(minutes=10 - m * 2),
+             "flow_rate": 0.0, "pressure_level": 0.0, "sampling_interval": 60}
+            for m in range(6)
+        ])
+        self.assertFalse(AlertNotification.objects.filter(
+            household=self.household, alert_type=AlertNotification.AlertType.PRESSURE_MISMATCH).exists())
+
+        # Real baseline, but only a 2-minute transient dip (< 9m sustained requirement).
+        self._seed_baseline(now, flow=0.0, pressure=40.0)
+        ingest_readings(self.device, [
+            {"timestamp": now - timedelta(seconds=60 - s * 20),
+             "flow_rate": 0.0, "pressure_level": 20.0, "sampling_interval": 20}
+            for s in range(4)
+        ])
+        self.assertFalse(AlertNotification.objects.filter(
+            household=self.household, alert_type=AlertNotification.AlertType.PRESSURE_MISMATCH).exists())

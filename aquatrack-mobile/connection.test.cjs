@@ -149,3 +149,53 @@ test('errorMessage surfaces DRF validation messages and network failures clearly
   );
   assert.equal(errorMessage(new Error('unexpected')), 'Something went wrong. Please try again.');
 });
+
+test('change-password refreshes expired tokens while login does not', async () => {
+  pauseRefresh = undefined;
+  await auth().setSession('old', 'original', {});
+  await api.post('/auth/change-password/', { old_password: 'old-password-123', new_password: 'new-password-456' });
+  const [refresh, retry] = requests.slice(-2);
+  assert.equal(refresh.url, state().address + '/api/auth/refresh/');
+  assert.equal(retry.url, '/auth/change-password/');
+  assert.equal(retry.headers.Authorization, 'Bearer renewed');
+
+  await auth().setSession('old', 'original', {});
+  const countBefore = requests.length;
+  await assert.rejects(api.post('/auth/login/', { email: 'a@b.com', password: 'wrong' }));
+  assert.equal(requests.length, countBefore + 1);
+});
+
+test('appUpdater compares versions and parses trusted GitHub release APKs', () => {
+  const updater = load('utils/appUpdater', {
+    'react-native': { NativeEventEmitter: class {}, NativeModules: {}, Platform: { OS: 'android' } },
+  });
+  assert.equal(updater.compareVersions('v1.2.0', '1.1.0'), 1);
+  assert.equal(updater.compareVersions('1.10.0', '1.2.0'), 1);
+  assert.equal(updater.compareVersions('v1.1.0', '1.1.0'), 0);
+  assert.equal(updater.compareVersions('1.0.9', '1.1.0'), -1);
+
+  const sha = '035694be6fe4cb4acefef57c228f66cc18fe3e00bdd3f129ab7d68efc24f0211';
+  const info = updater.parseLatestRelease({
+    tag_name: 'v1.2.0',
+    name: 'AquaTrack 1.2.0',
+    body: `Fixes\nSHA-256: ${sha.toUpperCase()}`,
+    html_url: 'https://github.com/didoyu/aquatrack/releases/tag/v1.2.0',
+    assets: [
+      {
+        name: 'evil.apk',
+        size: 1000,
+        browser_download_url: 'https://evil.example.com/AquaTrack-1.2.0.apk',
+      },
+      {
+        name: 'AquaTrack-1.2.0.apk',
+        size: 59_500_000,
+        browser_download_url: 'https://github.com/didoyu/aquatrack/releases/download/v1.2.0/AquaTrack-1.2.0.apk',
+      },
+    ],
+  }, '1.1.0');
+  assert.equal(info.isUpdateAvailable, true);
+  assert.equal(info.version, '1.2.0');
+  assert.equal(info.apkName, 'AquaTrack-1.2.0.apk');
+  assert.equal(info.expectedSha256, sha);
+  assert.equal(updater.parseLatestRelease({ tag_name: 'v1.1.0', assets: [] }, '1.1.0').isUpdateAvailable, false);
+});

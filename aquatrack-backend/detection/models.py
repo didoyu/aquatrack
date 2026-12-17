@@ -65,6 +65,7 @@ class AlertNotification(models.Model):
         RESOLVED = "resolved", "Leak event ended"
         DEVICE_OFFLINE = "device_offline", "Device offline"
         DEVICE_ONLINE = "device_online", "Device back online"
+        PRESSURE_MISMATCH = "pressure_mismatch", "Pressure-flow mismatch"
 
     class Severity(models.TextChoices):
         INFO = "info", "Info"

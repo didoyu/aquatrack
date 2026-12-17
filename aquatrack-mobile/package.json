@@ -1,7 +1,7 @@
 {
   "name": "aquatrack-mobile",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@tanstack/react-query": "^5.104.1",
@@ -43,7 +43,8 @@
     "test": "node --test connection.test.cjs",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint app api components constants hooks models store utils plugins",
-    "apk": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/build-android.ps1"
+    "apk": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/build-android.ps1",
+    "version:bump": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/bump-version.ps1"
   },
   "private": true
 }
