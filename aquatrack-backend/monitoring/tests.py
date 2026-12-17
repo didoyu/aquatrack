@@ -197,6 +197,40 @@ class DeviceStatusTests(TestCase):
         self.assertEqual(statuses[Sensor.SensorType.FLOW], Device.Status.ONLINE)
         self.assertEqual(statuses[Sensor.SensorType.PRESSURE], Device.Status.ONLINE)
 
+    def test_dashboard_returns_zero_flow_and_pressure_when_readings_are_stale_or_future(self):
+        device = Device.objects.create(
+            household=self.household,
+            device_name="ESP32 offline",
+            status=Device.Status.OFFLINE,
+            last_seen=timezone.now() - timedelta(hours=2),
+        )
+        flow_sensor = Sensor.objects.create(device=device, sensor_type=Sensor.SensorType.FLOW)
+        now = timezone.now()
+        WaterReading.objects.create(
+            sensor=flow_sensor,
+            household=self.household,
+            timestamp=now - timedelta(minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"] + 5),
+            flow_rate=6.2,
+            pressure_level=38.0,
+            water_volume=120.0,
+            sampling_interval=5,
+        )
+        WaterReading.objects.create(
+            sensor=flow_sensor,
+            household=self.household,
+            timestamp=now + timedelta(days=5),
+            flow_rate=9.9,
+            pressure_level=45.0,
+            water_volume=999.0,
+            sampling_interval=5,
+        )
+
+        response = self.client.get(f"/api/households/{self.household.id}/dashboard/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["current_flow_rate"], 0.0)
+        self.assertEqual(response.data["current_pressure"], 0.0)
+        self.assertEqual(response.data["current_water_volume_liters"], 120.0)
+
 
 class MonthlyMetricsTests(TestCase):
     def setUp(self):

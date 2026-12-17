@@ -1,6 +1,7 @@
 """Data for the Dashboard screen (Fig. 14): flow rate, daily consumption, max daily, avg hourly."""
 from datetime import datetime, timedelta
 
+from django.conf import settings
 from django.db.models import Max
 from django.utils import timezone
 
@@ -19,7 +20,11 @@ def build_dashboard(household):
     day_start = timezone.make_aware(datetime(today.year, today.month, today.day))
     month_start = day_start.replace(day=1)
 
-    latest = WaterReading.objects.filter(household=household).order_by("-timestamp").first()
+    offline_cutoff = now - timedelta(minutes=settings.AQUATRACK["DEVICE_OFFLINE_MINUTES"])
+    latest = WaterReading.objects.filter(
+        household=household, timestamp__lte=now,
+    ).order_by("-timestamp").first()
+    is_live = latest is not None and latest.timestamp >= offline_cutoff
     today_liters, month_liters, recent_liters = liters_since(
         household, (day_start, month_start, now - timedelta(days=7)), now)
     max_daily = (ConsumptionSummary.objects.filter(household=household, period_type="daily",
@@ -45,8 +50,8 @@ def build_dashboard(household):
 
     return {
         "household": {"id": household.id, "name": household.name},
-        "current_flow_rate": latest.flow_rate if latest else None,
-        "current_pressure": latest.pressure_level if latest else None,
+        "current_flow_rate": latest.flow_rate if is_live else 0.0,
+        "current_pressure": latest.pressure_level if is_live else 0.0,
         "current_water_volume_liters": latest.water_volume if latest else None,
         "last_reading_at": latest.timestamp if latest else None,
         "today_consumption_liters": round(today_liters, 2),
